@@ -14,7 +14,7 @@ I used the game's clothing for the editor screenshots. The [Summer templates](Cr
 
 ## Install
 
-1. Install BepInEx 5 x64 for Mono in the Windows Steam version of Wish Upon A Llama. I use 5.4.23.6. Run the game once, then exit.
+1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) x64 for Mono in the Windows Steam version of Wish Upon A Llama. The full WUAL Modding Essentials download includes BepInEx 5.4.23.6. Run the game once, then exit.
 2. Download the main file from the Wardrobe API page on Nexus Mods. Extract `WardrobeAPI-1.0.0.zip` beside `Wish Upon A Llama.exe`. The GitHub source ZIP contains the code. If you want to compile it yourself, see [Build](#building-wardrobe-api-itself).
 3. For the editor, extract `WardrobeAPIEditor-1.0.0.zip` in the same place. Select **Wardrobe Editor** on the title screen.
 4. Keep the [Creator Kit](Creator%20Kit) in your work folder. Players only need BepInEx, Wardrobe API and the packs they want to wear.

@@ -2,7 +2,7 @@
 
 You draw the clothes. Wardrobe Editor writes the JSON and makes the ZIP. You can do the whole thing without writing code.
 
-Install BepInEx 5, Wardrobe API and Wardrobe API Editor in the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
+Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract Wardrobe API and Wardrobe API Editor into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
 
 ## Make your first hat
 
