@@ -6,7 +6,7 @@ When Wish Upon A Llama starts, Wardrobe API reads each pack in `BepInEx/plugins/
 
 I use [Wardrobe Editor](#make-a-pack) to line up the artwork, write the manifest and export the ZIP. If you prefer to edit JSON yourself, start with the [hat example](#manifest). Either way, the only files you ship are your artwork and the manifest. List Wardrobe API as a requirement for your pack.
 
-[Install](#install) | [Make a pack](#make-a-pack) | [Manifest](#manifest) | [Animation](#animation) | [Shops and unlocks](#shops-and-unlocks) | [Troubleshooting](#troubleshooting) | [Reference](docs/Reference.md) | [Plugin authors](#optional-c-registration-for-plugin-authors) | [Build](#building-wardrobe-api-itself)
+[Download on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) | [Install](#install) | [Make a pack](#make-a-pack) | [Manifest](#manifest) | [Animation](#animation) | [Shops and unlocks](#shops-and-unlocks) | [Troubleshooting](#troubleshooting) | [Reference](docs/Reference.md) | [Plugin authors](#optional-c-registration-for-plugin-authors) | [Build](#building-wardrobe-api-itself)
 
 ![Wardrobe Editor showing one walking frame from four directions](docs/01-Four-views.png)
 
@@ -15,7 +15,7 @@ I used the game's clothing for the editor screenshots. The [Summer templates](Cr
 ## Install
 
 1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) x64 for Mono in the Windows Steam version of Wish Upon A Llama. The full WUAL Modding Essentials download includes BepInEx 5.4.23.6. Run the game once, then exit.
-2. Download the main file from the Wardrobe API page on Nexus Mods. Extract `WardrobeAPI-1.0.0.zip` beside `Wish Upon A Llama.exe`. The GitHub source ZIP contains the code. If you want to compile it yourself, see [Build](#building-wardrobe-api-itself).
+2. Download [Wardrobe API 1.0.0 from Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract `WardrobeAPI-1.0.0.zip` beside `Wish Upon A Llama.exe`. The GitHub source ZIP contains the code. If you want to compile it yourself, see [Build](#building-wardrobe-api-itself).
 3. For the editor, extract `WardrobeAPIEditor-1.0.0.zip` in the same place. Select **Wardrobe Editor** on the title screen.
 4. Keep the [Creator Kit](Creator%20Kit) in your work folder. Players only need BepInEx, Wardrobe API and the packs they want to wear.
 
@@ -221,3 +221,7 @@ Close the game before copying the output. Create the destination folders if need
 | --- | --- |
 | `Source/Wardrobe.dll` | `BepInEx/plugins/WardrobeAPI/` |
 | `Source/WardrobeAPIEditor.dll` | `BepInEx/plugins/WardrobeAPIEditor/` |
+
+## License
+
+Wardrobe API, Wardrobe Editor and the Creator Kit are available under the [MIT License](LICENSE). The game artwork shown in the screenshots belongs to its respective owners.
