@@ -1,0 +1,74 @@
+{
+  "id": "example.summer",
+  "name": "Summer wardrobe",
+  "author": "Your name",
+  "version": "1.0.0",
+  "cosmetics": [
+    {
+      "id": "beads",
+      "name": "Bead Earrings",
+      "type": "Accessory",
+      "slot": "Earrings",
+      "texture": "beads.png",
+      "layout": "static",
+      "width": 16,
+      "height": 32
+    },
+    {
+      "id": "sunhat",
+      "name": "Sun Hat",
+      "type": "Accessory",
+      "slot": "Hat",
+      "texture": "sunhat.png",
+      "layout": "directions",
+      "width": 20,
+      "height": 32,
+      "shop": "ClothingStoreInventory",
+      "description": "For long afternoons outside.",
+      "price": 175,
+      "unlock": {
+        "seasons": [
+          "Spring",
+          "Summer"
+        ]
+      },
+      "views": {
+        "right": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "iconScale": 0.35,
+      "iconOffset": {
+        "x": 0,
+        "y": 11
+      }
+    },
+    {
+      "id": "raincoat",
+      "name": "Raincoat",
+      "type": "Tops",
+      "texture": "raincoat.png",
+      "layout": "animated",
+      "width": 16,
+      "height": 32,
+      "dyeable": true,
+      "sortTop": true,
+      "unlock": {
+        "adoptions": 2
+      },
+      "poses": {
+        "sit": {
+          "x": 0,
+          "y": -1
+        }
+      },
+      "frames": {
+        "18": {
+          "x": 1,
+          "y": 0
+        }
+      }
+    }
+  ]
+}
