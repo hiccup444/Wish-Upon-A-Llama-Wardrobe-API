@@ -47,6 +47,7 @@ namespace Sniccup.Wardrobe
             Check(item.frames, Piece.numbers, item.layout);
             var u = item.unlock;
             if (u == null) return;
+            if (u.condition != null && !Registration.valid.IsMatch(u.condition)) throw new InvalidDataException("Use a lowercase condition ID.");
             if (u.day < 0 || u.day > 20 || u.year < 0 || u.adoptions < 0 || u.earned < 0)
                 throw new InvalidDataException("Use a day from 1 to 20 and positive year, adoptions and earned values.");
             if (u.hearts < 0 || u.hearts > 10 || u.characterId < -1 || u.characterId > 40 ||
@@ -87,8 +88,10 @@ namespace Sniccup.Wardrobe
             return null;
         }
 
-        static bool Eligible(Unlock rule, Player player)
+        static bool Eligible(Piece piece, Player player)
         {
+            if (piece.unavailable) return false;
+            var rule = piece.definition.unlock;
             if (rule == null) return true;
             if (!player || loadedSlot < 0 || player.totalAdoption < rule.adoptions || player.totalEarnedMoney < rule.earned) return false;
             if (rule.year > 0 || rule.day > 0 || rule.seasons != null)
@@ -102,6 +105,7 @@ namespace Sniccup.Wardrobe
                 var flags = Data<ObjectRetrievalStatuses>();
                 if (!flags || !flags.HasStatus(rule.status) || flags.GetStatus(rule.status) != rule.value) return false;
             }
+            if (rule.condition != null && !Wardrobe.Passes(rule.condition)) return false;
             if (rule.hearts > 0)
             {
                 if (!saves) saves = UnityEngine.Object.FindFirstObjectByType<GameSaveManager>();
@@ -119,12 +123,12 @@ namespace Sniccup.Wardrobe
             return true;
         }
 
-        static bool Available(Piece piece)
+        internal static bool Available(Piece piece)
         {
             return piece.definition.shop == null && piece.definition.unlock == null || owned.Contains(piece.key);
         }
 
-        static void Grant(string key, Player player)
+        static void Grant(string key, Player player, bool purchase = false)
         {
             if (!player || loadedSlot < 0 || !owned.Add(key)) return;
             if (string.IsNullOrEmpty(outfit.owner))
@@ -135,13 +139,14 @@ namespace Sniccup.Wardrobe
             outfit.owned.Add(key);
             changed = true;
             revision++;
+            Wardrobe.Events.Unlocked(key, purchase);
         }
 
         static void Rewards(Player player)
         {
             if (!player || loadedSlot < 0 || string.IsNullOrEmpty(player.playerName)) return;
             foreach (var piece in Wardrobe.rewards)
-                if (!owned.Contains(piece.key) && Eligible(piece.definition.unlock, player))
+                if (!owned.Contains(piece.key) && Eligible(piece, player))
                     Grant(piece.key, player);
         }
 
@@ -167,7 +172,7 @@ namespace Sniccup.Wardrobe
         static void QueueShop(Component seller, GameObject menu, Inventory inventory)
         {
             List<Piece> stock;
-            if (!inventory || !menu || !Wardrobe.stores.TryGetValue(inventory.name, out stock) || stock.Count < 12) return;
+            if (!inventory || !menu || !Wardrobe.stores.TryGetValue(inventory.name, out stock) || stock.Count == 0) return;
             var info = menu.GetComponent<ShopInformation>();
             if (!info || !info.buyListView) return;
             var list = info.buyListView.GetComponent<ListCreator>();
@@ -179,8 +184,9 @@ namespace Sniccup.Wardrobe
 
         internal static void Icon(Piece piece)
         {
-            if (piece.icon) return;
+            if (piece.icon || piece.failed) return;
             piece.stock.sprites.down = piece.ShopIcon();
+            if (!piece.icon) return;
             icons.Add(piece);
         }
 
@@ -201,7 +207,7 @@ namespace Sniccup.Wardrobe
                         break;
                     }
                 if (keep) continue;
-                piece.ReleaseIcon();
+                TexturePool.ReleaseIcon(piece);
                 icons.RemoveAt(i);
             }
         }
@@ -217,32 +223,46 @@ namespace Sniccup.Wardrobe
             var stock = Wardrobe.stores[inventory.name];
             int count = inventory.items.Count;
             int capacity = ShopWindow.Capacity(list);
-            int next = 0;
+            int next = 0, warmed = 0;
             var timer = new System.Diagnostics.Stopwatch();
             while (seller && seller.gameObject.activeInHierarchy && list && !list.gameObject.activeInHierarchy &&
                 list.SpawnPoint && list.item && player && inventory)
             {
                 timer.Restart();
+                bool cropped = false;
                 do
                 {
                     if (next < stock.Count)
                     {
                         var piece = stock[next++];
-                        if (Available(piece) || !Eligible(piece.definition.unlock, player)) continue;
+                        if (piece.failed || Available(piece) || !Eligible(piece, player)) continue;
                         Listing(piece);
                         count++;
+                        if (warmed < 12)
+                        {
+                            if (!piece.sheet.HasCrop)
+                            {
+                                piece.WarmIcon();
+                                cropped = true;
+                            }
+                            if (!piece.failed) warmed++;
+                        }
                     }
                     else if (list.SpawnPoint.childCount >= count) yield break;
                     // SpawnPoint holds the pool
                     int i = list.SpawnPoint.childCount;
-                    if (i >= capacity) yield break;
+                    if (i >= capacity)
+                    {
+                        if (warmed >= 12 || next >= stock.Count) yield break;
+                        continue;
+                    }
                     if (i >= count) continue;
                     var row = UnityEngine.Object.Instantiate(list.item, list.SpawnPoint, false);
                     row.SetActive(false);
                     var rect = (RectTransform)row.transform;
                     rect.anchoredPosition = new Vector2(i % list.numberOfItemsInRow, -(i / list.numberOfItemsInRow)) * list.cellPitch;
                 }
-                while (timer.Elapsed.TotalMilliseconds < 1.25);
+                while (!cropped && timer.Elapsed.TotalMilliseconds < 1.25);
                 yield return null;
             }
         }
@@ -367,7 +387,7 @@ namespace Sniccup.Wardrobe
             if (loadedSlot < 0) return;
             foreach (var piece in stock)
             {
-                if (Available(piece) || !Eligible(piece.definition.unlock, player)) continue;
+                if (piece.failed || Available(piece) || !Eligible(piece, player)) continue;
                 var row = Listing(piece);
                 if (shop.items.ContainsKey(row)) continue;
                 if (__state == null) __state = new Stock { shop = shop };
@@ -435,7 +455,9 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player) return false;
             Load(player);
-            return loadedSlot >= 0 && !Available(piece) && Eligible(piece.definition.unlock, player);
+            if (loadedSlot < 0 || Available(piece) || !Eligible(piece, player)) return false;
+            piece.WarmIcon();
+            return !piece.failed && piece.Front();
         }
 
         static bool CheckCart(Inventory inventory, ref bool __result)
@@ -464,7 +486,7 @@ namespace Sniccup.Wardrobe
         {
             Piece piece;
             if (!Custom(clothingItem, out piece)) return true;
-            if (CanSell(piece)) Grant(piece.part.name, Data<Player>());
+            if (CanSell(piece)) Grant(piece.part.name, Data<Player>(), true);
             return false;
         }
     }
@@ -690,7 +712,8 @@ namespace Sniccup.Wardrobe
             shown.Add(piece);
             if (!piece.icon) Plugin.Icon(piece);
             var details = row.GetComponent<ItemDetails>();
-            if (details.itemImage.sprite != piece.icon) details.SetItemImage(piece.icon);
+            if (!piece.icon) details.itemImage.sprite = null;
+            else if (details.itemImage.sprite != piece.icon) details.SetItemImage(piece.icon);
         }
     }
 

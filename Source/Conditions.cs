@@ -10,7 +10,7 @@ namespace Sniccup.Wardrobe
 {
     public sealed partial class Editor
     {
-        Button unlockButton;
+
         static readonly string[] people = {
             "Lily", "Lorrie", "Dandy", "Shea", "Ruby", "Andrew", "Tristan", "Declan",
             "Grandma", "James", "Mei", "Clara", "Sweetie", "Sammy", "Oliver", "Ryder",

@@ -67,7 +67,9 @@ namespace Sniccup.Wardrobe
             Text(picker, sheetItem.name, 0, 90, 540, 23);
             Text(picker, "This removes the item from the pack and saves the change.", 0, 40, 544, 18);
             Text(picker, "Your PNG stays in the folder.", 0, 4, 544, 18);
-            Text(picker, "Players who update the pack will lose access to this item.", 0, -48, 544, 17);
+            if (sheetItem.npcs != null && Array.Exists(sheetItem.npcs, f => f.set != null))
+                Text(picker, "Other pieces keep their NPC assignments and fit.", 0, -24, 544, 17);
+            Text(picker, "Players who update the pack will lose access to this item.", 0, -57, 544, 17);
             Button(picker, "Cancel", -143, -146, 220, ClosePicker);
             Button(picker, "Remove", 143, -146, 220, () =>
             {

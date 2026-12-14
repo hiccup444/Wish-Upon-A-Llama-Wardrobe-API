@@ -1,0 +1,361 @@
+# NPC | clip | direction (front, back, right, left) | sprite : wardrobe cell : head height in pixels [: seated X offset]
+0|LinieIdleDown|0|New Characters (2)_19:0:27|New Characters (2)_60:1:26|New Characters (2)_101:2:26|New Characters (2)_142:0:27|New Characters (2)_183:0:27
+0|LinieidleLeft|3|New Characters (6)_226:21:27|New Characters (6)_267:22:26|New Characters (6)_308:23:26|New Characters (6)_349:21:27|New Characters (6)_390:21:27
+0|LinieidleRight|2|New Characters (6)_19:14:27|New Characters (6)_60:15:26|New Characters (6)_101:16:26|New Characters (6)_142:14:27|New Characters (6)_183:14:27
+0|LinieidleUp|1|New Characters (4)_19:7:27|New Characters (4)_60:8:26|New Characters (4)_101:9:26|New Characters (4)_142:7:27
+0|LinieWalkDown|0|Front Walking Animations_19:3:27|New Piskel-4.png_1:4:28|Front Walking Animations_142:6:28
+0|LiniewalkLeft|3|Ivy's Side Walking Animations_190:24:27|Ivy's Side Walking Animations_232:25:28|Ivy's Side Walking Animations_274:26:27|Ivy's Side Walking Animations_316:27:28
+0|LiniewalkUp|1|Back Walking Animations_19:10:27|Back Walking Animations_60:11:28|Back Walking Animations_101:12:27|Back Walking Animations_142:13:28
+0|LinieWalkRight|2|Ivy's Side Walking Animations_19:17:27|Ivy's Side Walking Animations_61:18:28|Ivy's Side Walking Animations_103:19:27|Ivy's Side Walking Animations_145:20:28
+0|LilySit|0|SITTING clone_11:28:26
+1|ShopIdleDown|0|New Characters (2)_20:0:28|New Characters (2)_61:1:27|New Characters (2)_102:2:27|New Characters (2)_143:0:28|New Characters (2)_184:0:28
+1|ShopidleLeft|3|New Characters (6)_225:21:28|New Characters (6)_266:22:27|New Characters (6)_307:23:27|New Characters (6)_348:21:28|New Characters (6)_389:21:28
+1|ShopidleRight|2|New Characters (6)_20:14:28|New Characters (6)_61:15:27|New Characters (6)_102:16:27|New Characters (6)_143:14:28|New Characters (6)_184:14:28
+1|ShopidleUp|1|New Characters (4)_20:7:28|New Characters (4)_61:8:26|New Characters (4)_102:9:26|New Characters (4)_143:7:28
+1|ShopWalkDown|0|Front Walking Animations_20:3:28|Front Walking Animations_61:4:29|Front Walking Animations_143:6:29
+1|ShopwalkLeft|3|Ivy's Side Walking Animations_189:24:28|Ivy's Side Walking Animations_231:25:29|Ivy's Side Walking Animations_273:26:28|Ivy's Side Walking Animations_315:27:29
+1|ShopWalkRight|2|Ivy's Side Walking Animations_20:17:28|Ivy's Side Walking Animations_62:18:29|Ivy's Side Walking Animations_104:19:28|Ivy's Side Walking Animations_146:20:29
+1|ShopwalkUp|1|Back Walking Animations_20:10:28|Back Walking Animations_61:11:28|Back Walking Animations_102:12:28|Back Walking Animations_143:13:29
+1|ShopSit|0|SITTING clone_12:28:27
+2|JojIdleDown|0|New Characters (2)_9:0:26|New Characters (2)_50:0:26|New Characters (2)_91:2:25|New Characters (2)_132:0:26|New Characters (2)_173:0:26
+2|JojIdleLeft|3|New Characters (6)_236:21:26|New Characters (6)_277:21:26|New Characters (6)_318:23:25|New Characters (6)_359:21:26|New Characters (6)_400:21:26
+2|JojidleRight|2|New Characters (6)_9:14:26|New Characters (6)_50:14:26|New Characters (6)_91:16:25|New Characters (6)_132:14:26|New Characters (6)_173:14:26
+2|JojidleUp|1|New Characters (4)_9:7:26|New Characters (4)_50:7:26|New Characters (4)_91:9:25|New Characters (4)_132:7:26
+2|JojWalkDown|0|Front Walking Animations_9:3:26|Front Walking Animations_50:4:27|Front Walking Animations_132:6:27
+2|JojwalkLeft|3|Ivy's Side Walking Animations_200:24:26|Ivy's Side Walking Animations_242:25:27|Ivy's Side Walking Animations_284:26:26|Ivy's Side Walking Animations_326:27:27
+2|JojwalkUp|1|Back Walking Animations_9:10:26|Back Walking Animations_50:11:27|Back Walking Animations_91:12:26|Back Walking Animations_132:13:27
+2|JojWalkRight|2|Ivy's Side Walking Animations_9:17:26|Ivy's Side Walking Animations_51:18:27|Ivy's Side Walking Animations_93:19:26|Ivy's Side Walking Animations_135:20:27
+2|JojSit|2|SITTING-2.png_5:34:25:3
+3|SheaIdleDown|0|New Characters (4)-1.png_1:0:26|New Characters (4)-1.png_4:1:25|New Characters (4)-1.png_7:2:25|New Characters (4)-1.png_10:0:26|New Characters (4)-1.png_13:0:26
+3|SheaIdleLeft|3|New Characters (6)_219:21:26|New Characters (6)_260:21:26|New Characters (6)_301:23:25|New Characters (6)_342:21:26|New Characters (6)_383:21:26
+3|SheaIdleRight|2|New Characters (6)_26:14:26|New Characters (6)_67:14:26|New Characters (6)_108:16:25|New Characters (6)_149:14:26|New Characters (6)_190:14:26
+3|SheaidleUp|1|New Characters (4)-1.png_2:7:26|New Characters (4)-1.png_5:8:25|New Characters (4)-1.png_8:7:26|New Characters (4)-1.png_11:7:26
+3|SheaWalkDown|0|Front Walking Animations_26:3:26|Front Walking Animations_67:4:27|Front Walking Animations_149:6:27
+3|SheawalkLeft|3|Ivy's Side Walking Animations_183:24:26|Ivy's Side Walking Animations_225:25:27|Ivy's Side Walking Animations_267:26:26|Ivy's Side Walking Animations_309:27:27
+3|SheawalkUp|1|Back Walking Animations_26:10:26|Back Walking Animations_67:11:27|Back Walking Animations_108:12:26|Back Walking Animations_149:13:27
+3|SheaWalkRight|2|Ivy's Side Walking Animations_26:17:26|Ivy's Side Walking Animations_68:18:27|Ivy's Side Walking Animations_110:19:26|Ivy's Side Walking Animations_152:20:27
+3|SheaSit|0|SITTING clone_15:28:24
+4|RubyIdleDown|0|New Characters (2)_7:0:25|New Characters (2)_48:1:24|New Characters (2)_89:2:24|New Characters (2)_130:2:24|New Characters (2)_171:2:24
+4|RubyIdleLeft|3|New Characters (6)_238:21:25|New Characters (6)_279:22:24|New Characters (6)_320:23:24|New Characters (6)_361:21:25|New Characters (6)_402:21:25
+4|RubyIdleRight|2|New Characters (6)_7:14:25|New Characters (6)_48:15:24|New Characters (6)_89:16:24|New Characters (6)_130:14:25|New Characters (6)_171:14:25
+4|RubyIdleUp|1|Ruby Up Idle-1.png_0:7:25|Ruby Up Idle-1.png_1:8:23|Ruby Up Idle-1.png_2:9:24|Ruby Up Idle-1.png_4:7:25
+4|RubyWalkDown|0|Front Walking Animations_7:3:25|Front Walking Animations_48:4:26|Front Walking Animations_130:6:26
+4|RubyWalkLeft|3|Ivy's Side Walking Animations_202:24:25|Ivy's Side Walking Animations_244:25:26|Ivy's Side Walking Animations_286:26:25|Ivy's Side Walking Animations_328:27:26
+4|RubywalkUp|1|Back Walking Animations_7:10:25|Back Walking Animations_48:11:26|Back Walking Animations_89:12:25|Back Walking Animations_130:13:26
+4|RubyWalkRight|2|Ivy's Side Walking Animations_7:17:25|Ivy's Side Walking Animations_49:18:26|Ivy's Side Walking Animations_91:19:25|Ivy's Side Walking Animations_133:20:26
+4|RubySit|2|SITTING-2.png_3:34:24:-1
+4|RubyBackSit|1|Back Walking Animations_7:31:25
+5|AndrewIdleDown|0|New Characters (2)_17:0:28|New Characters (2)_58:1:27|New Characters (2)_99:2:27|New Characters (2)_140:0:28|New Characters (2)_181:0:28
+5|AndrewidleLeft|3|New Characters (6)_228:21:28|New Characters (6)_269:22:27|New Characters (6)_310:23:27|New Characters (6)_351:21:28|New Characters (6)_392:21:28
+5|AndrewidleRight|2|New Characters (6)_17:14:28|New Characters (6)_58:15:27|New Characters (6)_99:16:27|New Characters (6)_140:14:28|New Characters (6)_181:14:28
+5|AndrewidleUp|1|New Characters (4)_17:7:28|New Characters (4)_58:8:27|New Characters (4)_99:7:28|New Characters (4)_140:7:28
+5|AndrewWalkDown|0|Front Walking Animations_17:3:28|Front Walking Animations_58:4:29|Front Walking Animations_99:5:28|Front Walking Animations_140:6:29
+5|AndrewwalkLeft|3|Ivy's Side Walking Animations_192:24:28|Ivy's Side Walking Animations_234:25:29|Ivy's Side Walking Animations_276:26:28|Ivy's Side Walking Animations_318:27:29
+5|AndrewwalkUp|1|Back Walking Animations_17:10:28|Back Walking Animations_58:11:29|Back Walking Animations_99:12:28|Back Walking Animations_140:13:29
+5|AndrewWalkRight|2|Ivy's Side Walking Animations_17:17:28|Ivy's Side Walking Animations_59:18:29|Ivy's Side Walking Animations_101:19:28|Ivy's Side Walking Animations_143:20:29
+5|AndrewSit|2|SITTING-2.png_7:34:27:-3
+5|AndrewLeftSit|3|SITTING clone (1)_0:37:26:3
+6|TristanIdleDown|0|New Characters (2)_8:0:24|New Characters (2)_49:0:24|New Characters (2)_90:0:24|New Characters (2)_131:0:25|New Characters (2)_172:0:25
+6|TristanIdleLeft|3|Tristan side idles_5:21:24|Tristan side idles_7:22:23|Tristan side idles_9:23:23|Tristan side idles_11:21:24
+6|TristanidleRight|2|Tristan side idles_0:14:24|Tristan side idles_1:15:23|Tristan side idles_2:16:23|Tristan side idles_3:14:24
+6|TristanidleUp|1|New Characters -Ceiline Draft clone (1)_0:7:24|New Characters -Ceiline Draft clone (1)_1:8:23|New Characters -Ceiline Draft clone (1)_2:9:23|New Characters -Ceiline Draft clone (1)_3:7:24
+6|TristanWalkDown|0|Front Walking Animations_8:3:24|Front Walking Animations_49:4:26|Front Walking Animations_131:6:26
+6|TristanwalkLeft|3|Ivy's Side Walking Animations_201:24:24|Ivy's Side Walking Animations_243:25:26|Ivy's Side Walking Animations_285:26:24|Ivy's Side Walking Animations_327:27:26
+6|TristanwalkUp|1|Back Walking Animations_8:10:24|Back Walking Animations_49:11:26|Back Walking Animations_131:13:26
+6|TristanWalkRight|2|Ivy's Side Walking Animations_8:17:24|Ivy's Side Walking Animations_50:18:26|Ivy's Side Walking Animations_92:19:24|Ivy's Side Walking Animations_134:20:26
+6|TristanSit|0|SITTING-2.png_4:28:25
+7|EvanIdleDown|0|Declan-1.png (2)_10:0:29|Declan-1.png (2)_11:0:29|Declan-1.png (2)_12:2:28|Declan-1.png (2)_13:0:29
+7|EvanidleLeft|3|Declan-1.png (2)_16:21:29|Declan-1.png (2)_17:22:28|Declan-1.png (2)_18:23:28|Declan-1.png (2)_19:21:29
+7|EvanidleUp|1|Declan-1.png (2)_14:7:29|Declan-1.png (2)_15:8:28
+7|EvanidleRight|2|Declan-1.png (2)_20:14:29|Declan-1.png (2)_21:15:28|Declan-1.png (2)_22:16:28|Declan-1.png (2)_23:14:29
+7|EvanWalkDown|0|Declan-1.png (2)_5:3:29|Declan-1.png (2)_6:4:30|Declan-1.png (2)_7:5:29|Declan-1.png (2)_8:6:30
+7|EvanwalkLeft|3|Declan-1.png (2)_16:24:29|Declan-1.png (2)_24:25:30|Declan-1.png (2)_19:26:29|Declan-1.png (2)_25:27:30
+7|EvanwalkUp|1|Declan-1.png (2)_0:10:29|Declan-1.png (2)_1:11:30|Declan-1.png (2)_2:12:29|Declan-1.png (2)_3:13:30
+7|EvanWalkRight|2|Declan-1.png (2)_20:17:29|Declan-1.png (2)_27:18:30|Declan-1.png (2)_23:19:29|Declan-1.png (2)_26:20:30
+8|RosieIdleDown|0|ONLYMAYOR (1)_0:0:25|ONLYMAYOR (1)_2:0:25|ONLYMAYOR (1)_4:2:24|ONLYMAYOR (1)_6:0:25|ONLYMAYOR (1)_8:0:25
+8|RosieidleLeft|3|New Characters (6)_207:21:25|New Characters (6)_248:21:25|New Characters (6)_289:23:23|New Characters (6)_330:21:25|New Characters (6)_371:21:25
+8|RosieidleRight|2|New Characters (6)_38:14:25|New Characters (6)_79:14:25|New Characters (6)_120:16:23|New Characters (6)_161:14:25|New Characters (6)_202:14:25
+8|RosieidleUp|1|New Characters (4)_38:7:25|New Characters (4)_79:7:25|New Characters (4)_120:9:24|New Characters (4)_161:7:25
+8|RosieWalkDown|0|Front Walking Animations_38:3:25|Front Walking Animations_79:4:25|Front Walking Animations_161:6:25
+8|RosiewalkLeft|3|Ivy's Side Walking Animations_171:24:25|New Piskel (10)_11:25:27|New Piskel (10)_15:27:26
+8|RosiewalkUp|1|Back Walking Animations_38:10:25|Back Walking Animations_79:11:26|Back Walking Animations_120:12:25|Back Walking Animations_161:13:26
+8|RosieWalkRight|2|Ivy's Side Walking Animations_38:17:25|New Piskel (10)_0:18:27|New Piskel (10)_4:20:26
+9|JaxxonIdleDown|0|New Characters (2)_23:0:28|New Characters (2)_64:0:28|New Characters (2)_105:2:27|New Characters (2)_146:0:28|New Characters (2)_187:0:28
+9|JaxxonidleLeft|3|New Characters (6)_222:21:28|New Characters (6)_263:21:28|New Characters (6)_304:23:27|New Characters (6)_345:21:28|New Characters (6)_386:21:28
+9|JaxxonidleRight|2|New Characters (6)_23:14:28|New Characters (6)_64:14:28|New Characters (6)_105:16:27|New Characters (6)_146:14:28|New Characters (6)_187:14:28
+9|JaxxonidleUp|1|New Characters (4)_23:7:28|New Characters (4)_64:7:28|New Characters (4)_105:9:27|New Characters (4)_146:7:28
+9|JaxxonWalkDown|0|Front Walking Animations_23:3:28|Front Walking Animations_64:4:29|Front Walking Animations_146:6:29
+9|JaxxonwalkLeft|3|Ivy's Side Walking Animations_186:24:28|Ivy's Side Walking Animations_228:25:29|Ivy's Side Walking Animations_270:26:28|Ivy's Side Walking Animations_312:27:29
+9|JaxxonwalkUp|1|Back Walking Animations_23:10:28|Back Walking Animations_64:11:29|Back Walking Animations_105:12:28|Back Walking Animations_146:13:29
+9|JaxxonWalkRight|2|Ivy's Side Walking Animations_23:17:28|Ivy's Side Walking Animations_65:18:29|Ivy's Side Walking Animations_107:19:28|Ivy's Side Walking Animations_149:20:29
+10|MeiIdleDown|0|New Characters (2)_16:0:27|New Characters (2)_57:1:26|New Characters (2)_98:2:26|New Characters (2)_139:5:27|New Characters (2)_180:0:27
+10|MeiidleLeft|3|New Characters (6)_229:21:27|New Characters (6)_270:22:26|New Characters (6)_311:23:26|New Characters (6)_352:21:27|New Characters (6)_393:21:27
+10|MeiidleRight|2|New Characters (6)_16:14:27|New Characters (6)_57:15:26|New Characters (6)_98:16:26|New Characters (6)_139:14:27|New Characters (6)_180:14:27
+10|MeiidleUp|1|New Characters (4)_16:7:27|New Characters (4)_57:8:26|New Characters (4)_98:9:26|New Characters (4)_139:12:27
+10|MeiWalkDown|0|Front Walking Animations_16:3:27|Front Walking Animations_57:4:28|Front Walking Animations_139:6:28
+10|MeiwalkLeft|3|Ivy's Side Walking Animations_193:24:27|Ivy's Side Walking Animations_235:25:28|Ivy's Side Walking Animations_277:26:27|Ivy's Side Walking Animations_319:27:28
+10|MeiwalkUp|1|Back Walking Animations_16:10:27|Back Walking Animations_57:11:28|Back Walking Animations_98:10:27|Back Walking Animations_139:13:28
+10|MeiWalkRight|2|Ivy's Side Walking Animations_16:17:27|Ivy's Side Walking Animations_58:18:28|Ivy's Side Walking Animations_100:19:27|Ivy's Side Walking Animations_142:20:28
+11|ClaraIdleDown|0|New Characters (2)_6:0:27|New Characters (2)_47:1:26|New Characters (2)_88:2:26|New Characters (2)_129:2:26|New Characters (2)_170:2:26
+11|ClaraidleLeft|3|New Characters (6)_239:21:27|New Characters (6)_280:22:26|New Characters (6)_321:23:26|New Characters (6)_362:21:27|New Characters (6)_403:21:27
+11|ClaraidleRight|2|New Characters (6)_6:14:27|New Characters (6)_47:15:26|New Characters (6)_88:16:26|New Characters (6)_129:14:27|New Characters (6)_170:14:27
+11|ClaraidleUp|1|New Characters (4)_6:7:27|New Characters (4)_47:8:26|New Characters (4)_88:9:26|New Characters (4)_129:7:27
+11|ClaraWalkDown|0|Front Walking Animations_6:3:27|Front Walking Animations_47:4:28|Front Walking Animations_129:6:28
+11|ClarawalkLeft|3|Ivy's Side Walking Animations_203:24:27|Ivy's Side Walking Animations_245:25:28|Ivy's Side Walking Animations_287:26:27|Ivy's Side Walking Animations_329:27:28
+11|ClarawalkUp|1|Back Walking Animations_6:10:27|Back Walking Animations_47:11:28|Back Walking Animations_88:12:27|Back Walking Animations_129:13:28
+11|ClaraWalkRight|2|Ivy's Side Walking Animations_6:17:27|Ivy's Side Walking Animations_48:18:28|Ivy's Side Walking Animations_90:19:27|Ivy's Side Walking Animations_132:20:28
+11|ClaraSit|0|SITTING clone_4:28:25
+12|SweetieIdleDown|0|New Characters (2)_25:0:31|New Characters (2)_66:1:30|New Characters (2)_107:2:30|New Characters (2)_148:0:31|New Characters (2)_189:0:31
+12|SweetieidleLeft|3|New Characters (6)_220:21:31|New Characters (6)_261:22:30|New Characters (6)_302:23:30|New Characters (6)_343:21:31|New Characters (6)_384:21:31
+12|SweetieidleRight|2|New Characters (6)_25:14:31|New Characters (6)_66:15:30|New Characters (6)_107:16:30|New Characters (6)_148:14:31|New Characters (6)_189:14:31
+12|SweetieidleUp|1|New Characters (4)_25:7:31|New Characters (4)_66:8:30|New Characters (4)_107:9:30|New Characters (4)_148:7:31
+12|SweetieWalkDown|0|Front Walking Animations_25:3:31|Front Walking Animations_66:4:31|Front Walking Animations_148:6:31
+12|SweetiewalkLeft|3|Ivy's Side Walking Animations_184:24:31|Ivy's Side Walking Animations_226:25:31|Ivy's Side Walking Animations_268:26:31|Ivy's Side Walking Animations_310:27:31
+12|SweetiewalkUp|1|Back Walking Animations_25:10:31|Back Walking Animations_66:11:31|Back Walking Animations_107:12:31|Back Walking Animations_148:13:31
+12|SweetieWalkRight|2|Ivy's Side Walking Animations_25:17:31|Ivy's Side Walking Animations_67:18:31|Ivy's Side Walking Animations_109:19:31|Ivy's Side Walking Animations_151:20:31
+12|SweetieSit|0|Front Walking (1):28:29
+13|SammyIdleDown|0|New Characters (2)_33:0:30|New Characters (2)_74:1:29|New Characters (2)_115:2:29|New Characters (2)_156:0:30|New Characters (2)_197:0:30
+13|SammyidleLeft|3|New Characters (6)_212:21:30|New Characters (6)_253:22:30|New Characters (6)_294:23:29|New Characters (6)_335:21:30|New Characters (6)_376:21:30
+13|SammyidleRight|2|New Characters (6)_33:14:30|New Characters (6)_74:15:30|New Characters (6)_115:16:29|New Characters (6)_156:14:30|New Characters (6)_197:14:30
+13|SammyidleUp|1|New Characters (4)_33:7:30|New Characters (4)_74:8:29|New Characters (4)_115:9:29|New Characters (4)_156:7:30
+13|SammyWalkDown|0|Front Walking Animations_33:3:30|Front Walking Animations_74:4:31|Front Walking Animations_156:6:31
+13|SammywalkLeft|3|Ivy's Side Walking Animations_176:24:30|Ivy's Side Walking Animations_218:25:31|Ivy's Side Walking Animations_260:26:30|Ivy's Side Walking Animations_302:27:31
+13|SammywalkUp|1|Back Walking Animations_33:10:30|Back Walking Animations_74:11:31|Back Walking Animations_115:12:30|Back Walking Animations_156:13:31
+13|SammyWalkRight|2|Ivy's Side Walking Animations_33:17:30|Ivy's Side Walking Animations_75:18:31|Ivy's Side Walking Animations_117:19:30|Ivy's Side Walking Animations_159:20:31
+13|SammySit|0|SITTING clone_19:28:29
+14|OliverIdleDown|0|oliver (1)_0:0:30|oliver (1)_1:1:29|oliver (1)_2:2:29|oliver (1)_3:0:30|oliver (1)_4:0:30
+14|OliverIdleLeft|3|oliver (1)_13:21:30|oliver (1)_14:22:29|oliver (1)_15:21:30|oliver (1)_16:21:30
+14|OliveridleRight|2|oliver (1)_9:14:30|oliver (1)_10:15:29|oliver (1)_11:14:30|oliver (1)_12:14:30
+14|OliveridleUp|1|oliver (1)_5:7:30|oliver (1)_6:8:29|oliver (1)_7:9:29|oliver (1)_8:7:30
+14|OliverWalkDown|0|oliver (1)_17:3:30|oliver (1)_18:4:31|oliver (1)_19:5:30|oliver (1)_20:6:31
+14|OliverwalkLeft|3|oliver (1)_30:24:30|oliver (1)_31:25:31|oliver (1)_32:26:30|oliver (1)_33:27:31
+14|OliverwalkUp|1|oliver (1)_21:10:30|oliver (1)_22:11:31|oliver (1)_23:12:30|oliver (1)_24:13:31
+14|OliverWalkRight|2|oliver (1)_25:17:30|oliver (1)_26:18:31|oliver (1)_28:19:30|oliver (1)_29:20:31
+15|RyderIdleDown|0|New Characters (2)_12:0:26|New Characters (2)_53:1:25|New Characters (2)_135:0:26
+15|RyderidleLeft|3|New Characters (6)_233:21:26|New Characters (6)_274:22:25|New Characters (6)_315:23:25|New Characters (6)_356:21:26|New Characters (6)_397:21:26
+15|RyderidleRight|2|New Characters (6)_12:14:26|New Characters (6)_53:15:25|New Characters (6)_94:16:25|New Characters (6)_135:14:26|New Characters (6)_176:14:26
+15|RyderidleUp|1|New Characters (4)_12:7:26|New Characters (4)_53:8:25|New Characters (4)_94:7:26|New Characters (4)_135:7:26
+15|RyderWalkDown|0|Front Walking Animations_12:3:26|Front Walking Animations_53:4:27|Front Walking Animations_135:6:27
+15|RyderwalkLeft|3|Ivy's Side Walking Animations_197:24:26|Ivy's Side Walking Animations_239:25:27|Ivy's Side Walking Animations_281:26:26|Ivy's Side Walking Animations_323:27:27
+15|RyderwalkUp|1|Back Walking Animations_12:10:26|Back Walking Animations_53:11:27|Back Walking Animations_94:12:26|Back Walking Animations_135:13:27
+15|RyderWalkRight|2|Ivy's Side Walking Animations_12:17:26|Ivy's Side Walking Animations_54:18:27|Ivy's Side Walking Animations_96:19:26|Ivy's Side Walking Animations_138:20:27
+15|RyderSit|2|New Piskel (31)_0:34:26:-7
+16|ZaraIdleDown|0|New Characters (2)_0:0:26|New Characters (2)_41:1:25|New Characters (2)_82:2:25|New Characters (2)_123:1:25|New Characters (2)_164:1:25
+16|ZaraidleLeft|3|New Characters (6)_245:21:26|New Characters (6)_286:22:25|New Characters (6)_327:23:25|New Characters (6)_368:21:26|New Characters (6)_409:21:26
+16|ZaraidleRight|2|New Characters (6)_0:14:26|New Characters (6)_41:15:25|New Characters (6)_82:16:25|New Characters (6)_123:14:26|New Characters (6)_164:14:26
+16|ZaraidleUp|1|New Characters (4)_0:7:26|New Characters (4)_41:8:25|New Characters (4)_82:9:25|New Characters (4)_123:8:25
+16|ZaraWalkDown|0|Tracy Front Walk_0:3:26|Tracy Front Walk_1:4:27|Tracy Front Walk_2:5:26|Tracy Front Walk_3:6:27
+16|ZarawalkLeft|3|Ivy's Side Walking Animations_209:24:26|Ivy's Side Walking Animations_251:25:27|Ivy's Side Walking Animations_293:26:26|Ivy's Side Walking Animations_335:27:27
+16|ZarawalkUp|1|Back Walking Animations_0:10:26|Back Walking Animations_41:11:27|Back Walking Animations_82:12:26|Back Walking Animations_123:13:27
+16|ZaraWalkRight|2|Ivy's Side Walking Animations_0:17:26|Ivy's Side Walking Animations_42:18:27|Ivy's Side Walking Animations_84:19:26|Ivy's Side Walking Animations_126:20:27
+17|JessalynIdleDown|0|New Characters (2)_40:0:24|New Characters (2)_81:0:24|New Characters (2)_122:2:23|New Characters (2)_163:0:24|New Characters (2)_204:0:24
+17|JessalynidleLeft|3|New Characters (6)_205:21:24|New Characters (6)_246:21:24|New Characters (6)_287:23:23|New Characters (6)_328:21:24|New Characters (6)_369:21:24
+17|JessalynidleRight|2|New Characters (6)_40:14:24|New Characters (6)_81:14:24|New Characters (6)_122:16:23|New Characters (6)_163:14:24|New Characters (6)_204:14:24
+17|JessalynidleUp|1|New Characters (4)_40:7:24|New Characters (4)_81:7:24|New Characters (4)_122:9:23|New Characters (4)_163:7:24
+17|JessalynWalkDown|0|Front Walking Animations_40:3:24|Front Walking Animations_81:4:26|Front Walking Animations_163:6:26
+17|JessalynwalkLeft|3|Ivy's Side Walking Animations_169:24:24|New Piskel (10)_9:25:26|New Piskel (10)_13:27:25
+17|JessalynwalkUp|1|Back Walking Animations_40:10:24|Back Walking Animations_81:11:26|Back Walking Animations_122:12:24|Back Walking Animations_163:13:26
+17|JessalynWalkRight|2|Ivy's Side Walking Animations_40:17:24|New Piskel (10)_2:18:26|New Piskel (10)_6:20:25
+18|TigerIdleDown|0|New Characters (2)_32:0:24|New Characters (2)_73:1:23|New Characters (2)_114:2:23|New Characters (2)_155:0:24|New Characters (2)_196:0:24
+18|TigerIdleLeft|3|New Characters (6)_213:21:24|New Characters (6)_254:22:23|New Characters (6)_295:23:23|New Characters (6)_336:21:24|New Characters (6)_377:21:24
+18|TigeridleRight|2|New Characters (6)_32:14:24|New Characters (6)_73:15:23|New Characters (6)_114:16:23|New Characters (6)_155:14:24|New Characters (6)_196:14:24
+18|TigeridleUp|1|New Characters (4)_32:7:24|New Characters (4)_73:8:23|New Characters (4)_114:9:23|New Characters (4)_155:7:24
+18|TigerWalkDown|0|Front Walking Animations_32:3:24|Front Walking Animations_73:4:25|Front Walking Animations_155:6:25
+18|TigerwalkLeft|3|Ivy's Side Walking Animations_177:24:24|Ivy's Side Walking Animations_219:25:25|Ivy's Side Walking Animations_261:26:24|Ivy's Side Walking Animations_303:27:25
+18|TigerwalkUp|1|Back Walking Animations_32:10:24|Back Walking Animations_73:11:25|Back Walking Animations_114:12:24|Back Walking Animations_155:13:25
+18|TigerWalkRight|2|Ivy's Side Walking Animations_32:17:24|Ivy's Side Walking Animations_74:18:25|Ivy's Side Walking Animations_116:19:24|Ivy's Side Walking Animations_158:20:25
+19|AndyIdleDown|0|Joshie sand (1)_0:0:28|Joshie sand (1)_1:1:27|joshieandy:2:27|Joshie sand (1)_3:0:28|Joshie sand (1)_4:0:28
+19|AndyidleLeft|3|New Characters (6)_211:21:28|New Characters (6)_252:22:27|New Characters (6)_293:23:27|New Characters (6)_334:21:28|New Characters (6)_375:21:28
+19|AndyidleRight|2|New Characters (6)_34:14:28|New Characters (6)_75:15:27|New Characters (6)_116:16:27|New Characters (6)_157:14:28|New Characters (6)_198:14:28
+19|AndyidleUp|1|New Characters (4)_34:7:28|New Characters (4)_75:8:27|New Characters (4)_116:9:27|New Characters (4)_157:7:28
+19|AndyWalkDown|0|Front Walking Animations_34:3:28|Front Walking Animations_75:4:29|Front Walking Animations_116:5:28|Front Walking Animations_157:6:29
+19|AndywalkLeft|3|Andy Side Walking _0:24:28|Andy Side Walking _1:25:29|Andy Side Walking _3:27:29
+19|AndywalkUp|1|Back Walking Animations_34:10:28|Back Walking Animations_75:11:29|Back Walking Animations_116:12:28|Back Walking Animations_157:13:29
+19|AndyWalkRight|2|Andy Side Walking _4:17:28|Andy Side Walking _5:18:29|Andy Side Walking _7:20:29
+19|AndySit|0|SITTING clone_20:28:26
+20|MayorIdleDown|0|ONLYMAYOR (1)_1:0:25|ONLYMAYOR (1)_3:0:25|ONLYMAYOR (1)_5:2:24|ONLYMAYOR (1)_7:0:25|ONLYMAYOR (1)_9:0:25
+20|MayorIdleLeft|3|New Characters (6)_206:21:25|New Characters (6)_247:21:25|New Characters (6)_288:23:24|New Characters (6)_329:21:25|New Characters (6)_370:21:25
+20|MayorIdleRight|2|New Characters (6)_39:14:25|New Characters (6)_80:14:25|New Characters (6)_121:16:24|New Characters (6)_162:14:25|New Characters (6)_203:14:25
+20|MayorIdleUp|1|New Characters (4)_39:7:25|New Characters (4)_80:7:25|New Characters (4)_121:9:24|New Characters (4)_162:7:25
+20|MayorWalkDown|0|Front Walking Animations_39:3:25|Front Walking Animations_80:4:25|Front Walking Animations_162:6:25
+20|MayorWalkLeft|3|Ivy's Side Walking Animations_170:24:25|New Piskel (10)_10:25:27|New Piskel (10)_14:27:26
+20|MayorwalkUp|1|Back Walking Animations_39:10:25|Back Walking Animations_80:11:26|Back Walking Animations_121:12:25|New Piskel-3.png (2)_0:13:26
+20|MayorWalkRight|2|Ivy's Side Walking Animations_39:17:25|New Piskel (10)_1:18:27|Ivy's Side Walking Animations_165:20:26
+21|YashIdleDown|0|New Characters (2)_35:0:29|New Characters (2)_76:1:28|New Characters (2)_117:2:28|New Characters (2)_158:0:29|New Characters (2)_199:0:29
+21|YashidleLeft|3|New Characters (6)_210:21:29|New Characters (6)_251:22:28|New Characters (6)_292:23:28|New Characters (6)_333:21:29|New Characters (6)_374:21:29
+21|YashidleRight|2|New Characters (6)_35:14:29|New Characters (6)_76:15:28|New Characters (6)_117:16:28|New Characters (6)_158:14:29|New Characters (6)_199:14:29
+21|YashidleUp|1|New Characters (4)_35:7:29|New Characters (4)_76:8:28|New Characters (4)_117:9:28|New Characters (4)_158:7:29
+21|YashWalkDown|0|Front Walking Animations_35:3:29|Front Walking Animations_76:4:30|Front Walking Animations_158:6:30
+21|YashwalkLeft|3|Ivy's Side Walking Animations_174:24:29|Ivy's Side Walking Animations_216:25:30|Ivy's Side Walking Animations_258:26:29|Ivy's Side Walking Animations_300:27:30
+21|YashwalkUp|1|Back Walking Animations_35:10:29|Back Walking Animations_76:11:30|Back Walking Animations_117:12:29|Back Walking Animations_158:13:30
+21|YashWalkRight|2|Ivy's Side Walking Animations_35:17:29|Ivy's Side Walking Animations_77:18:30|Ivy's Side Walking Animations_119:19:29|Ivy's Side Walking Animations_161:20:30
+21|YashSit|0|SITTING clone_21:28:28
+21|YashRightsit|2|SITTING clone 1_18:34:26:-2
+22|CrystalIdleDown|0|Crystal idle_0:0:27|Crystal idle_1:0:27|Crystal idle_2:0:27|Crystal idle_3:0:27|Crystal idle_4:0:27
+22|CrystalidleLeft|3|New Characters (6)_244:21:27|New Characters (6)_326:21:27|New Characters (6)_367:21:27|New Characters (6)_408:21:27
+22|CrystalidleRight|2|New Characters (6)_1:14:27|New Characters (6)_83:14:27|New Characters (6)_124:14:27|New Characters (6)_165:14:27
+22|CrystalidleUp|1|Crystal idle_5:7:27|Crystal idle_6:7:27|Crystal idle_7:7:27|Crystal idle_8:7:27
+22|CrystalWalkDown|0|Front Walking Animations_1:3:27|Front Walking Animations_42:4:28|Front Walking Animations_124:6:28
+22|CrystalwalkLeft|3|Ivy's Side Walking Animations_208:24:27|Ivy's Side Walking Animations_250:25:28|Ivy's Side Walking Animations_292:26:27|Ivy's Side Walking Animations_334:27:28
+22|CrystalwalkUp|1|Back Walking Animations_1:10:27|Back Walking Animations_42:11:28|Back Walking Animations_83:12:27|Back Walking Animations_124:13:28
+22|CrystalWalkRight|2|Ivy's Side Walking Animations_1:17:27|Ivy's Side Walking Animations_43:18:28|Ivy's Side Walking Animations_85:19:27|Ivy's Side Walking Animations_127:20:28
+23|TaralynnIdleDown|0|New Characters (2)_27:0:28|New Characters (2)_68:0:28|New Characters (2)_109:2:27|New Characters (2)_150:0:28|New Characters (2)_191:0:28
+23|TaralynnidleLeft|3|New Characters (6)_218:21:28|New Characters (6)_259:21:28|New Characters (6)_300:23:27|New Characters (6)_341:21:28|New Characters (6)_382:21:28
+23|TaralynnidleRight|2|New Characters (6)_27:14:28|New Characters (6)_68:14:28|New Characters (6)_109:16:27|New Characters (6)_150:14:28|New Characters (6)_191:14:28
+23|TaralynnidleUp|1|New Characters (4)_27:7:28|New Characters (4)_68:7:28|New Characters (4)_109:9:27|New Characters (4)_150:7:28
+23|TaralynnWalkDown|0|Front Walking Animations_109:3:28|New Piskel-5.png_0:4:29|Front Walking Animations_150:6:29
+23|TaralynnwalkLeft|3|Ivy's Side Walking Animations_182:24:28|Ivy's Side Walking Animations_224:25:29|Ivy's Side Walking Animations_266:26:28|Ivy's Side Walking Animations_308:27:29
+23|TaralynnwalkUp|1|Back Walking Animations_27:10:28|Back Walking Animations_68:11:29|Back Walking Animations_109:12:28|New Piskel-4.png (1)_0:13:29
+23|TaralynnWalkRight|2|Ivy's Side Walking Animations_27:17:28|Ivy's Side Walking Animations_69:18:29|Ivy's Side Walking Animations_111:19:28|Ivy's Side Walking Animations_153:20:29
+23|TaralynnSit|0|SITTING clone_16:28:24
+24|LoganIdleDown|0|New Piskel (3) (2)_0:0:26|New Piskel (3) (2)_1:1:25|New Piskel (3) (2)_2:2:25|New Piskel (3) (2)_3:0:26|New Piskel (3) (2)_4:0:26
+24|LoganidleLeft|3|New Characters (6)_214:21:25|New Characters (6)_255:22:24|New Characters (6)_296:23:24|New Characters (6)_337:21:25|New Characters (6)_378:21:25
+24|LoganidleRight|2|New Characters (6)_31:14:25|New Characters (6)_72:15:24|New Characters (6)_113:16:24|New Characters (6)_154:14:25|New Characters (6)_195:14:25
+24|LoganIdleUp|1|New Characters (4)_31:7:24|New Characters (4)_72:8:23|New Characters (4)_113:7:24|New Characters (4)_154:7:24
+24|LoganWalkDown|0|Front Walking Animations_31:3:26|Front Walking Animations_72:4:25|Front Walking Animations_113:5:25|Front Walking Animations_154:6:25
+24|LoganwalkLeft|3|Ivy's Side Walking Animations_178:24:25|Ivy's Side Walking Animations_220:25:25|Ivy's Side Walking Animations_262:26:25|Ivy's Side Walking Animations_304:27:25
+24|LoganWalkRight|2|Ivy's Side Walking Animations_31:17:25|Ivy's Side Walking Animations_73:18:25|Ivy's Side Walking Animations_115:19:25|Ivy's Side Walking Animations_157:20:25
+24|LoganwalkUp|1|Back Walking Animations_31:10:24|Back Walking Animations_72:11:24|Back Walking Animations_113:12:24|Back Walking Animations_154:13:24
+25|TeddyIdleDown|0|New Characters (2)_15:0:22|New Characters (2)_56:1:21|New Characters (2)_97:0:22|New Characters (2)_138:0:22|New Characters (2)_179:0:22
+25|TeddyIdleLeft|3|New Characters (6)_230:21:22|New Characters (6)_271:22:21|New Characters (6)_312:23:21|New Characters (6)_353:21:22|New Characters (6)_394:21:22
+25|TeddyidleRight|2|New Characters (6)_15:14:22|New Characters (6)_56:15:21|New Characters (6)_97:16:21|New Characters (6)_138:14:22|New Characters (6)_179:14:22
+25|TeddyidleUp|1|New Characters (4)_15:7:22|New Characters (4)_56:8:21|New Characters (4)_97:7:22|New Characters (4)_138:7:22
+25|TeddyWalkDown|0|Front Walking Animations_15:3:22|Front Walking Animations_56:4:24|Front Walking Animations_138:6:24
+25|TeddywalkLeft|3|Ivy's Side Walking Animations_194:24:22|Ivy's Side Walking Animations_236:25:24|Ivy's Side Walking Animations_278:26:22|Ivy's Side Walking Animations_320:27:24
+25|TeddywalkUp|1|Back Walking Animations_15:10:22|Back Walking Animations_56:11:24|Back Walking Animations_97:12:22|Back Walking Animations_138:13:24
+25|TeddyWalkRight|2|Ivy's Side Walking Animations_15:17:22|Ivy's Side Walking Animations_57:18:24|Ivy's Side Walking Animations_99:19:22|Ivy's Side Walking Animations_141:20:24
+26|WillowIdleDown|0|Front Walking Animations_2:0:23|New Characters (2)_43:0:23|New Characters (2)_84:0:23|New Characters (2)_125:0:23|New Characters (2)_166:1:21|New Characters (2)_2:0:23
+26|WillowIdleLeft|3|New Characters (6)_243:21:24|New Characters (6)_284:21:24|New Characters (6)_325:21:24|New Characters (6)_366:22:22|New Characters (6)_407:22:23
+26|WillowIdleRight|2|New Characters (6)_2:14:24|New Characters (6)_43:14:24|New Characters (6)_84:14:24|New Characters (6)_125:15:22|New Characters (6)_166:15:23
+26|WillowIdleUp|1|New Characters - Angela_0:7:23|New Characters - Angela_1:7:23|New Characters - Angela_2:9:21|New Characters - Angela_3:8:22
+26|WillowWalkDown|0|Front Walking Animations_2:3:23|Front Walking Animations_43:4:25|Front Walking Animations_125:6:25
+26|WillowWalkLeft|3|Ivy's Side Walking Animations_207:24:24|Ivy's Side Walking Animations_249:25:26|Ivy's Side Walking Animations_291:26:24|Ivy's Side Walking Animations_333:27:26
+26|WillowWalkRight|2|Ivy's Side Walking Animations_2:17:24|Ivy's Side Walking Animations_44:18:26|Ivy's Side Walking Animations_128:20:26
+26|WillowWalkUp|1|Back Walking Animations_2:10:22|Back Walking Animations_43:11:25|Back Walking Animations_84:12:22|Back Walking Animations_125:13:25
+26|WillowSit|1|SITTING-2.png_0:31:18:0
+27|RichardIdleDown|0|New Characters (2)_18:0:27|New Characters (2)_59:1:26|New Characters (2)_100:2:26|New Characters (2)_141:0:27|New Characters (2)_182:0:27
+27|RichardIdleLeft|3|New Characters (6)_227:21:27|New Characters (6)_268:22:26|New Characters (6)_309:23:26|New Characters (6)_350:21:27|New Characters (6)_391:21:27
+27|RichardIdleRight|2|New Characters (6)_18:14:27|New Characters (6)_59:15:26|New Characters (6)_100:16:26|New Characters (6)_141:14:27|New Characters (6)_182:14:27
+27|RichardIdleUp|1|New Characters (4)_18:7:27|New Characters (4)_59:8:26|New Characters (4)_100:9:26|New Characters (4)_141:7:27
+27|RichardWalkDown|0|Front Walking Animations_18:3:27|New Piskel-4.png_0:4:28|Front Walking Animations_141:6:28
+27|RichardWalkLeft|3|Ivy's Side Walking Animations_191:24:27|Ivy's Side Walking Animations_233:25:28|Ivy's Side Walking Animations_275:26:27|Ivy's Side Walking Animations_317:27:28
+27|RichardWalkRight|2|Ivy's Side Walking Animations_18:17:27|Ivy's Side Walking Animations_60:18:28|Ivy's Side Walking Animations_102:19:27|Ivy's Side Walking Animations_144:20:28
+27|RichardWalkUp|1|Back Walking Animations_18:10:27|Back Walking Animations_59:11:28|Back Walking Animations_100:12:27|Back Walking Animations_141:13:28
+27|RichardSit|0|SITTING clone_10:28:26
+28|JoshieIdleDown|0|New Characters (2)_14:0:24|New Characters (2)_55:1:23|New Characters (2)_96:0:24|New Characters (2)_137:0:24|New Characters (2)_178:0:24
+28|JoshieidleLeft|3|New Characters (6)_231:21:24|New Characters (6)_272:22:23|New Characters (6)_313:23:23|New Characters (6)_354:21:24|New Characters (6)_395:21:24
+28|JoshieidleRight|2|New Characters (6)_14:14:24|New Characters (6)_55:15:23|New Characters (6)_96:16:23|New Characters (6)_137:14:24|New Characters (6)_178:14:24
+28|JoshieidleUp|1|Joshie sand (1)_5:7:24|Joshie sand (1)_6:8:23
+28|JoshieWalkDown|0|Front Walking Animations_14:3:24|Front Walking Animations_55:4:26|Front Walking Animations_137:6:26
+28|JoshiewalkLeft|3|Ivy's Side Walking Animations_279:24:24|Ivy's Side Walking Animations_237:25:26|Ivy's Side Walking Animations_321:27:26
+28|JoshiewalkUp|1|Back Walking Animations_14:10:24|Back Walking Animations_55:11:26|Back Walking Animations_96:12:24|Back Walking Animations_137:13:26
+28|JoshieWalkRight|2|Ivy's Side Walking Animations_14:17:24|Ivy's Side Walking Animations_56:18:26|Ivy's Side Walking Animations_98:19:24|Ivy's Side Walking Animations_140:20:26
+29|DaisyIdleDown|0|New Characters (2)_3:0:26|New Characters (2)_44:1:25|New Characters (2)_85:2:25|New Characters (2)_126:1:25|New Characters (2)_167:1:25
+29|DaisyidleLeft|3|New Characters (6)_242:21:26|New Characters (6)_283:22:25|New Characters (6)_324:23:25|New Characters (6)_365:21:26|New Characters (6)_406:21:26
+29|DaisyidleRight|2|New Characters (6)_3:14:26|New Characters (6)_44:15:25|New Characters (6)_85:16:25|New Characters (6)_126:14:26|New Characters (6)_167:14:26
+29|DaisyidleUp|1|New Characters (4)_3:7:26|New Characters (4)_44:8:25|New Characters (4)_85:9:25|New Characters (4)_126:7:26
+29|DaisyWalkDown|0|Front Walking Animations_3:3:26|Front Walking Animations_44:4:27|Front Walking Animations_126:6:27
+29|DaisywalkLeft|3|Ivy's Side Walking Animations_206:24:26|Ivy's Side Walking Animations_248:25:27|Ivy's Side Walking Animations_290:26:26|Ivy's Side Walking Animations_332:27:27
+29|DaisywalkUp|1|Back Walking Animations_3:10:26|Back Walking Animations_44:11:27|Back Walking Animations_85:12:26|Back Walking Animations_126:13:27
+29|DaisyWalkRight|2|Ivy's Side Walking Animations_3:17:26|Ivy's Side Walking Animations_45:18:27|Ivy's Side Walking Animations_87:19:26|Ivy's Side Walking Animations_129:20:27
+29|DaisySit|0|SITTING clone_1:28:24
+30|ColinIdleDown|0|New Characters (2)_22:0:29|New Characters (2)_63:1:28|New Characters (2)_104:2:28|New Characters (2)_145:0:29|New Characters (2)_186:0:29
+30|ColinidleLeft|3|New Characters (6)_223:21:29|New Characters (6)_264:22:28|New Characters (6)_305:23:28|New Characters (6)_346:21:29|New Characters (6)_387:21:29
+30|ColinidleRight|2|New Characters (6)_22:14:29|New Characters (6)_63:15:28|New Characters (6)_104:16:28|New Characters (6)_145:14:29|New Characters (6)_186:14:29
+30|ColinidleUp|1|New Characters (4)_22:7:29|New Characters (4)_63:8:28|New Characters (4)_104:9:28|New Characters (4)_145:7:29
+30|ColinWalkDown|0|Front Walking_22:3:29|Front Walking_63:4:30|Front Walking_104:5:29|Front Walking_145:6:30
+30|ColinwalkLeft|3|Ivy's Side Walking Animations_187:24:29|Ivy's Side Walking Animations_229:25:30|Ivy's Side Walking Animations_271:26:29|Ivy's Side Walking Animations_313:27:30
+30|ColinwalkUp|1|Back Walking Animations_22:10:29|Back Walking Animations_63:11:30|Back Walking Animations_104:12:29|Back Walking Animations_145:13:30
+30|ColinWalkRight|2|Ivy's Side Walking Animations_22:17:29|Ivy's Side Walking Animations_64:18:30|Ivy's Side Walking Animations_106:19:29|Ivy's Side Walking Animations_148:20:30
+30|ColinSit 1|2|Ivy's Side Walking Animations_22:34:29:0
+31|AliyahIdleDown|0|Aliyah Idles (4)_0:0:27|Aliyah Idles (4)_1:1:26|Aliyah Idles (4)_2:2:26|Aliyah Idles (4)_3:0:27|Aliyah Idles (4)_4:0:27
+31|AliyahidleLeft|3|Aliyah Idles (4)_14:21:27|Aliyah Idles (4)_15:22:25|Aliyah Idles (4)_16:23:26|Aliyah Idles (4)_17:21:27|Aliyah Idles (4)_18:21:27
+31|AliyahidleRight|2|Aliyah Idles (4)_9:14:27|Aliyah Idles (4)_10:15:25|Aliyah Idles (4)_11:16:26|Aliyah Idles (4)_12:14:27|Aliyah Idles (4)_13:14:27
+31|AliyahidleUp|1|Aliyah Idles (4)_5:7:27|Aliyah Idles (4)_6:8:26|Aliyah Idles (4)_7:9:26|Aliyah Idles (4)_8:7:27
+31|AliyahWalkDown|0|Front Walking Animations_11:3:27|Front Walking Animations_52:4:28|Front Walking Animations_93:5:27|Front Walking Animations_134:6:28
+31|AliyahWalkLeft|3|Ivy's Side Walking Animations_198:24:27|Ivy's Side Walking Animations_240:25:28|Ivy's Side Walking Animations_282:26:27|Ivy's Side Walking Animations_324:27:28
+31|AliyahwalkUp|1|Back Walking Animations_11:10:27|Back Walking Animations_52:11:28|Back Walking Animations_93:12:27|Back Walking Animations_134:13:28
+31|AliyahWalkRight|2|Ivy's Side Walking Animations_11:17:27|Ivy's Side Walking Animations_53:18:28|Ivy's Side Walking Animations_95:19:27|Ivy's Side Walking Animations_137:20:28
+31|AliyahSit|0|SITTING clone_8:28:25
+32|PrishaIdleDown|0|New Characters (2)_21:0:28|New Characters (2)_62:0:28|New Characters (2)_103:2:27|New Characters (2)_144:1:27|New Characters (2)_185:0:28
+32|PrishaIdleLeft|3|New Characters (6)_224:21:28|New Characters (6)_265:21:28|New Characters (6)_306:23:27|New Characters (6)_347:21:28|New Characters (6)_388:21:28
+32|PrishaIdleRight|2|New Characters (6)_21:14:28|New Characters (6)_62:14:28|New Characters (6)_103:16:27|New Characters (6)_144:14:28|New Characters (6)_185:14:28
+32|PrishaIdleUp|1|New Characters (4)_21:7:28|New Characters (4)_62:7:28|New Characters (4)_103:9:27|New Characters (4)_144:7:28
+32|PrishaWalkDown|0|Prisha Front Walk_0:3:28|Prisha Front Walk_1:4:29|Prisha Front Walk_3:6:29
+32|PrishaWalkLeft|3|Ivy's Side Walking Animations_188:24:28|Ivy's Side Walking Animations_230:25:29|Ivy's Side Walking Animations_272:26:28|Ivy's Side Walking Animations_314:27:29
+32|PrishaWalkUp|1|Back Walking Animations_21:10:28|Back Walking Animations_62:11:29|Back Walking Animations_103:12:28|Back Walking Animations_144:13:29
+32|PrishaWalkRight|2|Ivy's Side Walking Animations_21:17:28|Ivy's Side Walking Animations_63:18:29|Ivy's Side Walking Animations_105:19:28|Ivy's Side Walking Animations_147:20:29
+32|PrishaSit|0|SITTING clone_13:28:26:-1
+33|VioletIdleDown|0|New Characters (2)_4:0:27|New Characters (2)_45:1:26|New Characters (2)_86:2:26|New Characters (2)_127:1:26|New Characters (2)_168:1:26
+33|VioletIdleLeft|3|New Characters (6)_241:21:26|New Characters (6)_282:22:25|New Characters (6)_323:23:25|New Characters (6)_364:21:26|New Characters (6)_405:21:26
+33|VioletIdleRight|2|New Characters (6)_4:14:26|New Characters (6)_45:15:25|New Characters (6)_86:16:25|New Characters (6)_127:14:26|New Characters (6)_168:14:26
+33|VioletIdleUp|1|New Characters (4)_4:7:27|New Characters (4)_45:8:26|New Characters (4)_86:9:26|New Characters (4)_127:7:27
+33|VioletWalkDown|0|Front Walking Animations_4:3:27|Front Walking Animations_45:4:28|Front Walking Animations_127:6:28
+33|VioletWalkLeft|3|Ivy's Side Walking Animations_205:24:26|Ivy's Side Walking Animations_247:25:27|Ivy's Side Walking Animations_289:26:26|Ivy's Side Walking Animations_331:27:27
+33|VioletWalkRight|2|Ivy's Side Walking Animations_4:17:26|Ivy's Side Walking Animations_46:18:27|Ivy's Side Walking Animations_88:19:26|Ivy's Side Walking Animations_130:20:27
+33|VioletWalkUp|1|Back Walking Animations_4:10:27|Back Walking Animations_45:11:28|Back Walking Animations_86:12:27|Back Walking Animations_127:13:28
+33|VioletSit|0|SITTING clone_2:28:25
+34|ScottIdleDown|0|New Characters (2)_29:0:31|New Characters (2)_70:1:30|New Characters (2)_111:2:30|New Characters (2)_152:0:31|New Characters (2)_193:0:31
+34|ScottidleLeft|3|Scott side idles_5:21:31|Scott side idles_6:21:31|Scott side idles_7:23:30|Scott side idles_8:21:31|Scott side idles_9:21:31
+34|ScottidleRight|2|Scott side idles_0:14:31|Scott side idles_1:14:31|Scott side idles_2:16:30|Scott side idles_3:14:31|Scott side idles_4:14:31
+34|ScottidleUp|1|New Characters (4)_29:7:31|New Characters (4)_70:8:30|New Characters (4)_111:9:30|New Characters (4)_152:7:31
+34|ScottWalkDown|0|Front Walking Animations_29:3:31|Front Walking Animations_70:4:31|Front Walking Animations_152:6:31
+34|ScottwalkLeft|3|Ivy's Side Walking Animations_180:24:31|Ivy's Side Walking Animations_222:25:31|Ivy's Side Walking Animations_264:26:31|Ivy's Side Walking Animations_306:27:31
+34|ScottwalkUp|1|Back Walking Animations_29:10:31|Back Walking Animations_70:11:31|Back Walking Animations_111:12:31|Back Walking Animations_152:13:31
+34|ScottWalkRight|2|Ivy's Side Walking Animations_29:17:31|Ivy's Side Walking Animations_71:18:31|Ivy's Side Walking Animations_113:19:31|Ivy's Side Walking Animations_155:20:31
+34|ScottSit|2|SITTING clone_18:34:30:-7
+34|ScottSidesit|2|New Piskel (31)_1:34:29:-7
+35|ArjunIdleDown|0|New Characters (2)_36:0:29|New Characters (2)_77:1:28|New Characters (2)_118:2:28|New Characters (2)_159:0:29|New Characters (2)_200:0:29
+35|ArjunidleLeft|3|New Characters (6)_209:21:29|New Characters (6)_250:22:28|New Characters (6)_291:23:27|New Characters (6)_332:21:29|New Characters (6)_373:21:29
+35|ArjunidleRight|2|New Characters (6)_36:14:29|New Characters (6)_77:15:28|New Characters (6)_118:16:27|New Characters (6)_159:14:29|New Characters (6)_200:14:29
+35|ArjunidleUp|1|New Characters (4)_36:7:29|New Characters (4)_77:8:28|New Characters (4)_118:9:28|New Characters (4)_159:7:29
+35|ArjunWalkDown|0|Front Walking Animations_36:3:29|Front Walking Animations_77:4:30|Front Walking Animations_159:6:30
+35|ArjunwalkLeft|3|Ivy's Side Walking Animations_173:24:29|Ivy's Side Walking Animations_215:25:30|Ivy's Side Walking Animations_257:26:29|Ivy's Side Walking Animations_299:27:30
+35|ArjunwalkUp|1|Back Walking Animations_36:10:29|Back Walking Animations_77:11:30|Back Walking Animations_118:12:29|New Piskel (7)_0:13:30
+35|ArjunWalkRight|2|Ivy's Side Walking Animations_36:17:29|Ivy's Side Walking Animations_78:18:30|Ivy's Side Walking Animations_120:19:29|Ivy's Side Walking Animations_162:20:30
+35|ArjunSit|2|SITTING clone_22:34:28:-2
+35|ArjunSideSit|2|SITTING clone (1)_1:34:27:-2
+36|NatashaIdleDown|0|Natasha front_back idles_0:0:28|Natasha front_back idles_1:0:28|Natasha front_back idles_2:2:27|Natasha front_back idles_3:0:28|Natasha front_back idles_4:0:28
+36|NatashaidleLeft|3|New Characters (6)_215:21:28|New Characters (6)_256:21:28|New Characters (6)_297:23:27|New Characters (6)_338:21:28|New Characters (6)_379:21:28
+36|NatashaidleRight|2|New Characters (6)_30:14:28|New Characters (6)_71:14:28|New Characters (6)_112:16:27|New Characters (6)_153:14:28|New Characters (6)_194:14:28
+36|NatashaidleUp|1|Natasha front_back idles_5:7:28|Natasha front_back idles_6:7:28|Natasha front_back idles_7:9:27|Natasha front_back idles_8:7:28
+36|NatashaWalkDown|0|Front Walking Animations_30:3:28|Front Walking Animations_71:4:29|Front Walking Animations_153:6:29
+36|NatashawalkLeft|3|Ivy's Side Walking Animations_179:24:28|Ivy's Side Walking Animations_221:25:28|Ivy's Side Walking Animations_263:26:28|Ivy's Side Walking Animations_305:27:28
+36|NatashawalkUp|1|Back Walking Animations_30:10:28|Back Walking Animations_71:11:29|Back Walking Animations_112:12:28|Back Walking Animations_153:13:29
+36|NatashaWalkRight|2|Ivy's Side Walking Animations_30:17:28|Ivy's Side Walking Animations_72:18:28|Ivy's Side Walking Animations_114:19:28|Ivy's Side Walking Animations_156:20:28
+36|NatashaSit|0|Front Walking clone clone (1)_0:28:29
+37|JakeIdleDown|0|jake walking (1)_0:0:28|jake walking (1)_1:1:27|jake walking (1)_2:2:27|jake walking (1)_3:0:28|jake walking (1)_4:0:28
+37|JakeidleLeft|3|jake walking (1)_14:21:28|jake walking (1)_15:22:27|jake walking (1)_16:23:27|jake walking (1)_17:21:28|jake walking (1)_18:21:28
+37|JakeidleRight|2|jake walking (1)_9:14:28|jake walking (1)_10:15:27|jake walking (1)_11:16:27|jake walking (1)_12:14:28|jake walking (1)_13:14:28
+37|JakeidleUp|1|jake walking (1)_5:7:28|jake walking (1)_6:8:27|jake walking (1)_7:9:27|jake walking (1)_8:7:28
+37|JakeWalkDown|0|jake walking (1)_19:3:28|jake walking (1)_20:4:29|jake walking (1)_21:5:28|jake walking (1)_22:6:29
+37|JakewalkLeft|3|jake walking (1)_30:24:28|jake walking (1)_31:25:29|jake walking (1)_32:27:29
+37|JakewalkUp|1|jake walking (1)_23:10:28|jake walking (1)_24:11:29|jake walking (1)_26:13:29
+37|JakeWalkRight|2|jake walking (1)_27:17:28|jake walking (1)_28:18:29|jake walking (1)_29:20:29
+37|JakeSit|0|jake walking (1)_0:28:28
+38|JudyIdleDown|0|New Characters (2)_28:0:27|New Characters (2)_69:1:26|New Characters (2)_110:2:26|New Characters (2)_151:0:27|New Characters (2)_192:0:27
+38|JudyIdleLeft|3|New Characters (6)_217:21:27|New Characters (6)_258:22:26|New Characters (6)_299:23:26|New Characters (6)_340:21:27|New Characters (6)_381:21:27
+38|JudyidleRight|2|New Characters (6)_28:14:27|New Characters (6)_69:15:26|New Characters (6)_110:16:26|New Characters (6)_151:14:27|New Characters (6)_192:14:27
+38|JudyidleUp|1|New Characters (4)_28:7:27|New Characters (4)_69:8:26|New Characters (4)_110:9:26
+38|JudyWalkDown|0|Front Walking Animations_28:3:27|New Piskel-5.png_1:4:28|Front Walking Animations_151:6:28
+38|JudywalkLeft|3|Ivy's Side Walking Animations_181:24:27|Ivy's Side Walking Animations_223:25:28|Ivy's Side Walking Animations_265:26:27|Ivy's Side Walking Animations_307:27:28
+38|JudywalkUp|1|Back Walking Animations_28:10:27|New Piskel-2.png (3)_0:11:29|Back Walking Animations_110:12:27|New Piskel-2.png (3)_1:13:28
+38|JudyWalkRight|2|Ivy's Side Walking Animations_28:17:27|Ivy's Side Walking Animations_70:18:28|Ivy's Side Walking Animations_112:19:27|Ivy's Side Walking Animations_154:20:28
+38|JudySit|0|SITTING clone_17:28:26
+39|AnnieIdleDown|0|New Characters (2)_5:0:27|New Characters (2)_46:1:26|New Characters (2)_87:2:26|New Characters (2)_128:1:26|New Characters (2)_169:1:26
+39|AnnieidleLeft|3|New Characters (6)_240:21:27|New Characters (6)_281:22:26|New Characters (6)_322:23:26|New Characters (6)_363:21:27|New Characters (6)_404:21:27
+39|AnnieidleRight|2|New Characters (6)_5:14:27|New Characters (6)_46:15:26|New Characters (6)_87:16:26|New Characters (6)_128:14:27|New Characters (6)_169:14:27
+39|AnnieidleUp|1|New Characters (4)_5:7:27|New Characters (4)_46:8:26|New Characters (4)_87:9:26|New Characters (4)_128:7:27
+39|AnnieWalkDown|0|Front Walking Animations_5:3:27|Front Walking Animations_46:4:28|Front Walking Animations_87:5:27|Front Walking Animations_128:6:28
+39|AnnieWalkLeft|3|Ivy's Side Walking Animations_204:24:27|Ivy's Side Walking Animations_246:25:28|Ivy's Side Walking Animations_288:26:27|Ivy's Side Walking Animations_330:27:28
+39|AnniewalkUp|1|Back Walking Animations_5:10:27|Back Walking Animations_46:11:28|Back Walking Animations_87:12:27|Back Walking Animations_128:13:28
+39|AnnieWalkRight|2|Ivy's Side Walking Animations_5:17:27|Ivy's Side Walking Animations_47:18:28|Ivy's Side Walking Animations_89:19:27|Ivy's Side Walking Animations_131:20:28
+39|AnnieSit|0|SITTING-2.png_2:28:26
+40|RobertIdleDown|0|New Characters (2)_13:0:29|New Characters (2)_54:0:29|New Characters (2)_95:2:28|New Characters (2)_136:0:29|New Characters (2)_177:0:29
+40|RobertIdleLeft|3|New Characters (6)_232:21:29|New Characters (6)_273:21:29|New Characters (6)_314:23:28|New Characters (6)_355:21:29|New Characters (6)_396:21:29
+40|RobertIdleRight|2|New Characters (6)_13:14:29|New Characters (6)_54:14:29|New Characters (6)_95:16:28|New Characters (6)_136:14:29|New Characters (6)_177:14:29
+40|RobertIdleUp|1|New Characters (4)_13:7:29|New Characters (4)_54:7:29|New Characters (4)_95:9:28|New Characters (4)_136:7:29
+40|RobertWalkDown|0|Front Walking Animations_13:3:29|Front Walking Animations_54:4:30|Front Walking Animations_136:6:30
+40|RobertWalkLeft|3|Ivy's Side Walking Animations_196:24:29|Ivy's Side Walking Animations_238:25:30|Ivy's Side Walking Animations_280:26:29|Ivy's Side Walking Animations_322:27:30
+40|RobertWalkRight|2|Ivy's Side Walking Animations_13:17:29|Ivy's Side Walking Animations_55:18:30|Ivy's Side Walking Animations_97:19:29|Ivy's Side Walking Animations_139:20:30
+40|RobertWalkUp|1|Back Walking Animations_13:10:29|Back Walking Animations_54:11:30|Back Walking Animations_95:12:29|Back Walking Animations_136:13:30

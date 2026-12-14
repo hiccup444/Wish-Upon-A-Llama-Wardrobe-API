@@ -1,23 +1,29 @@
 # Wardrobe API
 
-**To add a cosmetic, all you need is a PNG and a `manifest.json` file.** You don't need to write a BepInEx plugin or compile a DLL.
+Wardrobe API adds custom clothing, hair and accessories to Wish Upon A Llama. You can sell a piece in a shop, give it to the player for free or have townsfolk wear it in different seasons.
 
-When Wish Upon A Llama starts, Wardrobe API reads each pack in `BepInEx/plugins/WardrobePacks` and registers the cosmetics listed in its manifest. You can list a whole outfit in one manifest. The manifest also handles animation, dyes, shop prices and unlock conditions.
+**If you can draw a PNG, you can make a pack.** Wardrobe Editor creates the JSON, lets you try on each piece and exports a ZIP you can share. You don't need to write any code or compile a DLL.
 
-I use [Wardrobe Editor](#make-a-pack) to line up the artwork, write the manifest and export the ZIP. If you prefer to edit JSON yourself, start with the [hat example](#manifest). Either way, the only files you ship are your artwork and the manifest. List Wardrobe API as a requirement for your pack.
+![Wardrobe Editor showing a cardigan from the front, back, right and left](docs/01-Four-views.png)
 
-[Download on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) | [Install](#install) | [Make a pack](#make-a-pack) | [Manifest](#manifest) | [Animation](#animation) | [Shops and unlocks](#shops-and-unlocks) | [Troubleshooting](#troubleshooting) | [Reference](docs/Reference.md) | [Plugin authors](#optional-c-registration-for-plugin-authors) | [Build](#building-wardrobe-api-itself)
-
-![Wardrobe Editor showing one walking frame from four directions](docs/01-Four-views.png)
-
-I used the game's clothing for the editor screenshots. The [Summer templates](Creator%20Kit/Summer) are blank so you can draw your own pieces.
+| I want to... | Start here |
+| --- | --- |
+| Wear a pack I downloaded | [Install](#install) |
+| Draw my first piece | [Make a pack](#make-a-pack) or follow the [Creator Kit guide](Creator%20Kit/README.md) |
+| Fit an outfit | [Layers](#layers) and [animation](#animation) |
+| Give a townsperson a seasonal outfit | [NPC outfits](#npc-outfits) |
+| Sell a piece or set a reward | [Shops and unlocks](#shops-and-unlocks) |
+| Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
+| Edit the JSON myself | [Manifest](#manifest), [field reference](docs/Reference.md) and [advanced layers](docs/Layers.md) |
+| Write a plugin | [Plugin API](docs/PluginAPI.md), [C# registration](#optional-c-registration-for-plugin-authors) and [build instructions](#building-wardrobe-api-itself) |
 
 ## Install
 
-1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) x64 for Mono in the Windows Steam version of Wish Upon A Llama. The full WUAL Modding Essentials download includes BepInEx 5.4.23.6. Run the game once, then exit.
-2. Download [Wardrobe API 1.0.0 from Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract `WardrobeAPI-1.0.0.zip` beside `Wish Upon A Llama.exe`. The GitHub source ZIP contains the code. If you want to compile it yourself, see [Build](#building-wardrobe-api-itself).
-3. For the editor, extract `WardrobeAPIEditor-1.0.0.zip` in the same place. Select **Wardrobe Editor** on the title screen.
-4. Keep the [Creator Kit](Creator%20Kit) in your work folder. Players only need BepInEx, Wardrobe API and the packs they want to wear.
+1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) for the Windows Steam version of Wish Upon A Llama. The full Modding Essentials download includes the x64 Mono version. Run the game once, then exit.
+2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
+3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. For a pack that comes as a folder of PNGs and a manifest, put that folder inside `BepInEx/plugins/WardrobePacks`.
+
+**Making your own clothes?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. The screenshots below show 1.2.0. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and the packs they want to wear.
 
 ```text
 Wish Upon A Llama/
@@ -31,37 +37,133 @@ Wish Upon A Llama/
         sunhat.png
 ```
 
-The tree shows the [handwritten example](#manifest) after export. The editor names the installed folder `Wardrobe-<pack ID>`. Keep one copy of each pack, with `manifest.json` exactly one folder below `WardrobePacks`. Keep your work folder outside the game.
+Keep one copy of each pack. Each pack folder should contain its own `manifest.json`, one level below `WardrobePacks`.
 
 ## Make a pack
 
-If you have your own PNG, put it in a new folder. Select **Create New Pack**, choose your artwork, name the pack and first item, then check the type and layout. **Create** writes the manifest beside your PNG.
+Select **Wardrobe Editor** on the title screen. Choose **Create a pack** to start from scratch or **Open a pack** to select an existing `manifest.json`. **Resume** reopens your last work folder.
 
-To start with a blank hat, select `Summer/sunhat.png` in the [Creator Kit](Creator%20Kit/README.md). Select **Create copy** to leave the template and its sample manifest alone.
+![Wardrobe Editor welcome screen with Create a pack and Open a pack](docs/04-Welcome.png)
 
-![Starting a hat pack with the four-view template](docs/11-Create-copy.png)
+### Draw your first hat
 
-1. Select **File > Open folder**. Open the new `sunhat.png` in Aseprite.
-2. Select **File > Export guides**, then **Open folder**. Paste `Current-item.png` into the template as the bottom layer. Lock it.
-3. Draw on a transparent layer above it. The views run down the sheet in front, back, right, left order.
-4. Hide the guide and export the full 20 x 128 canvas over your copy of `sunhat.png`. Turn off trimming. Switch back to the game to refresh the preview.
-5. Use **Offsets > All** to line up the hat. Select a direction to adjust just that view.
-6. Save with Ctrl+S. Use **File > Add Cosmetic** for each additional piece. If the editor copied a PNG into the pack folder, export future changes to that copy.
-7. Save the last item and select **Validate**. Fix any errors, then select **File > Export ZIP**. Extract the latest ZIP into the game folder, restart and look for the hat below Other.
+1. Name the pack. Choose **Hat**, **Blank template** and **Four views**. Leave the frame size at 20 x 32.
+2. Select **Create pack**, then **Open folder**. The editor puts blank packs in `Documents/Wardrobe Packs`.
+3. Open `hat.png` in Aseprite. Paste `guide.png` into a separate layer underneath and lock that layer.
+4. Draw the front, back, right and left views from top to bottom. Hide the guide and export the full 20 x 128 canvas over `hat.png` with trimming off.
+5. Switch back to the game. The preview updates when the PNG changes. Select **Fit** and use the arrows to line up the hat. Select a view to move just that side.
+6. Name the hat under **File > Item details**. Select **Apply**, then **Save pack** or press Ctrl+S.
 
-Use **Resume** to reopen your last work folder or **Open Pack** to choose another `manifest.json`. Select the item name above the preview to search the pack. **File > Pack details** changes the name, author and version.
+![New pack with four 20 x 32 hat frames and a 20 x 128 canvas](docs/11-Create-copy.png)
 
-Use **File > Artwork** to replace a PNG, fix a missing file or change the type or layout. If you remove an item from a pack, the PNG stays in your folder. **File > Export guides** includes `Current-item.png` for the selected piece, sized and positioned for the sheet you're working on.
+If you already have a drawing, choose **My own PNG**. Check **Layout** before creating the pack. The editor works out the frame size from the PNG and the layout you select.
 
-For pairing, dyes, shop icons and animation controls, see the [fitting guide](Creator%20Kit/README.md#fitting-your-artwork).
+### Add another piece
 
-![Previewing a cardigan with a bow and a different dye](docs/02-Layers.png)
+Select the piece name above the preview to search your pack, **Edit details** for the selected piece or **Add piece**. You can also use **File > Add piece**. Page Up and Page Down switch pieces.
+
+![Choosing between a bow, a cardigan and a scarf in the same pack](docs/05-Choose-piece.png)
+
+Enter the size of **one frame** for a blank template. An animated hat with 24 x 32 frames needs a 192 x 192 canvas. The editor creates a separate guide for each blank piece. You can leave **Piece ID** blank to generate one.
+
+<details>
+<summary>See the animated hat settings</summary>
+
+![Add piece with 24 x 32 frames arranged eight across and six down](docs/12-Add-piece.png)
+
+</details>
+
+Use **File > Artwork** to replace a PNG or change the type or layout. Removing a piece here leaves its PNG in your folder. Use **File > Pack details** to change the pack name, author or version.
+
+## Layers
+
+Use **View > Preview outfit** to try different hair, skin tones and dyes. **Pair** lets you check how two pieces look together. These choices only affect the preview.
+
+Under **Layers**, choose which piece draws on top, whether to hide hair and whether players can dye the piece. For accessories, choose the slot here. **More layer options** lets you hide other pieces or change the draw order for one direction.
+
+![Cardigan on the upper layer with player dyes enabled](docs/02-Layers.png)
+
+See [Layers and matching outfits](docs/Layers.md) for back sheets, cutouts, dye masks and custom animation timing.
+
+## Animation
+
+| Layout | Sheet | Example with 16 x 32 frames |
+| --- | --- | --- |
+| `static` | One frame for every direction | 16 x 32 |
+| `directions` (default) | Four frames stacked vertically | 16 x 128 |
+| `animated` | Eight columns, six rows | 128 x 192 |
+
+Count from zero across each row, starting at the top left. Each pose uses front, back, right, left order.
+
+| Cells | Contents |
+| --- | --- |
+| 0 to 27 | Three idle frames, then four walking frames for each direction |
+| 28 to 39 | Three seated frames for each direction |
+| 40 to 47 | Two attack frames for each direction |
+
+To fix a sleeve on the second step of a right-facing walk, choose **Walk** and frame **2** under **Preview**. In **Fit**, set **Direction** to **Right** and **Frames** to **Only this frame**. The editor shows cell 18, row 3, column 3 on the [numbered frame guide](Creator%20Kit/Frame%20guide.svg).
+
+Use **View > Mannequin** to hide the rest of the outfit. **View > Onion skin** shows the previous frame in blue and the next in pink. Scroll to zoom, right-drag to pan and select the zoom value to return to **Auto**.
+
+![Checking cell 18 with the mannequin and onion skinning](docs/03-Animation-offsets.png)
+
+Positive X moves right. Positive Y moves up. Hair and accessories line up with the top of the character frame. Tops and bottoms line up with the feet. Each offset accepts -32 to 32 pixels. Offsets add together.
+
+**Preview** changes what you see. **Direction** and **Frames** control what moves. By default, the arrows move the whole piece even when the preview shows frame 1. **Mixed** means the frames have different adjustments. The arrows preserve those differences. **Reset** asks before clearing them. Use Ctrl+Z to undo or Ctrl+Y to redo.
+
+| Direction | Frames | JSON field |
+| --- | --- | --- |
+| All views | All frames | `x`, `y` |
+| One view | All frames | `views` using `down` (front), `up` (back), `right` or `left` |
+| All views | This animation | `poses` using `idle`, `walk`, `sit` or `attack` |
+| One view | This animation | `frames` for each cell in that view's animation |
+| All views | Only this frame | `frames` for the same step in all four views |
+| One view | Only this frame | One cell, e.g. `"frames": { "18": { "y": 1 } }` |
+
+## NPC outfits
+
+Here's how I set up the cardigan and ribbon bow for Andrew in spring.
+
+1. Open the cardigan and select **NPCs**.
+2. Select **Andrew** under **Who wears it?** and choose **Spring**.
+3. Select **Add matching piece** and choose the bow. The pieces need different slots and must belong to the same pack.
+4. Select **Adjust fit on Andrew** to move the cardigan with the arrow keys. Select **Apply**, then **Save pack**.
+
+![Andrew wearing the cardigan and ribbon bow as a spring outfit](docs/08-NPCs.png)
+
+The seasons apply to both pieces. Changing seasons keeps each piece's fit and custom PNG. To let Andrew wear them independently, select **Change matching piece > Wear separately**. **Remove assignment** removes the outfit from Andrew and clears his fit and PNG links. The artwork stays in your folder.
+
+The game picks outfits each day. NPCs wear them while standing, walking and in supported sitting poses. Portraits and special poses keep the original artwork. The player's shop, price and unlock settings are separate.
+
+See [fitting an NPC](Creator%20Kit/README.md#npc-outfits) for custom artwork and [matching sets](docs/Layers.md#matching-npc-sets) for the JSON.
+
+## Shops and unlocks
+
+Leave **No shop** selected for a free piece. To sell it, select **Shop**, choose the seller and enter a price. Press Enter to finish editing the price or Ctrl+S to save it.
+
+![A cardigan priced at $100 in Taralynn's Clothing Shop](docs/06-Shop.png)
+
+The first frame supplies the shop icon. Select **Preview shop icon** to compare it with an existing item and adjust its size and position. For jewelry, cycle through **Box** to choose a case. Select **Apply**, then **Save pack**.
+
+Under **When to unlock**, select **Right away** to add requirements. In this example, the ribbon bow appears in spring or summer once the player has two adoptions and five hearts with Declan. Players keep it once purchased.
+
+![Ribbon bow available in spring or summer after two adoptions and five hearts with Declan](docs/07-Unlocks.png)
+
+Select **Apply**, then **Save pack**. Free rewards unlock when the player opens customization or saves while eligible. See [unlock conditions](docs/Reference.md#shops-and-unlocks), [character IDs](docs/Reference.md#character-ids) and [shop IDs](docs/Reference.md#shop-ids) for the full lists.
+
+## Check and export
+
+1. Save any changes. An asterisk beside the piece name means you still have unsaved edits.
+2. Select **Check pack**. Fix errors and check any warnings. **Show** takes you to the first blank frame. **Artwork** lets you relink a missing PNG.
+3. Select **File > Export ZIP**, then **Open folder**. The editor puts the ZIP beside your manifest. If you've exported before, use the filename shown in the editor.
+4. Extract that ZIP beside `Wish Upon A Llama.exe` and restart. For the free hat above, look below **Other** in character creation or upstairs at the clothing store.
+5. Share the exported ZIP and list Wardrobe API as a requirement. For NPC outfits, specify 1.2.0 or later. Keep your work folder separate from the installed copy.
+
+![Check pack listing three cosmetics, their availability and NPC assignments](docs/09-Check-pack.png)
 
 ## Manifest
 
-If you used the editor, it already created this file with a suggested pack ID and `item` as the first cosmetic ID. Keep your existing IDs when updating a pack.
-
-If you're writing the manifest yourself, put this example in `manifest.json` beside `sunhat.png`. Choose your own pack ID before sharing it.
+Wardrobe Editor writes this file for you. If you want to make a pack by hand, put this example in `manifest.json` beside `sunhat.png`. Choose your own pack ID before sharing it.
 
 ```json
 {
@@ -100,42 +202,9 @@ If you're writing the manifest yourself, put this example in `manifest.json` bes
 
 Field names are case-sensitive. Leave comments out of the JSON. Keep the manifest within 256 KiB and each PNG within 2 MiB.
 
-## Animation
+### Shop example
 
-| Layout | Sheet | Example with 16 x 32 frames |
-| --- | --- | --- |
-| `static` | One frame for every direction | 16 x 32 |
-| `directions` (default) | Four frames stacked vertically | 16 x 128 |
-| `animated` | Eight columns, six rows | 128 x 192 |
-
-Count from zero across each row, starting at the top left. Each pose uses front, back, right, left order.
-
-| Cells | Contents |
-| --- | --- |
-| 0 to 27 | Three idle frames, then four walking frames for each direction |
-| 28 to 39 | Three seated frames for each direction |
-| 40 to 47 | Two attack frames for each direction |
-
-Use the [numbered frame guide](Creator%20Kit/Frame%20guide.svg) to find a frame. For example, cell 18 is the second frame of the right-facing walk.
-
-![Checking cell 18 with the mannequin and onion skinning](docs/03-Animation-offsets.png)
-
-Positive X moves right. Positive Y moves up. Hair and accessories line up with the top of the character frame. Tops and bottoms line up with the feet. Each offset accepts -32 to 32 pixels. Offsets add together.
-
-| Editor | JSON field | Applies to |
-| --- | --- | --- |
-| All | `x`, `y` | Entire item |
-| View | `views` | `down` (front), `up` (back), `right`, `left` |
-| Pose | `poses` | `idle`, `walk`, `sit`, `attack` on animated sheets |
-| Cell | `frames` | One animated frame, e.g. `"frames": { "18": { "y": 1 } }` |
-
-## Shops and unlocks
-
-Select **Unlocks** to set seasons, year, day, adoptions, lifetime earnings, friendship and story flags. See [the editor guide](Creator%20Kit/README.md#shops-and-unlocks) for a worked example. Use **File > Item details** for the default name, shop description and translations. You can do all of this without editing JSON.
-
-![Spring or summer after two adoptions and five hearts with Declan](docs/07-Unlocks.png)
-
-By default a piece is available immediately. To give your hat the bow's unlock conditions, add these fields to its entry in `cosmetics`.
+To sell the sun hat for $175 with the same unlock requirements as the ribbon bow, add these fields to the hat entry.
 
 ```json
 {
@@ -148,23 +217,19 @@ By default a piece is available immediately. To give your hat the bow's unlock c
 }
 ```
 
-The hat costs $175 and appears in spring and summer once the player has two adoptions and five hearts with Declan. The player keeps it once purchased. Leave out `shop` and `price` to give it away when the player meets the conditions. Free rewards are checked when opening customization or saving the game.
-
-The first frame supplies the shop icon. Use **Shop** to compare it with an existing item, adjust its price and position, then select **Apply** and **Save**. For jewelry, try `"jewelryBox": "Earrings"`. Ring, Bracelet and Necklace are also available.
-
-See [unlock conditions](docs/Reference.md#shops-and-unlocks), [character IDs](docs/Reference.md#character-ids) and [shop IDs](docs/Reference.md#shop-ids) for the complete lists.
-
 ## Troubleshooting
 
 - **The editor shows my item but the game doesn't.** Check that the exported pack is installed. The editor can open files outside the game. Restart after installing a pack. Check the shop, season and unlock requirements.
 - **My PNG looks stretched or the wrong frame shows.** Check the size of one frame and the layout under **File > Artwork**. Keep transparent padding when exporting from Aseprite.
-- **Export fails.** Save your changes and select Validate. A completely blank sheet or a blank first frame on a shop item blocks export. Select **Show** to jump to a blank frame. Use **Artwork** to reconnect a missing PNG and **Shop** to fix an unavailable seller.
+- **Export fails.** Save your changes and select **Check pack**. A completely blank sheet or a blank first frame on a shop item blocks export. Select **Show** to jump to a blank frame. Use **Artwork** to reconnect a missing PNG and **Shop** to fix an unavailable seller.
 - **I changed the PNG and nothing happened.** Use **File > Open folder** and check the filename shown in the editor. Press Ctrl+R to reload. If the JSON changed too, check your unsaved edits first.
 - **I need to move my save.** Copy the Wardrobe folder with your saves from `%USERPROFILE%\AppData\LocalLow\Millionhare Studios\Wish Upon A Llama`. See [wardrobe backups](docs/Reference.md#wardrobe-backups) for recovery details.
 
 When reporting a problem, include the game build, API version, pack ID, item ID and relevant lines from `BepInEx/LogOutput.log`. For animation issues, include the direction, pose and cell number.
 
 ## Optional C# registration for plugin authors
+
+If your plugin gives clothing as a reward, changes outfits or listens for purchases, start with the [plugin API](docs/PluginAPI.md).
 
 Use this if your plugin needs to decide which cosmetics to register at startup. For example, you might choose a different set of items based on a plugin setting. For a regular clothing pack, you can skip this section and the build instructions.
 
@@ -202,7 +267,7 @@ public sealed class SummerHat : BaseUnityPlugin
 
 Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string error)` on the game thread in Awake. The dependency loads Wardrobe API first. The method copies the definition and returns true on success. On failure, it returns false and sets `error`. Register each item once through code or a manifest. Installing both versions of this example will give you a duplicate ID.
 
-[Wardrobe.cs](Source/Wardrobe.cs) contains the public types, defaults and registration code. The startup log counts the cosmetics loaded from disk before your plugin runs. A count of zero there is normal if the only item comes from your plugin. Check the return value of `Wardrobe.Register` for your own item. `Wardrobe.Count` includes everything registered so far.
+[Wardrobe.cs](Source/Wardrobe.cs) has the public types, defaults and registration method. [Registration.cs](Source/Registration.cs) handles registration. [Catalog.cs](Source/Catalog.cs) lets you look up registered cosmetics. The startup log counts the cosmetics loaded from disk before your plugin runs. A count of zero there is normal if the only item comes from your plugin. Check the return value of `Wardrobe.Register` for your own item. `Wardrobe.Count` includes everything registered so far.
 
 ## Building Wardrobe API itself
 

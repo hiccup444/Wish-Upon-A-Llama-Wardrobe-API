@@ -12,7 +12,7 @@ namespace Sniccup.Wardrobe
         readonly Image[,] ghosts = new Image[4, 2];
         readonly Sprite[] figures = new Sprite[48], masks = new Sprite[48];
         static readonly float[] scales = { 1, 1.5f, 2, 3, 4 };
-        static readonly string[] amounts = { "Fit", "150%", "200%", "300%", "400%" };
+        static readonly string[] amounts = { "Auto", "1.5x", "2x", "3x", "4x" };
         Texture2D figureSheet, maskSheet;
         Image mannequinButton, onionButton;
         TMP_Text zoomLabel, panHint;
@@ -21,46 +21,16 @@ namespace Sniccup.Wardrobe
         Vector2 pan, lastPointer;
         int magnification;
 
-        RectTransform timeline, offsetRow;
-        Image offsetButton;
-        bool expanded;
-
-        void ToggleOffsets()
-        {
-            if (showOptions) { expanded = true; ShowLayers(); return; }
-            expanded = !expanded;
-            Select(view);
-        }
-
-        void LayoutTools()
-        {
-            bool editing = expanded && !showOptions;
-            int extra = expanded || showOptions ? 0 : 32;
-            timeline.gameObject.SetActive(!showOptions);
-            timeline.anchoredPosition = new Vector2(0, -extra);
-            offsetRow.gameObject.SetActive(editing);
-            offsetButton.color = editing ? activeColor : Color.white;
-            offsetButton.GetComponent<Button>().interactable = item != null;
-            for (int i = 0; i < cards.Length; i++)
-            {
-                var rect = cards[i].rectTransform;
-                rect.sizeDelta = new Vector2(136, 126 + extra);
-                rect.anchoredPosition = new Vector2(-216 + 144 * i, 28 - extra / 2);
-            }
-        }
-
         void MakeTools()
         {
-            mannequinButton = Button(panel, "Mannequin", -219, 106, 130, ToggleFigure);
-            onionButton = Button(panel, "Onion skin", -88, 106, 118, ToggleOnions);
-            figureToggle = mannequinButton.GetComponent<Button>();
-            onionToggle = onionButton.GetComponent<Button>();
-            less = Button(panel, "-", 5, 106, 46, () => ZoomBy(-1)).GetComponent<Button>();
-            zoomLabel = Button(panel, "Fit", 76, 106, 82, () => ZoomBy(0)).GetComponentInChildren<TMP_Text>();
-            more = Button(panel, "+", 147, 106, 46, () => ZoomBy(1)).GetComponent<Button>();
-            panHint = Text(panel, "", 231, 106, 116, 14);
-            foreach (var control in new[] { mannequinButton, onionButton, less.image, more.image, zoomLabel.transform.parent.GetComponent<Image>() })
-                control.rectTransform.sizeDelta = new Vector2(control.rectTransform.sizeDelta.x, 23);
+            views = Box(panel, "View options", 0, 0, 140, 110);
+            figureToggle = Key(views, "Mannequin", 0, 38, 132, 20, cream, () => { Dismiss(); ToggleFigure(); });
+            onionToggle = Key(views, "Onion skin", 0, 13, 132, 20, cream, () => { Dismiss(); ToggleOnions(); });
+            mannequinButton = figureToggle.image;
+            onionButton = onionToggle.image;
+            Key(views, "Preview outfit", 0, -12, 132, 20, cream, () => { Dismiss(); ShowLayers(); });
+            panHint = Text(views, "", 0, -37, 130, 14);
+            views.gameObject.SetActive(false);
             for (int i = 0; i < 4; i++)
             {
                 trails[i] = Box(cards[i].transform, "Adjacent frames", 0, 0, 0, 0);

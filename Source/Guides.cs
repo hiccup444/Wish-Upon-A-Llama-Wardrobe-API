@@ -124,7 +124,7 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        static void WriteGuide(string folder, Color32[][] frames, string name, int w, int h, int cells, Piece piece = null)
+        static void WriteGuide(string folder, Color32[][] frames, string name, int w, int h, int cells, Piece piece = null, bool alignTop = false)
         {
             int columns = cells == 48 ? 8 : 1;
             int width = w * columns, height = h * (cells / columns);
@@ -132,7 +132,7 @@ namespace Sniccup.Wardrobe
             for (int i = 0; i < cells; i++)
             {
                 int body = cells == 48 ? i : i * 7;
-                var shift = piece == null ? Vector2.zero : Piece.Shift(piece.definition, piece.slot, Piece.Direction(body), body);
+                var shift = piece == null ? Vector2.up * (alignTop ? 32 - h : 0) : Piece.Shift(piece.definition, piece.slot, Piece.Direction(body), body);
                 // map the body back into this frame's drawing space
                 int left = Mathf.FloorToInt((w - 16) * .5f - shift.x);
                 int bottom = -(int)shift.y;

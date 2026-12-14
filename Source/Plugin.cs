@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using BepInEx;
 using HarmonyLib;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Sniccup.Wardrobe
 {
-    [BepInPlugin(Wardrobe.Guid, "Wardrobe API", "1.0.0")]
+    [BepInPlugin(Wardrobe.Guid, "Wardrobe API", Wardrobe.Version)]
     [BepInProcess("Wish Upon A Llama.exe")]
     public sealed partial class Plugin : BaseUnityPlugin
     {
@@ -23,11 +24,12 @@ namespace Sniccup.Wardrobe
         void Awake()
         {
             instance = this;
+            Wardrobe.mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
             hooks = new Harmony(Wardrobe.Guid);
             try
             {
-                try { Wardrobe.Scan(); }
-                finally { Piece.FinishScan(); }
+                try { Registration.Scan(); }
+                finally { SheetFile.FinishScan(); }
                 Post(typeof(BodyPartsUnlocked.Iterator), "GetCurrBodyPart", "FrontFrame");
                 HookShop();
                 HookExtras();
@@ -44,7 +46,13 @@ namespace Sniccup.Wardrobe
                     if (method.Name == "SetupAnimations") hooks.Patch(method, postfix: Patch("Dress"));
                 // patch last so custom IDs stay out of the game save
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(Player), "setAppearance"), prefix: Patch("Equip"));
+                try
+                {
+                    Post(typeof(GenericCharacter), "OnEnable", "DressNpc");
+                }
+                catch (Exception e) { Warn("NPC clothing unavailable. " + e.Message); }
                 StartCoroutine(Trim());
+                StartCoroutine(Ready());
                 Logger.LogInfo("Registered cosmetics: " + Wardrobe.Count);
             }
             catch (Exception ex)
@@ -54,6 +62,12 @@ namespace Sniccup.Wardrobe
             }
         }
 
+        System.Collections.IEnumerator Ready()
+        {
+            yield return null;
+            Wardrobe.Events.Loaded();
+        }
+
         static HarmonyMethod Patch(string name) { return new HarmonyMethod(typeof(Plugin), name); }
 
         void Post(System.Type type, string target, string method)
@@ -61,12 +75,13 @@ namespace Sniccup.Wardrobe
             hooks.Patch(AccessTools.DeclaredMethod(type, target), postfix: Patch(method));
         }
 
-        static void FrontFrame(BodyPart __result)
+        static void FrontFrame(ref BodyPart __result)
         {
             if (!__result || __result.bodyPartSprite) return;
             Piece piece;
-            if (Wardrobe.pieces.TryGetValue(__result.name, out piece) && piece.part == __result)
-                piece.Front();
+            if (!Wardrobe.pieces.TryGetValue(__result.name, out piece) || piece.part != __result) return;
+            // The changing room reads sprite.rect straight away.
+            if (!piece.Front()) __result = defaults[piece.slot];
         }
 
         static void Label(string rawName, ref string __result)
@@ -82,13 +97,13 @@ namespace Sniccup.Wardrobe
             var all = new List<BodyPart>(parts);
             var names = new List<string>(unlocked);
             string selected = original.GetCurrBodyPartName();
-            defaultNames[slot] = selected;
-            foreach (var pair in Wardrobe.pieces)
+            defaults[slot] = original.GetCurrBodyPart();
+            foreach (var piece in Registration.categories[slot])
             {
-                if (pair.Value.slot != slot || !Available(pair.Value) || pair.Value.definition.slot != null) continue;
-                all.Add(pair.Value.part);
-                names.Add(pair.Key);
-                if (pair.Key == outfit.items[slot]) selected = pair.Key;
+                if (!Available(piece) || piece.failed) continue;
+                all.Add(piece.part);
+                names.Add(piece.key);
+                if (piece.key == outfit.items[slot]) selected = piece.key;
             }
             return new BodyPartsUnlocked.Iterator(all, names, selected);
         }
@@ -111,6 +126,7 @@ namespace Sniccup.Wardrobe
 
         static void Preview(PlayerDesign __instance, Sprite sprite)
         {
+            PortraitLayers.Refresh(__instance);
             if (!sprite || Wardrobe.Count == 0) return;
             for (int i = 0; i < slots.Length; i++)
             {
@@ -128,13 +144,13 @@ namespace Sniccup.Wardrobe
         {
             Image image = ImageFor(design, piece.slot);
             var sprite = piece.Front();
-            if (!image) return;
+            if (!image || !sprite) return;
             var box = image.rectTransform;
             var size = image.GetComponent<PreviewSize>();
             if (!size) size = image.gameObject.AddComponent<PreviewSize>();
             size.Set(box, sprite, piece.slot == 3);
             image.sprite = sprite;
-            if (!piece.dye) image.color = Color.white;
+            image.color = Layer.Tint(piece, image.color);
         }
 
         static Image ImageFor(PlayerDesign design, int slot)
@@ -149,7 +165,7 @@ namespace Sniccup.Wardrobe
             for (int i = 0; i < slots.Length; i++)
             {
                 var piece = Current(i);
-                if (piece == null) continue;
+                if (piece == null || !piece.Front()) continue;
                 // let the game sort first
                 if (i == 1 && __instance.tops)
                     __instance.UpdateOutfit(piece.Front(), __instance.tops.color, piece.part.sortTop);
@@ -176,20 +192,23 @@ namespace Sniccup.Wardrobe
             var layer = __instance.GetComponent<Layer>();
             if (piece != null && !layer) layer = __instance.gameObject.AddComponent<Layer>();
             if (layer) layer.Wear(__instance, piece);
+            OutfitRenderer.Bind(__instance);
         }
 
         [Serializable]
         sealed class Outfit
         {
             public string owner;
+            public string[] dyes = new string[21];
+            public List<Look> looks = new List<Look>();
             public string[] extra = new string[3];
             public List<string> owned = new List<string>();
             public string[] items = new string[4];
             public string[] original = new string[4];
         }
 
-        static readonly string[] defaultNames = new string[4];
-        // JsonUtility skips sets
+        static readonly BodyPart[] defaults = new BodyPart[4];
+        // Fast ownership checks in the shop
         static readonly HashSet<string> owned = new HashSet<string>(StringComparer.Ordinal);
         static Outfit outfit = new Outfit();
         static int loadedSlot = -2;
@@ -209,7 +228,7 @@ namespace Sniccup.Wardrobe
             {
                 yield return wait;
                 TrimIcons();
-                var list = Piece.loaded;
+                var list = TexturePool.loaded;
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     var piece = list[i];
@@ -217,7 +236,7 @@ namespace Sniccup.Wardrobe
                         Array.IndexOf(outfit.extra, piece.key) >= 0) continue;
                     if (editing && (pendingExtras != null && Array.IndexOf(pendingExtras, piece.key) >= 0 ||
                         ImageUses(editing.playerDesign, piece))) continue;
-                    piece.Unload();
+                    TexturePool.Unload(piece);
                     list.RemoveAt(i);
                 }
             }
@@ -234,6 +253,7 @@ namespace Sniccup.Wardrobe
         {
             revision++;
             owned.Clear();
+            TownWardrobe.ClearOverrides();
             outfit = new Outfit();
             loadedSlot = -2;
             changed = false;
@@ -266,17 +286,25 @@ namespace Sniccup.Wardrobe
             return new[] { a.hairStyleName, a.topsName, a.bottomsName, a.accessoryName };
         }
 
+        static readonly JsonSerializerSettings wardrobeJson = new JsonSerializerSettings {
+            TypeNameHandling = TypeNameHandling.None, MetadataPropertyHandling = MetadataPropertyHandling.Ignore,
+            ObjectCreationHandling = ObjectCreationHandling.Replace, MaxDepth = 10
+        };
+
         const int maxOutfit = 4 * 1024 * 1024;
 
         static Outfit ReadOutfit(string path)
         {
             var file = new FileInfo(path);
             if (file.Length > maxOutfit) throw new InvalidDataException("Outfit file is over 4 MiB.");
-            var saved = JsonUtility.FromJson<Outfit>(File.ReadAllText(path));
+            var saved = JsonConvert.DeserializeObject<Outfit>(File.ReadAllText(path), wardrobeJson);
             if (saved == null || string.IsNullOrEmpty(saved.owner) || saved.items == null || saved.items.Length != 4 ||
                 saved.original == null || saved.original.Length != 4 || saved.owned == null ||
                 saved.extra == null || saved.extra.Length != 3)
                 throw new InvalidDataException("Incomplete outfit data.");
+            if (saved.looks == null) saved.looks = new List<Look>();
+            saved.looks.RemoveAll(o => o == null || string.IsNullOrEmpty(o.name));
+            if (saved.dyes == null || saved.dyes.Length != 21) saved.dyes = new string[21];
             return saved;
         }
 
@@ -321,7 +349,7 @@ namespace Sniccup.Wardrobe
         {
             Piece piece;
             string key = outfit.items[index];
-            return !string.IsNullOrEmpty(key) && Wardrobe.pieces.TryGetValue(key, out piece) && piece.slot == index && piece.definition.slot == null && Available(piece) ? piece : null;
+            return !string.IsNullOrEmpty(key) && Wardrobe.pieces.TryGetValue(key, out piece) && !piece.failed && piece.slot == index && piece.definition.slot == null && Available(piece) ? piece : null;
         }
 
         static void Equip(Player __instance, ref string hairStyleName, ref string topsName, ref string bottomsName, ref string accessoryName)
@@ -332,6 +360,7 @@ namespace Sniccup.Wardrobe
             revision++;
             loadedSlot = GameSaveManager.SelectedAccountId;
             if (__instance.appearance == null) __instance.appearance = new Player.Appearance();
+            var before = Snapshot();
             string[] selected = { hairStyleName, topsName, bottomsName, accessoryName };
             var prior = Vanilla(__instance.appearance);
             for (int i = 0; i < slots.Length; i++)
@@ -339,8 +368,8 @@ namespace Sniccup.Wardrobe
                 Piece piece;
                 if (selected[i] != null && Wardrobe.pieces.TryGetValue(selected[i], out piece) && Available(piece))
                 {
-                    outfit.items[i] = selected[i];
-                    selected[i] = string.IsNullOrEmpty(prior[i]) ? defaultNames[i] : prior[i];
+                    if (!piece.failed) outfit.items[i] = selected[i];
+                    selected[i] = string.IsNullOrEmpty(prior[i]) && defaults[i] ? defaults[i].name : prior[i];
                     changed = true;
                 }
                 else if (Current(i) != null || selected[i] != prior[i])
@@ -356,6 +385,7 @@ namespace Sniccup.Wardrobe
             outfit.original = selected;
             outfit.owner = __instance.playerName;
             CommitExtras(__instance);
+            Wardrobe.Events.Changed(before);
         }
 
         static void Saved(string fileName, Task<SaveResult> __result)
@@ -369,7 +399,7 @@ namespace Sniccup.Wardrobe
                     slot = loadedSlot,
                     version = revision,
                     number = ++saveNumber,
-                    json = JsonUtility.ToJson(outfit, true)
+                    json = JsonConvert.SerializeObject(outfit, Formatting.Indented, wardrobeJson)
                 };
                 if (__result.IsCompleted) WriteOutfit(__result, pending);
                 else instance.StartCoroutine(WaitForSave(__result, pending));

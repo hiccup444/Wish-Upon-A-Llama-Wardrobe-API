@@ -93,11 +93,9 @@ namespace Sniccup.Wardrobe
             pendingExtras = (string[])outfit.extra.Clone();
             previewDye = AccessoryColor(cc.player);
             var options = new List<string>[] { new List<string>(), new List<string>(), new List<string>() };
-            foreach (var kv in Wardrobe.pieces)
-            {
-                int i = Array.IndexOf(Rules.extras, kv.Value.definition.slot);
-                if (i >= 0 && Available(kv.Value)) options[i].Add(kv.Key);
-            }
+            for (int i = 0; i < options.Length; i++)
+                foreach (var piece in Registration.categories[i + 4])
+                    if (!piece.failed && Available(piece)) options[i].Add(piece.key);
             var selector = cc.accessoryName.transform.parent;
             var old = selector.Find("Wardrobe Slots");
             if (old) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
@@ -294,6 +292,7 @@ namespace Sniccup.Wardrobe
         static void ExtraImages(PlayerDesign design, string[] keys, Color dye)
         {
             if (!design || !design.accessory) return;
+            PortraitLayers.Refresh(design);
             var baseRect = design.accessory.rectTransform;
             var sizing = baseRect.GetComponent<PreviewSize>();
             var origin = sizing ? sizing.Origin(baseRect) : baseRect.anchoredPosition;
@@ -317,9 +316,10 @@ namespace Sniccup.Wardrobe
                 rect.anchorMax = baseRect.anchorMax;
                 rect.localScale = baseRect.localScale;
                 var sprite = piece.Front();
+                if (!sprite) { rect.gameObject.SetActive(false); continue; }
                 var image = rect.GetComponent<Image>();
                 image.sprite = sprite;
-                image.color = piece.dye ? dye : Color.white;
+                image.color = Layer.Tint(piece, dye);
                 rect.sizeDelta = sprite.rect.size * 1.875f;
                 rect.anchoredPosition = origin + (sprite.rect.size * .5f - sprite.pivot - Vector2.up * 12.8f) * 1.875f;
             }

@@ -12,6 +12,29 @@ namespace Sniccup.Wardrobe
         internal static readonly string[] types = { "Hat", "Glasses", "Earrings", "Other", "Hair", "Top", "Bottom" };
         internal static readonly string[] layouts = { "static", "directions", "animated" };
 
+        internal sealed class SetChecks
+        {
+            readonly Dictionary<string,int> seasons = new Dictionary<string,int>();
+            readonly HashSet<string> slots = new HashSet<string>();
+
+            internal void Add(Cosmetic entry)
+            {
+                if (entry.npcs == null) return;
+                foreach (var fit in entry.npcs)
+                {
+                    if (fit.set == null) continue;
+                    string key = fit.characterId + "/" + fit.set;
+                    int mask = Editor.Seasons(fit);
+                    int previous;
+                    if (seasons.TryGetValue(key, out previous) && previous != mask)
+                        throw new IOException("Choose the same seasons for every piece in " + fit.set + ".");
+                    seasons[key] = mask;
+                    if (!slots.Add(key + "/" + (entry.slot ?? entry.type)))
+                        throw new IOException("Two pieces use the same slot in " + fit.set + ".");
+                }
+            }
+        }
+
         internal static void Dimensions(string path, out int width, out int height)
         {
             if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
@@ -29,9 +52,12 @@ namespace Sniccup.Wardrobe
             }
         }
 
+        internal static int Columns(int layout) { return layout == 2 ? 8 : 1; }
+        internal static int Rows(int layout) { return layout == 2 ? 6 : layout == 1 ? 4 : 1; }
+
         internal static bool FrameSize(int layout, int w, int h, out int x, out int y)
         {
-            int cols = layout == 2 ? 8 : 1, rows = layout == 2 ? 6 : layout == 1 ? 4 : 1;
+            int cols = Columns(layout), rows = Rows(layout);
             x = w / cols;
             y = h / rows;
             return w % cols == 0 && h % rows == 0 && x > 0 && y > 0 && x <= 64 && y <= 64;
@@ -47,11 +73,23 @@ namespace Sniccup.Wardrobe
         {
             var shop = shipping ? Rules.ShopProblem(entry) : null;
             if (shop != null) throw new IOException(shop);
-            var piece = Wardrobe.Create(id, entry, folder, true);
+            var piece = Registration.Create(id, entry, folder, true);
             try
             {
                 blank = piece.emptyCells;
                 first = piece.firstBlank;
+                if (entry.npcs != null)
+                {
+                    var checkedSheets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var npc in entry.npcs)
+                    {
+                        if (npc.texture == null || !checkedSheets.Add(npc.texture)) continue;
+                        var other = Registration.Create(id, entry.Fitting(npc.texture), folder, true);
+                        bool missingFront = !other.icon;
+                        other.Dispose();
+                        if (shipping && missingFront) throw new IOException("Add a front frame to " + npc.texture);
+                    }
+                }
                 if (!shipping) return;
                 if (piece.emptyCells == (entry.layout == "animated" ? 48 : entry.layout == "directions" ? 4 : 1))
                     throw new IOException(entry.id + " has no artwork yet.");
@@ -120,6 +158,10 @@ namespace Sniccup.Wardrobe
             foreach (var key in new[] { "type", "layout", "width", "height" }) row[key] = sheet[key];
             if (sheet["slot"] == null) row.Remove("slot");
             else row["slot"] = sheet["slot"];
+            if (old.npcs != null && (old.type != (string)sheet["type"] || old.slot != (string)sheet["slot"]))
+                foreach (var fit in old.npcs)
+                    if (pack.Paired(index, fit))
+                        throw new IOException("Choose Wear separately under NPCs before changing the slot.");
             if (old.type != (string)sheet["type"]) row["sortTop"] = type == 5;
             if (layout != 2)
             {
@@ -145,7 +187,7 @@ namespace Sniccup.Wardrobe
                 row["texture"] = targetName;
                 using (File.OpenRead(target))
                 {
-                    Check(Wardrobe.ReadItem(row), folder, (string)pack.document["id"], false);
+                    Check(PackReader.ReadItem(row), folder, (string)pack.document["id"], false);
                     if (index < 0) pack.Append(row);
                     else pack.Replace(index, row);
                     copied = false;
@@ -192,8 +234,8 @@ namespace Sniccup.Wardrobe
                 { "cosmetics", new JArray(entry) }
             };
             string text = json.ToString() + Environment.NewLine;
-            Wardrobe.Parse(text);
-            Check(Wardrobe.ReadItem(entry), folder, id.Trim(), false);
+            PackReader.Parse(text);
+            Check(PackReader.ReadItem(entry), folder, id.Trim(), false);
             string temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
@@ -238,6 +280,20 @@ namespace Sniccup.Wardrobe
                 }
             }
 
+            static IEnumerable<string> Artwork(Cosmetic item)
+            {
+                yield return item.texture;
+                if (item.layers != null)
+                {
+                    if (item.layers.back != null) yield return item.layers.back;
+                    if (item.layers.dyeMask != null) yield return item.layers.dyeMask;
+                    if (item.layers.mask != null) yield return item.layers.mask;
+                }
+                if (item.npcs == null) yield break;
+                foreach (var fit in item.npcs)
+                    if (fit.texture != null) yield return fit.texture;
+            }
+
             internal Export(PackFile source)
             {
                 pack = source;
@@ -245,11 +301,11 @@ namespace Sniccup.Wardrobe
                 id = (string)pack.document["id"];
                 // Aseprite can save between batches
                 foreach (var row in pack.items)
+                foreach (var name in Artwork(PackReader.ReadItem(row)))
                 {
-                    var name = (string)row["texture"];
                     if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) || name.Contains(":") ||
                         name.Contains("/") || name.Contains("\\") || !name.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Check the PNG name for " + Wardrobe.Entry(row));
+                        throw new IOException("Check the PNG name for " + PackReader.Entry(row));
                     Sheet sheet;
                     if (!sheets.TryGetValue(name, out sheet))
                         sheets.Add(name, new Sheet(Path.Combine(folder, name)));
@@ -270,16 +326,19 @@ namespace Sniccup.Wardrobe
                     input.CopyTo(dest);
             }
 
+            readonly SetChecks outfits = new SetChecks();
+
             internal void Include(int index)
             {
                 var item = pack.Read(index);
-                var sheet = sheets[item.texture];
-                sheet.CheckFile();
-                using (var stream = sheet.file.OpenRead())
+                outfits.Add(item);
+                Check(item, folder, id, true);
+                foreach (var name in Artwork(item))
                 {
-                    Check(item, folder, id, true);
-                    if (sheet.packed) return;
-                    Add(item.texture, stream);
+                    var sheet = sheets[name];
+                    sheet.CheckFile();
+                    if (sheet.packed) continue;
+                    using (var stream = sheet.file.OpenRead()) Add(name, stream);
                     sheet.packed = true;
                 }
             }

@@ -44,7 +44,7 @@ namespace Sniccup.Wardrobe
             report.gameObject.AddComponent<Image>().color = new Color(.08f, .08f, .12f, .84f);
             var card = reportCard = Box(report, "Pack check", 0, 0, 714, 440);
             Copy(card.gameObject.AddComponent<Image>(), frame);
-            card.localScale = panel.localScale;
+            card.localScale = CardScale;
             Text(card, file == null ? "Check pack" : "Check pack   " + (file.document["name"] ?? file.document["id"]), 0, 158, 544, 26);
             summary = Text(card, "Checking files...", 0, 122, 560, 20);
             messages.Clear();
@@ -117,7 +117,7 @@ namespace Sniccup.Wardrobe
                 if (result.cell < 0) return;
 
                 if (playing) Toggle();
-                if (showOptions) ShowLayers();
+                SwitchTab(0);
                 int cell = result.cell;
                 if (item.layout == "animated")
                 {
@@ -125,10 +125,10 @@ namespace Sniccup.Wardrobe
                     int anim = PoseFor(cell);
                     ChangePose(anim);
                     Step(cell - Motion.Cell(anim, facing, 0));
-                    scope = 3;
+                    scope = Frames.Current;
                     Select(facing + 1);
                 }
-                else if (item.layout == "directions") { scope = 1; Select(cell + 1); }
+                else if (item.layout == "directions") { scope = Frames.All; Select(cell + 1); }
                 status.text = "Draw this frame in " + item.texture + " and switch back to the game.";
             }
             catch (Exception ex)
@@ -170,7 +170,7 @@ namespace Sniccup.Wardrobe
                 string conflict = null;
                 foreach (var row in other.items)
                 {
-                    string key = Wardrobe.Entry(row);
+                    string key = PackReader.Entry(row);
                     if (pack.FindId(key) < 0) continue;
                     if (!installed.ContainsKey(key)) installed.Add(key, name);
                     else conflict = installed[key];
@@ -212,6 +212,7 @@ namespace Sniccup.Wardrobe
             catch (Exception ex) { errors.Add(new Finding(ex.Message)); }
             if (pack != null)
             {
+                var checks = new PackTools.SetChecks();
                 for (int i = 0; i < pack.items.Count; i++)
                 {
                     string label = "Item " + (i + 1);
@@ -225,6 +226,7 @@ namespace Sniccup.Wardrobe
                         if (!string.IsNullOrWhiteSpace(entry.texture) && label.Length + entry.texture.Length < 40)
                             label += " (" + entry.texture + ")";
                         else label = (i + 1) + ". " + label;
+                        checks.Add(entry);
                         PackTools.Check(entry, Path.GetDirectoryName(pack.path), (string)pack.document["id"], true, out blank, out first);
                         if (blank > 0)
                         {
@@ -234,12 +236,13 @@ namespace Sniccup.Wardrobe
                         else
                         {
                             string where = entry.shop == null ? "Free" : ShopName(entry.shop) + " $" + entry.price;
-                            messages.Add(new Finding(label + "   " + entry.layout + "   " + where + (entry.unlock == null ? "" : "   Unlocks")));
+                            messages.Add(new Finding(label + "   " + entry.layout + "   " + where + (entry.unlock == null ? "" : "   Unlocks") +
+                                (entry.npcs == null || entry.npcs.Length == 0 ? "" : "   NPCs " + entry.npcs.Length)));
                         }
                     }
                     catch (Exception ex)
                     {
-                        string id = Wardrobe.Entry(pack.items[i]);
+                        string id = PackReader.Entry(pack.items[i]);
                         string detail = ex.Message;
                         if (detail == id + " has no artwork yet.") detail = "Draw at least one frame.";
                         if (detail == id + " needs a nonempty first frame for the shop.") detail = "Draw the first frame for the shop icon.";

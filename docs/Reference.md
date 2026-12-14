@@ -55,7 +55,7 @@ For example, `"unlock": { "characterId": 7, "hearts": 5 }` requires five hearts 
 
 ### Shop preview
 
-Draw the first frame before selling your item. The shop uses that frame for the icon. If it's blank, the game skips the item and Validate tells you which entry needs artwork.
+Draw the first frame before selling your item. The shop uses that frame for the icon. If it's blank, the game skips the item and Check pack tells you which entry needs artwork.
 
 Select Shop in the editor to compare your item with a game item. Select the seller name to see all the shops or use the arrows to cycle through them. No shop removes the price and seller, and keeps any unlock conditions. A seller only gets the items you assign to that inventory. Choosing Hat or Earrings doesn't assign a store.
 
@@ -127,6 +127,28 @@ In the editor, choose a seller by name. If you're writing your own manifest, cop
 | The Lantern (Dim Sum) | `DimSumInv` |
 
 Items sold at the Jewelry Van appear below the regular designs in the crafting menu. Players pay the listed price once. They don't need crafting materials or an empty inventory slot.
+
+## NPC outfits
+
+Add `npcs` to a cosmetic. This example gives Mei the piece in summer and Judy a fitted version all year.
+
+```json
+"npcs": [
+  { "characterId": 10, "seasons": ["Summer"], "y": 1 },
+  { "characterId": 38, "texture": "sweater-judy.png" }
+]
+```
+
+| Field | Use |
+| --- | --- |
+| `characterId` | One [character ID](#character-ids) per entry. List each character once per item. |
+| `seasons` | Any combination of `Spring`, `Summer`, `Fall` and `Winter`. Leave it out for all year. Remove the entry to stop assigning the piece. |
+| `x`, `y` | Optional whole pixels from -32 to 32. Positive values move right and up. These apply after the item's offsets. |
+| `texture` | Optional PNG beside the manifest. Use the same layout and dimensions as the player sheet. A fitted animated sheet uses its own frame positions without the automatic height adjustment. |
+
+Each character gets one pick per slot per day. The pick uses the day, character ID and cosmetic ID including the pack ID. It stays the same across scene changes and reloads with the same packs. Hats, glasses and earrings each have a separate slot. A top and hat can turn up in different combinations unless you assign them to a [matching set](Layers.md#matching-npc-sets).
+
+The shop and unlock rules only apply to the player. NPCs use the PNG's original colors. Removing the pack restores the original outfits on the next launch. Nothing gets written to the save for NPC picks.
 
 ## Wardrobe backups
 

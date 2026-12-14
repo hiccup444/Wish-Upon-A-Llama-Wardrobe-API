@@ -10,13 +10,13 @@ namespace Sniccup.Wardrobe
     public sealed partial class Editor
     {
         static readonly Color activeColor = new Color(1, .83f, .48f);
-        static readonly string[] scopeNames = { "All", "View", "Pose", "Cell" };
-        readonly Image[] scopes = new Image[4];
-        int scope;
+        enum Frames { All, Animation, Current }
+        Frames scope;
         string boxStyle;
-        Image layerPage;
+
         RectTransform options;
-        readonly TMP_Text[] captions = new TMP_Text[9];
+        readonly TMP_Text[] captions = new TMP_Text[7];
+        bool mixedAdjustment;
         readonly Color[] colors = new Color[7];
         Color dye;
         readonly Dictionary<string, Sprite[]> sets = new Dictionary<string, Sprite[]>();
@@ -47,57 +47,106 @@ namespace Sniccup.Wardrobe
 
         void Face(int n)
         {
-            if (scope != 3) scope = 1;
+            if (scope == Frames.Current && playing) Toggle();
             Select(n);
         }
 
-        void Scope(int n)
+        // A whole pose has its own offset. One side of a pose uses its individual cells.
+        int OffsetCount()
         {
-            if (n > 1 && (item == null || item.layout != "animated")) return;
-            if (n == 3 && playing) Toggle();
-            scope = n;
-            Select(scope == 0 || scope == 2 ? 0 : Mathf.Max(1, view));
+            if (scope == Frames.Current && view == 0) return 4;
+            if (scope == Frames.Animation && view != 0) return Motion.count[pose];
+            return 1;
         }
 
-        Offset ActiveOffset()
+        Offset SelectedOffset(int i)
         {
-            if (item == null || scope == 0) return null;
-            if (scope == 1) return item.views[Piece.facing[Mathf.Max(0, view - 1)]];
-            if (scope == 2) return item.poses[Piece.poses[pose]];
-            return item.frames[Piece.numbers[Motion.Cell(pose, Mathf.Max(0, view - 1), frameNumber)]];
+            if (scope == Frames.All) return view == 0 ? null : item.views[Piece.facing[view-1]];
+            if (scope == Frames.Animation && view == 0) return item.poses[Piece.poses[pose]];
+            int cell = Motion.Cell(pose, view == 0 ? i : view-1, scope == Frames.Current ? frameNumber : i);
+            return item.frames[Piece.numbers[cell]];
+        }
+
+        void ShowOffsets()
+        {
+            if (item == null) return;
+            var first = SelectedOffset(0);
+            int x = first == null ? item.x : first.x;
+            int y = first == null ? item.y : first.y;
+            bool mixedX = false, mixedY = false;
+            for (int i = 1; i < OffsetCount(); i++)
+            {
+                var other = SelectedOffset(i);
+                mixedX |= other.x != x;
+                mixedY |= other.y != y;
+            }
+            offsetX.text = mixedX ? "X   Mixed" : "X   " + x;
+            offsetY.text = mixedY ? "Y   Mixed" : "Y   " + y;
+            mixedAdjustment = mixedX || mixedY;
+            int count = OffsetCount();
+            Caption(reset).text = count > 1 ? "Reset " + count + " frames" : "Reset";
+            reset.interactable = !(scope == Frames.Current && playing) && (mixedAdjustment || x != 0 || y != 0);
+            DescribeMove();
         }
 
         string Hint()
         {
-            if (showOptions) return "Style and color previews stay here. Slot, order and dye settings save to the item.";
-            if (!expanded && preview.emptyCells == preview.frames.Length)
-                return "Blank sheet. Draw on the PNG in File > Open folder, then switch back here.";
-            if (scope == 3 && playing) return "Pause to adjust the current cell. Space pauses. Comma and period step.";
-            string target = scope == 0 ? "All directions" : scope == 1 ? labels[view] + " view" :
-                scope == 2 ? Motion.names[pose] + " pose" : "Cell #" + Motion.Cell(pose, view - 1, frameNumber);
-            var offset = ActiveOffset();
-            int x = offset == null ? item.x : offset.x;
-            int y = offset == null ? item.y : offset.y;
-            return target + (expanded ? "" : "   X " + x + "   Y " + y) +
-                "     Arrows move   Space plays   Ctrl+R reloads   Ctrl+S saves";
+            if (showOptions) return "These changes only affect the preview.";
+            if (preview.emptyCells == (item.layout == "static" ? 1 : preview.frames.Length)) return "Blank sheet. Edit the PNG in File > Open folder.";
+            if (pageIndex == 3) return FindFit(item.npcs, person) == null ? "Pick a season to assign this outfit." : "Select seasons or adjust the fit for " + people[person] + ".";
+            if (pageIndex == 1) return "Choose a layer or set a draw order for each view.";
+            if (pageIndex == 2) return item.shop == null ? "No shop gives players this piece for free when unlocked." : "Check the price and preview the shop icon.";
+            if (scope == Frames.Current && playing) return "Pause to choose the frame you want to move.";
+            return view == 0 ? "Select a view to move it separately." : "Arrow keys move artwork. Space plays or pauses.";
         }
 
         void ResetView()
         {
             if (item == null) return;
-            var v = ActiveOffset();
-            Move(-(v == null ? item.x : v.x), -(v == null ? item.y : v.y));
+            if (!mixedAdjustment) { ClearOffsets(); return; }
+            string label = "Reset " + OffsetCount() + " frames";
+            FileCard(label + "?");
+            Text(fileCard, moveTarget.text, 0, 74, 520, 22);
+            Text(fileCard, "These frames have different adjustments.", 0, 18, 530, 20);
+            Text(fileCard, "Reset clears the X and Y corrections on each of them.", 0, -15, 530, 18);
+            Button(fileCard, "Cancel", -123, -119, 207, HideFiles);
+            Button(fileCard, label, 123, -119, 207, () => { HideFiles(); ClearOffsets(); });
+        }
+
+        void ClearOffsets()
+        {
+            for (int i = 0; i < OffsetCount(); i++)
+            {
+                var offset = SelectedOffset(i);
+                if (offset == null) item.x = item.y = 0;
+                else offset.x = offset.y = 0;
+            }
+            Changed();
         }
 
         void Move(int dx, int dy)
         {
             if (item == null) return;
-            if (scope == 3 && playing) Toggle();
-            var v = ActiveOffset();
-            int x = Mathf.Clamp((v == null ? item.x : v.x) + dx, -32, 32);
-            int y = Mathf.Clamp((v == null ? item.y : v.y) + dy, -32, 32);
-            if (v == null) { item.x = x; item.y = y; }
-            else { v.x = x; v.y = y; }
+            if (scope == Frames.Current && playing) Toggle();
+            int count = OffsetCount();
+            // Don't squash existing differences when one cell hits the limit.
+            for (int i = 0; i < count; i++)
+            {
+                var offset = SelectedOffset(i);
+                int x = offset == null ? item.x : offset.x;
+                int y = offset == null ? item.y : offset.y;
+                if (Math.Abs(x + dx) > 32 || Math.Abs(y + dy) > 32)
+                {
+                    status.text = "One of these offsets has reached the 32 pixel limit.";
+                    return;
+                }
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var offset = SelectedOffset(i);
+                if (offset == null) { item.x += dx; item.y += dy; }
+                else { offset.x += dx; offset.y += dy; }
+            }
             Changed();
         }
 
@@ -143,7 +192,7 @@ namespace Sniccup.Wardrobe
             var bottom = ForLayer(3);
             bool above = top != null ? top.definition.sortTop : NativeOrder(4);
             bool overalls = bottom != null ? bottom.definition.sortTop : NativeOrder(3);
-            layers[i, 4].transform.SetSiblingIndex(above && !overalls ? 4 : 3);
+            PreviewOrder(i, above && !overalls);
         }
 
         bool NativeOrder(int j)
@@ -169,7 +218,7 @@ namespace Sniccup.Wardrobe
             ClearReferences();
             sets.Clear();
             Array.Clear(outfits, 0, outfits.Length);
-            scope = 0;
+            scope = Frames.All;
             showOptions = false;
             lastPath = null;
         }
@@ -224,15 +273,15 @@ namespace Sniccup.Wardrobe
                 SetSprites(j);
             }
 
-            options = Box(panel, "Layer settings", 0, -86, 584, 94);
-            Copy(options.gameObject.AddComponent<Image>(), button);
-            options.GetComponent<Image>().color = new Color(1, .94f, .89f);
-            for (int i = 0; i < 9; i++)
+            options = Box(panel, "Preview outfit", 186, -25, 212, 222);
+            Fill(options, 0, 0, 212, 222, paper);
+            Label(options, "Preview outfit", -94, 94, 190, 19);
+            for (int i = 0; i < captions.Length; i++)
             {
                 int k = i;
-                var control = Button(options, "Fit " + i, (i % 3 - 1) * 192, 31 - (i / 3) * 31, 187, () => Adjust(k));
-                captions[i] = control.GetComponentInChildren<TMP_Text>();
+                captions[i] = Caption(Key(options, "Fit " + i, 0, 69 - i*23, 191, 20, cream, () => Adjust(k), 15));
             }
+            Key(options, "Done", 0, -95, 190, 20, gold, ShowLayers);
             options.gameObject.SetActive(false);
         }
 
@@ -248,8 +297,6 @@ namespace Sniccup.Wardrobe
         {
             showOptions = !showOptions;
             options.gameObject.SetActive(showOptions);
-            layerPage.color = showOptions ? activeColor : Color.white;
-            layerPage.GetComponentInChildren<TMP_Text>().text = showOptions ? "Done" : "Layers";
             Select(view);
         }
 
@@ -270,16 +317,12 @@ namespace Sniccup.Wardrobe
             captions[3].text = "Top " + Style(4);
             captions[4].text = "Bottom " + Style(3);
             captions[5].text = "Dye preview " + (colorIndex[2] == 0 ? "Off" : colorIndex[2].ToString());
-            captions[6].text = item == null ? "Layer" : item.type == "Accessory" ? "Slot " + (item.slot ?? "Other") :
-                item.type == "HairStyle" ? "Hair layer" : item.sortTop ? "Order: upper" : "Order: lower";
-            captions[7].text = item != null && item.dyeable ? "Dyeable: yes" : "Dyeable: no";
-            captions[8].text = "Pair " + (companion == -2 ? "Outfit" : companion < 0 ? "Off" : file.items[companion]["name"].ToString());
-            for (int i = 0; i < 9; i++)
+            captions[6].text = "Pair " + (companion == -2 ? "Outfit" : companion < 0 ? "Off" : file.items[companion]["name"].ToString());
+            for (int i = 0; i < captions.Length; i++)
             {
                 bool enable = i < 6 || item != null;
                 if (i == 1 || i == 3 || i == 4) enable = ForLayer(i == 1 ? 5 : i == 3 ? 4 : 3) == null;
-                if (i == 6) enable = item != null && item.type != "HairStyle";
-                if (i == 8) enable = file != null && file.items.Count > 1;
+                if (i == 6) enable = file != null && file.items.Count > 1;
                 if (i == 5) enable = item != null && item.dyeable;
                 if (i == 2 && ForLayer(5) != null) enable = false;
                 captions[i].GetComponentInParent<Button>().interactable = enable;
@@ -308,20 +351,8 @@ namespace Sniccup.Wardrobe
                 styles[j] = (styles[j] + 1) % outfits[j].Count;
                 SetSprites(j);
             }
-            else if (i == 6)
-            {
-                if (item.type == "Accessory")
-                {
-                    int n = Array.IndexOf(Rules.extras, item.slot) + 1;
-                    item.slot = n == Rules.extras.Length ? null : Rules.extras[n];
-                    ClearReferences();
-                }
-                else item.sortTop = !item.sortTop;
-            }
-            else if (i == 7) item.dyeable = !item.dyeable;
-            else if (i == 8) { Pair(); return; }
-            if (item != null) Changed();
-            else Select(view);
+            else if (i == 6) { Pair(); return; }
+            Select(view);
         }
 
         void Pair()
@@ -380,7 +411,7 @@ namespace Sniccup.Wardrobe
             if (error != null) status.text = error;
         }
 
-        Button shopButton;
+
         RectTransform shopPanel;
         TMP_Text seller, currency, priceHint, percent, previewText, shopX, shopY;
         TMP_InputField priceField;
@@ -405,7 +436,7 @@ namespace Sniccup.Wardrobe
             shade.anchorMax = Vector2.one;
             shade.gameObject.AddComponent<Image>().color = new Color(.08f, .08f, .12f, .84f);
             shopPanel = Box(shade, "Shop card", 0, 0, 714, 440);
-            shopPanel.localScale = panel.localScale;
+            shopPanel.localScale = CardScale;
             Copy(shopPanel.gameObject.AddComponent<Image>(), frame);
             Text(shopPanel, "Shop settings", 0, 160, 510, 26);
             shopImage = Sample(-215, 68, preview.icon ? item.name : "Empty frame", preview.icon);
@@ -496,15 +527,23 @@ namespace Sniccup.Wardrobe
             {
                 int shop = i - 1;
                 var name = ShopName(shop < 0 ? null : Rules.shops[shop]);
-                var choice = Button(fileCard, name, i % 2 == 0 ? -140 : 140, 119 - i / 2 * 32, 271, () =>
+                var choice = Button(fileCard, name, i % 2 == 0 ? -140 : 140, 121 - i / 2 * 31, 271, () =>
                 {
                     merchant = shop;
                     HideFiles();
-                    PaintShop();
+                    if (shopPanel) PaintShop();
+                    else
+                    {
+                        bool wasFree = item.shop == null;
+                        item.shop = shop < 0 ? null : Rules.shops[shop];
+                        if (shop < 0) item.price = 0;
+                        else if (wasFree && item.price == 0) item.price = 100;
+                        Changed();
+                    }
                 });
                 if (shop == merchant) choice.color = activeColor;
             }
-            Button(fileCard, "Back", 0, -170, 152, HideFiles);
+            Button(fileCard, "Back", 0, -158, 152, HideFiles);
         }
 
         static string ShopName(string shop)
@@ -536,7 +575,7 @@ namespace Sniccup.Wardrobe
         bool ReadPrice(out int price)
         {
             price = 0;
-            return merchant < 0 || int.TryParse(priceField.text, out price) && price >= 0 && price <= Rules.maxPrice;
+            return merchant < 0 || ReadCost(priceField.text, out price);
         }
 
         void PriceHint()

@@ -6,17 +6,18 @@ Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) f
 
 ## Make your first hat
 
-1. Select **Create New Pack**. Choose `sunhat.png` from [Summer](Summer). Name your pack and hat. Leave the automatic ID alone. Check for **Hat**, **Four views** and **20 x 32** per frame.
-2. Select **Create copy**. The editor makes a new folder and leaves the template alone. Use **File > Open folder** and open your new `sunhat.png` in Aseprite.
-3. In the editor, select **File > Export guides**, then **Open folder**. Paste `Current-item.png` into your template as the bottom layer and lock it.
-4. Draw the hat on a new layer. The views run down the sheet in front, back, right, left order.
-5. Hide the guide. Export over your copy of `sunhat.png`. Keep the full 20 x 128 canvas with a transparent background. Turn off trimming. Switch back to the game to see your hat.
-6. Use the arrow keys to line up the hat. Select **Right** if only the right side needs adjusting. **Offsets > All** switches back to moving all four views.
-7. Press **Ctrl+S**, then select **Validate**. If it looks good, select **File > Export ZIP** and **Open folder**.
+1. Select **Create a pack**, give it a name and keep **Hat**, **Blank template** and **Four views** selected. Leave the frame size at 20 x 32.
+2. Select **Create pack** and **Open folder**. Blank packs go in Documents under Wardrobe Packs.
+3. Open `hat.png` in Aseprite. Paste `guide.png` into a separate layer underneath and lock it.
+4. Draw on the transparent layer. The views run down the sheet in front, back, right, left order.
+5. Hide the guide and export over `hat.png`. Keep the full 20 x 128 canvas. Turn off trimming. Switch back to the game to see your hat.
+6. Use the arrow keys to line it up. Select **Right** to adjust just that view. Choose **All views** under **Direction** to move them together again.
+7. Name the hat under **File > Item details**. Select **Save pack**, then **Check pack**.
+8. Select **File > Export ZIP** and **Open folder**.
 
 Extract that ZIP beside the game executable and restart. Try on the hat below Other in character creation or upstairs at the clothing store. Share the ZIP and list **Wardrobe API** as a requirement. Players can skip the editor and kit.
 
-Already have a drawing? Put your PNG in a new folder, select **Create New Pack** and choose your file. Select **Create** to save the pack beside your PNG. **Create copy** appears when the folder already contains a pack.
+Already have a drawing? Select **My own PNG** instead of **Blank template**. The editor creates the manifest beside your PNG. If that folder already has a pack, the editor makes a separate copy. Use **File > Artwork** to check the layout.
 
 ## Pick another template
 
@@ -26,7 +27,11 @@ Already have a drawing? Put your PNG in a new folder, select **Create New Pack**
 | sunhat.png | 20 x 128 | Four views stacked vertically | Directions-20x32.png |
 | raincoat.png | 128 x 192 | Animated, 48 frames | Animated-16x32.png |
 
-Use **File > Add Cosmetic** to add another piece. Choose the type and layout that fit your drawing. Select the item name to search your pack or use the arrows to switch pieces.
+Select the piece name above the preview, then **Add piece**. You can also use **File > Add piece**. To rename the current piece, select **Edit details**. Page Up and Page Down switch pieces.
+
+For a blank template, enter the size of **one frame**. Each side can be 1 to 64 pixels. Check the canvas size below before you start drawing. An animated sheet has 8 frames across and 6 down, so a 24 x 32 frame gives you a 192 x 192 canvas. Each extra blank piece gets its own guide, like `hat-2-guide.png`.
+
+For **My own PNG**, check the layout the editor picked. If it guessed wrong, change **Layout**. The frame size updates from your PNG.
 
 ## Keep working on a pack
 
@@ -39,32 +44,62 @@ Select **Resume** to reopen your last pack. For a different pack, select **Open 
 
 ## Fitting your artwork
 
-Try different hairstyles, skin tones and dyes under **Layers**. Use **Pair** to check pieces together. Change **Order** if a waistband covers the wrong piece. I use pale colors for parts I want players to dye.
+Try different hairstyles, skin tones and dyes under **View > Preview outfit**. Use **Pair** to check two pieces together. Nothing you try on here changes the pack.
 
-**Mannequin** hides the rest of the outfit. Scroll to zoom and right-drag to pan. Select the zoom percentage to fit the character back on screen.
+Under **Layers**, pick the clothing slot, choose what sits in front, hide hair or let players dye the piece. I use pale colors for parts I want players to dye. **More layer options** lets you hide other pieces and change the draw order for just one view.
 
-Press **Escape** while typing to cancel just that field. Use **Ctrl+Z** to undo, **Ctrl+Y** to redo and **Ctrl+S** to save. **Reset** clears just the selected offset.
+**View > Mannequin** hides the rest of the outfit. Scroll to zoom and right-drag to pan. Select the zoom value to return to **Auto** and center the character.
+
+Press **Escape** while typing to cancel just that field. Use **Ctrl+Z** to undo, **Ctrl+Y** to redo and **Ctrl+S** to save.
 
 ## Check an animation
 
-Open the [frame guide](Frame%20guide.svg) beside your sheet. The numbers start at 0 in the top left. Press **Space** to play or pause. **Onion skin** shows the previous frame in blue and the next in pink.
+Open the [frame guide](Frame%20guide.svg) beside your sheet. The numbers start at 0 in the top left. Press **Space** to play or pause. **View > Onion skin** shows the previous frame in blue and the next in pink.
 
-If a sleeve jumps during a walk, select **Walk** and the direction. Step to the frame with comma or period. Select **Offsets > Cell** and nudge the sleeve into place. **Pose** moves the entire walk.
+The numbered buttons under **Preview** show a frame. Under **Fit**, use **Direction** and **Frames** to choose what moves.
+
+| Frames | All views | One direction |
+| --- | --- | --- |
+| All frames | The whole piece | Every animation in that view |
+| This animation | The current animation in all four views | The current animation in that view |
+| Only this frame | The same step in all four views | One frame in one view |
+
+If a sleeve jumps on the second step of the right-facing walk, preview **Walk** and select **2**. Set **Direction** to **Right** and **Frames** to **Only this frame**. Check that the box below the arrows says **Right view / Walk frame 2** before you move it. On the sheet, that's cell 18, row 3, column 3. Cells start at 0. Rows and columns start at 1.
+
+**Adjustment** shows the offset for your selection. **Mixed** means the frames have different offsets. The arrows move them together and keep those differences. **Reset** shows how many frames it affects and asks before clearing mixed adjustments. Use **Ctrl+Z** to undo the whole change.
 
 ## Shops and unlocks
 
-Leave **No shop** selected for a free item. To sell it, open **Shop**, select the seller's name or **No shop**, choose a shop and type a price. Draw the first frame for the icon. Adjust its size and position beside the game item. For jewelry, try the different cases under **Box**.
+Leave **No shop** selected for a free item. To sell it, open **Shop**, select the seller's name or **No shop**, choose a shop and type a price. Draw the first frame for the icon. Select **Preview shop icon** to adjust its size and position beside the game item. For jewelry, try the different cases under **Box**.
 
-Under **Unlocks**, try **Spring** and **Summer**, **2** adoptions and **5** hearts with **Declan**. The piece becomes available in either season once both milestones are met. Leave unused fields blank.
+Under **Shop > When to unlock**, try **Spring** and **Summer**, **2** adoptions and **5** hearts with **Declan**. The piece becomes available in either season once both milestones are met. Leave unused fields blank.
 
 - Year and day are minimums. Day 4 means day 4 onward in each selected season.
 - Earnings include money the player has spent.
 - **After intro** waits for the opening sequence. For a specific event, search **Story flags** and choose True or False. Check the result on a test save.
 
-Select **Apply**, then **Save**. Free rewards unlock when the player opens customization or saves while eligible. Shop items stay available to wear once purchased. **Clear all** removes the conditions and keeps the shop and price.
+Select **Apply**, then **Save pack**. Free rewards unlock when the player opens customization or saves while eligible. Shop items stay available to wear once purchased. **Clear all** removes the conditions and keeps the shop and price.
+
+## NPC outfits
+
+Select **NPCs** and choose a name under **Who wears it?**. Pick one or more seasons. You can preview an unassigned piece without picking a season. If you adjust its fit or choose a custom PNG, pick at least one season before you select **Apply**.
+
+To keep a hat and a coat together, open the coat, choose **Add matching piece** and select the hat from the same pack. To switch from spring to summer, select **Summer** and deselect **Spring**. If you deselect the last season first, choose a replacement. Both pieces keep their fits and custom PNGs. **Change matching piece > Wear separately** lets the game pick them independently again.
+
+**Remove assignment** clears the fit and custom PNG links for that character. For a matching outfit, this removes both pieces from their wardrobe. The PNGs stay in your folder.
+
+Use **Adjust fit** to move the selected piece on that character with the arrow keys. **Reset fit** clears just their offset. Select **Apply**, then **Save pack**. This leaves the player's fit, price and unlocks alone.
+
+The game draws each townsperson in one piece. Check the edges of their sleeves and hair. If shifting the whole shirt won't fix it, try a second PNG.
+
+1. Copy your sheet beside `manifest.json`. Give it a different name, like `sweater-judy.png`. Keep the same frame size and layout.
+2. Select **Adjust fit on Judy** and choose **Use PNG**. Pick the copy. Adjust the neckline and sleeves in Aseprite. Export over the copy and switch back to the game.
+3. Select the seasons, then **Apply** and **Save pack**. Check the fit while Judy walks around town. **Unlink PNG** switches her back to the player artwork and leaves your file alone.
+
+NPC outfits show up in town during ordinary idle, walking and supported sitting animations. Portraits and special poses keep the game's artwork. If your pack uses this option, list Wardrobe API 1.2.0 or later as a requirement.
 
 ## Before sharing an update
 
-Save and select **Validate**. **Show** jumps to the first blank frame. **Artwork** lets you reconnect a missing PNG. Fix errors before exporting. Check warnings for any frames you left blank on purpose.
+Save and select **Check pack**. **Show** jumps to the first blank frame. **Artwork** lets you reconnect a missing PNG. Fix errors before exporting. Check warnings for any frames you left blank on purpose.
 
 Each export makes a new ZIP beside your manifest. Use the filename shown in the editor. Replace your installed copy, restart and test unlocks on a save that doesn't already own the item.

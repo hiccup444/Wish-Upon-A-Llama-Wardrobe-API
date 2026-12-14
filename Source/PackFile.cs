@@ -23,7 +23,7 @@ namespace Sniccup.Wardrobe
             if (!info.Exists || info.Length > Wardrobe.maxManifest || !info.Extension.Equals(".json", StringComparison.OrdinalIgnoreCase) ||
                 (info.Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("Choose a pack JSON under 256 KiB.");
             original = File.ReadAllText(path);
-            document = Wardrobe.Parse(original);
+            document = PackReader.Parse(original);
             items = (JArray)document["cosmetics"];
             for (int i = 0; i < items.Count; i++)
             {
@@ -47,12 +47,12 @@ namespace Sniccup.Wardrobe
 
         internal Cosmetic Read(int index)
         {
-            return Wardrobe.ReadItem(items[index]);
+            return PackReader.ReadItem(items[index]);
         }
 
         internal Piece Preview(int index, Cosmetic item)
         {
-            var piece = Wardrobe.Create((string)document["id"], item, Path.GetDirectoryName(path), true);
+            var piece = Registration.Create((string)document["id"], item, Path.GetDirectoryName(path), true);
             piece.Prepare();
             return piece;
         }
@@ -92,7 +92,25 @@ namespace Sniccup.Wardrobe
             return result;
         }
 
-        internal void Save(int index, Cosmetic item)
+        static void SaveFits(JObject row, NpcOutfit[] fits)
+        {
+            if (fits == null || fits.Length == 0) { row.Remove("npcs"); return; }
+            var entries = new JArray();
+            foreach (var npc in fits)
+            {
+                var entry = new JObject();
+                entry["characterId"] = npc.characterId;
+                if (npc.set != null) entry["set"] = npc.set;
+                if (npc.texture != null) entry["texture"] = npc.texture;
+                if (npc.seasons != null) entry["seasons"] = new JArray(npc.seasons);
+                if (npc.x != 0) entry["x"] = npc.x;
+                if (npc.y != 0) entry["y"] = npc.y;
+                entries.Add(entry);
+            }
+            row["npcs"] = entries;
+        }
+
+        internal void Save(int index, Cosmetic item, Dictionary<int,NpcOutfit[]> linked = null)
         {
             if (index < 0 || FindId(item.id) != index)
                 throw new IOException("The selected item changed. Reload the pack.");
@@ -105,6 +123,16 @@ namespace Sniccup.Wardrobe
             else row["description"] = item.description;
             if (item.unlock == null) row.Remove("unlock");
             else row["unlock"] = Conditions(item.unlock);
+            SaveFits(row, item.npcs);
+            if (linked != null)
+                foreach (var pair in linked)
+                {
+                    var other = (JObject)copy["cosmetics"][pair.Key];
+                    SaveFits(other, pair.Value);
+                    TownWardrobe.Check(PackReader.ReadItem(other).npcs);
+                }
+            if (item.layers == null) row.Remove("layers");
+            else row["layers"] = JObject.FromObject(item.layers, JsonSerializer.Create(new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }));
             if (item.x != 0 || row["x"] != null) row["x"] = item.x;
             if (item.y != 0 || row["y"] != null) row["y"] = item.y;
             SaveOffsets(row, "views", item.views);
@@ -129,10 +157,13 @@ namespace Sniccup.Wardrobe
             if (item.iconScale != .35f || row["iconScale"] != null) row["iconScale"] = item.iconScale;
             if (item.iconOffset.x != 0 || item.iconOffset.y != 0 || row["iconOffset"] != null)
                 row["iconOffset"] = JObject.FromObject(item.iconOffset);
-            Wardrobe.ReadItem(row);
+            PackReader.ReadItem(row);
             Rules.Validate(item);
+            TownWardrobe.Check(item.npcs);
             Write(copy);
             items[index] = row.DeepClone();
+            if (linked != null)
+                foreach (var pair in linked) items[pair.Key] = copy["cosmetics"][pair.Key].DeepClone();
         }
 
         internal void Details(string name, string author, string version)
@@ -158,11 +189,46 @@ namespace Sniccup.Wardrobe
             items[index] = row;
         }
 
+        static IEnumerable<JObject> Matches(JArray rows, int index, NpcOutfit fit)
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (i == index) continue;
+                var list = rows[i]["npcs"] as JArray;
+                if (list == null) continue;
+                foreach (var entry in list.Children<JObject>())
+                    if ((string)entry["set"] == fit.set && (int?)entry["characterId"] == fit.characterId)
+                        yield return entry;
+            }
+        }
+
+        internal bool Paired(int index, NpcOutfit fit)
+        {
+            if (fit.set == null) return false;
+            foreach (var other in Matches(items, index, fit)) return true;
+            return false;
+        }
+
         internal void Remove(int index)
         {
             if (items.Count < 2) throw new IOException("Keep at least one item in the pack.");
             var copy = (JObject)document.DeepClone();
-            ((JArray)copy["cosmetics"]).RemoveAt(index);
+            var rows = (JArray)copy["cosmetics"];
+            var fits = Read(index).npcs;
+            if (fits != null)
+                foreach (var fit in fits)
+                {
+                    if (fit.set == null) continue;
+                    JObject last = null;
+                    foreach (var other in Matches(rows, index, fit))
+                    {
+                        // Leave larger sets together.
+                        if (last != null) { last = null; break; }
+                        last = other;
+                    }
+                    if (last != null) last.Remove("set");
+                }
+            rows.RemoveAt(index);
             Write(copy);
             original = null;
         }
@@ -185,7 +251,7 @@ namespace Sniccup.Wardrobe
             if (encoding.GetByteCount(next) > Wardrobe.maxManifest)
                 next = copy.ToString(Formatting.None) + Environment.NewLine;
             if (encoding.GetByteCount(next) > Wardrobe.maxManifest) throw new IOException("Result exceeds 256 KiB.");
-            Wardrobe.Parse(next);
+            PackReader.Parse(next);
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {

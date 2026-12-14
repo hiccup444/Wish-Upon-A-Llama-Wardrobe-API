@@ -12,8 +12,8 @@ using Keyboard = UnityEngine.InputSystem.Keyboard;
 
 namespace Sniccup.Wardrobe
 {
-    [BepInPlugin("sniccup.llama.wardrobe.editor", "Wardrobe API Editor", "1.0.0")]
-    [BepInDependency(Wardrobe.Guid)]
+    [BepInPlugin("sniccup.llama.wardrobe.editor", "Wardrobe API Editor", "1.2.0")]
+    [BepInDependency(Wardrobe.Guid, "1.2.0")]
     [BepInProcess("Wish Upon A Llama.exe")]
     public sealed partial class Editor : BaseUnityPlugin
     {
@@ -22,17 +22,17 @@ namespace Sniccup.Wardrobe
         TMP_Text font, status, title, offsetX, offsetY, fileName;
         readonly Image[] cards = new Image[4];
         readonly TMP_Text[] viewNames = new TMP_Text[4];
-        readonly Image[] tabs = new Image[5];
+
         readonly Image[,] layers = new Image[4, 10];
         readonly Sprite[,] sprites = new Sprite[6, 48];
 
         int pose, frameNumber;
         float tick;
         bool playing;
-        TMP_Text playLabel, frameLabel;
-        Button save, previous, nextItem, reset, reload, itemList;
+        TMP_Text playLabel;
+        Button save, reset, itemList;
         readonly List<Button> adjustments = new List<Button>();
-        readonly Image[] modes = new Image[4];
+
         Vector2 lastSize;
         float zoom;
         Vector2 center;
@@ -67,6 +67,7 @@ namespace Sniccup.Wardrobe
 
         void Clear()
         {
+            warming = null;
             HideFiles();
             edits.Clear();
             saved = null;
@@ -90,7 +91,10 @@ namespace Sniccup.Wardrobe
             Array.Clear(sprites, 0, sprites.Length);
             ClearFit();
             ClearTools();
-            expanded = false;
+            ClearTown();
+            popup = null;
+            if (closet) Destroy(closet);
+            closet = null;
             adjustments.Clear();
         }
 
@@ -179,7 +183,7 @@ namespace Sniccup.Wardrobe
             var label = Box(parent, "Label", x, y, w, size + 7).gameObject.AddComponent<TextMeshProUGUI>();
             label.font = font.font;
             label.fontSharedMaterial = font.fontSharedMaterial;
-            label.color = font.color;
+            label.color = Colour(0x713539);
             label.richText = false;
             label.fontSizeMax = label.fontSize = size;
             label.fontSizeMin = 12;
@@ -199,15 +203,9 @@ namespace Sniccup.Wardrobe
             var b = row.gameObject.AddComponent<Button>();
             b.targetGraphic = bg;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
-            b.onClick.AddListener(() => click());
+            if (click != null) b.onClick.AddListener(() => click());
             Text(row, name, 0, 0, width - 6, 18);
             return bg;
-        }
-
-        void OffsetButton(string label, int x, int dx, int dy)
-        {
-            var arrow = Button(offsetRow, label, x, 0, 34, () => Move(dx, dy));
-            adjustments.Add(arrow.GetComponent<Button>());
         }
 
         void Open()
@@ -222,82 +220,16 @@ namespace Sniccup.Wardrobe
             sign.gameObject.SetActive(false);
             overlay = Box(canvas, "Wardrobe editor", 0, 0, canvas.rect.width, canvas.rect.height);
             overlay.gameObject.AddComponent<Image>().color = new Color(.09f, .10f, .19f, .67f);
-            panel = Box(overlay, "Fitting room", 0, 0, 714, 440);
-            Copy(panel.gameObject.AddComponent<Image>(), frame);
             overlay.anchorMin = Vector2.zero;
             overlay.anchorMax = Vector2.one;
             overlay.sizeDelta = Vector2.zero;
+            panel = Box(overlay, "Fitting room", 0, 0, 648, 386);
             Resize();
-            Button(panel, "File", -251, 164, 76, FileMenu);
-            undo = Button(panel, "Undo", -169, 164, 76, () => History(-1)).GetComponent<Button>();
-            redo = Button(panel, "Redo", -87, 164, 76, () => History(1)).GetComponent<Button>();
-            Text(panel, "Wardrobe Editor", 37, 165, 156, 21);
-            shopButton = Button(panel, "Shop", 162, 164, 80, OpenShop).GetComponent<Button>();
-            Button(panel, "Close", 249, 164, 80, Close);
-            itemList = Button(panel, "Items", -121, 135, 225, PickItem).GetComponent<Button>();
-            title = itemList.GetComponentInChildren<TMP_Text>();
-            fileName = Text(panel, "", 117, 135, 233, 15);
-            previous = Button(panel, "<", -264, 135, 48, () => Cycle(-1)).GetComponent<Button>();
-            nextItem = Button(panel, ">", 264, 135, 48, () => Cycle(1)).GetComponent<Button>();
-            for (int i = 0; i < 4; i++)
-            {
-                int n = i;
-                var area = Box(panel, labels[i + 1], -216 + 144 * i, 28, 136, 126);
-                cards[i] = area.gameObject.AddComponent<Image>();
-                Copy(cards[i], button);
-                var b = area.gameObject.AddComponent<Button>();
-                b.targetGraphic = cards[i];
-                b.navigation = new Navigation { mode = Navigation.Mode.None };
-                b.onClick.AddListener(() => Face(n + 1));
-                area.gameObject.AddComponent<RectMask2D>();
-                for (int j = 0; j < 10; j++)
-                {
-                    var image = Box(area, "Layer", 0, 0, 0, 0).gameObject.AddComponent<Image>();
-                    image.raycastTarget = false;
-                    layers[i, j] = image;
-                }
-            }
-            timeline = Box(panel, "Timeline", 0, 0, 580, 0);
-            offsetRow = Box(panel, "Adjustment tools", 0, -114, 580, 0);
-            for (int i = 0; i < 4; i++)
-            {
-                int n = i;
-                tabs[i + 1] = Button(timeline, labels[i + 1], -216 + 144 * i, -50, 136, () => Face(n + 1));
-                viewNames[i] = tabs[i + 1].GetComponentInChildren<TMP_Text>();
-                tabs[i + 1].rectTransform.sizeDelta = new Vector2(136, 24);
-                modes[i] = Button(timeline, Motion.names[i], -254 + 75 * i, -81, 70, () => ChangePose(n));
-            }
-            playLabel = Button(timeline, "Play", 55, -81, 78, Toggle).GetComponentInChildren<TMP_Text>();
-            Button(timeline, "<<", 120, -81, 40, () => Step(-1));
-            frameLabel = Text(timeline, "", 194, -81, 104, 16);
-            Button(timeline, ">>", 268, -81, 40, () => Step(1));
-            adjustments.Clear();
-            OffsetButton("X -", -15, -1, 0);
-            offsetX = Text(offsetRow, "", 26, 0, 45, 18);
-            OffsetButton("X +", 67, 1, 0);
-            OffsetButton("Y -", 107, 0, -1);
-            offsetY = Text(offsetRow, "", 148, 0, 45, 18);
-            OffsetButton("Y +", 189, 0, 1);
-            for (int i = 0; i < 4; i++)
-            {
-                int n = i;
-                scopes[i] = Button(offsetRow, scopeNames[i], -258 + i * 63, 0, 59, () => Scope(n));
-            }
-            tabs[0] = scopes[0];
-            status = Text(panel, "", 0, -139, 576, 15);
-            offsetButton = Button(panel, "Offsets", -245, -166, 90, ToggleOffsets);
-            reset = Button(offsetRow, "Reset", 250, 0, 75, ResetView).GetComponent<Button>();
-            reload = Button(panel, "Reload", -147, -166, 90, Reload).GetComponent<Button>();
-            layerPage = Button(panel, "Layers", -49, -166, 90, ShowLayers);
-            unlockButton = Button(panel, "Unlocks", 49, -166, 90, OpenUnlocks).GetComponent<Button>();
-            Button(panel, "Validate", 147, -166, 90, ValidatePack);
-            save = Button(panel, "Save", 245, -166, 90, Save).GetComponent<Button>();
-            MakeTools();
-            SetupFit();
             playing = false;
-            Select(0);
-            ChangePose(0);
+            pageIndex = 0;
             FileMenu();
+            warming = BuildDesk();
+            StartCoroutine(WarmDesk(warming));
         }
 
         void ConfirmDiscard(string action, Action proceed, bool conflict = false)
@@ -408,6 +340,7 @@ namespace Sniccup.Wardrobe
 
         void OpenPath(string path)
         {
+            FinishDesk();
             if (file == null) lastPath = path;
             try
             {
@@ -421,6 +354,11 @@ namespace Sniccup.Wardrobe
                 else OpenItem(pack, n, 1);
             }
             catch (Exception ex) { status.text = ex.Message; }
+            if (file == null && !filePanel)
+            {
+                Welcome();
+                packNote.text = status.text;
+            }
         }
 
         void ClearSelection()
@@ -433,7 +371,7 @@ namespace Sniccup.Wardrobe
             file = null;
             item = null;
             dirty = false;
-            scope = 0;
+            scope = Frames.All;
             edits.Clear();
             saved = null;
             cursor = 0;
@@ -442,20 +380,22 @@ namespace Sniccup.Wardrobe
 
         void PickItem()
         {
-            if (file == null || file.items.Count < 2) return;
-            FileCard("Choose an item");
+            if (file == null) return;
+            FileCard("Choose a piece");
             var names = new string[file.items.Count];
             for (int i = 0; i < names.Length; i++)
             {
                 var row = file.items[i];
-                names[i] = (i + 1) + ".   " + (row["name"] ?? row["id"]) + "    " + row["texture"];
+                names[i] = (index == i ? "Selected    " : "") + (i + 1) + ".   " + (row["name"] ?? row["id"]) + "    " + row["texture"];
             }
             SearchRows(fileCard, names, i =>
             {
                 HideFiles();
                 if (i != index) ConfirmDiscard("switch items", () => OpenItem(file, i, 0));
             });
-            Button(fileCard, "Back", 0, -149, 206, HideFiles);
+            Button(fileCard, "Back", -182, -149, 162, HideFiles);
+            Button(fileCard, "Edit details", 0, -149, 162, OpenDetails);
+            Button(fileCard, "Add piece", 182, -149, 162, ChooseArt);
         }
 
         void Cycle(int step)
@@ -511,8 +451,8 @@ namespace Sniccup.Wardrobe
                 if (item.views == null) item.views = new Dictionary<string, Offset>();
                 foreach (var key in Piece.facing) if (!item.views.ContainsKey(key)) item.views[key] = new Offset();
                 InitOffsets();
-                if (!same) scope = 0;
-                else if (item.layout != "animated" && scope > 1) scope = tab > 0 ? 1 : 0;
+                if (!same || item.layout != "animated") scope = Frames.All;
+                ResetTabs();
                 StartHistory();
                 Select(tab);
                 if (opening) RememberPack();
@@ -530,7 +470,9 @@ namespace Sniccup.Wardrobe
             if (file == null || !dirty) return;
             try
             {
-                file.Save(index, item);
+                var linked = new Dictionary<int,NpcOutfit[]>(originals);
+                foreach (var pair in partners) linked[pair.Key] = pair.Value;
+                file.Save(index, item, linked);
                 Remember();
                 Select(view);
                 status.text = item.shop != null && !preview.icon ? "Draft saved. Draw the first frame before exporting to a shop." :
@@ -545,8 +487,14 @@ namespace Sniccup.Wardrobe
             // the logo fade can subscribe the sign again
             if (menuInput && menuInput.update) menuInput.Unsubscribe();
             if (lastSize != canvas.rect.size) Resize();
+            if (popup)
+            {
+                if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
+                    (UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.buttonEast.wasPressedThisFrame)) Dismiss();
+                return;
+            }
             // let the field have the first Escape
-            if ((filePanel || shopPanel) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (leftField == Time.frameCount) return;
                 if (typing && typing.isFocused)
@@ -561,6 +509,7 @@ namespace Sniccup.Wardrobe
             }
             if (filePanel)
             {
+                if (!picker && npcKeys != null) npcKeys();
                 if (fileCard.name == "Files" && Keyboard.current != null && Keyboard.current.ctrlKey.isPressed &&
                     Keyboard.current.sKey.wasPressedThisFrame)
                 {
@@ -599,8 +548,24 @@ namespace Sniccup.Wardrobe
                     gamepad != null && gamepad.buttonEast.wasPressedThisFrame) HideReport();
                 return;
             }
-            ReadZoom();
-            if (playing)
+            var keyboard = Keyboard.current;
+            if (sidebarPrice && sidebarPrice.isFocused && keyboard != null)
+            {
+                bool write = keyboard.ctrlKey.isPressed && keyboard.sKey.wasPressedThisFrame;
+                if (write || keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+                {
+                    int price;
+                    bool valid = ReadCost(sidebarPrice.text, out price);
+                    sidebarPrice.DeactivateInputField();
+                    var events = UnityEngine.EventSystems.EventSystem.current;
+                    if (events && events.currentSelectedGameObject == sidebarPrice.gameObject) events.SetSelectedGameObject(null);
+                    if (write && valid) Save();
+                }
+                return;
+            }
+            if ((typing && typing.isFocused) || leftField == Time.frameCount) return;
+            if (pageIndex != 3) ReadZoom();
+            if (playing && pageIndex != 3)
             {
                 tick = Mathf.Repeat(tick + Time.unscaledDeltaTime * 60, Motion.ticks[pose][Motion.count[pose]]);
                 int current = Motion.Frame(pose, tick);
@@ -612,6 +577,7 @@ namespace Sniccup.Wardrobe
             var k = Keyboard.current;
             if (k.escapeKey.wasPressedThisFrame && showOptions) ShowLayers();
             else if (k.escapeKey.wasPressedThisFrame) Close();
+            else if (pageIndex == 3 && !k.ctrlKey.isPressed && !k.pageUpKey.wasPressedThisFrame && !k.pageDownKey.wasPressedThisFrame) return;
             else if (k.spaceKey.wasPressedThisFrame) Toggle();
             else if (k.pageUpKey.wasPressedThisFrame) Cycle(-1);
             else if (k.pageDownKey.wasPressedThisFrame) Cycle(1);
@@ -621,28 +587,29 @@ namespace Sniccup.Wardrobe
             else if (k.ctrlKey.isPressed && k.yKey.wasPressedThisFrame) History(1);
             else if (k.ctrlKey.isPressed && k.rKey.wasPressedThisFrame) Reload();
             else if (k.ctrlKey.isPressed && k.sKey.wasPressedThisFrame) Save();
-            else if (showOptions) return;
+            else if (showOptions || pageIndex != 0) return;
             else if (k.leftArrowKey.wasPressedThisFrame) Move(-1, 0);
             else if (k.rightArrowKey.wasPressedThisFrame) Move(1, 0);
             else if (k.upArrowKey.wasPressedThisFrame) Move(0, 1);
             else if (k.downArrowKey.wasPressedThisFrame) Move(0, -1);
         }
 
+        Vector3 CardScale { get { return Vector3.one * Mathf.Min(lastSize.x / 728, lastSize.y / 448); } }
+
         void Resize()
         {
             lastSize = canvas.rect.size;
-            panel.localScale = Vector3.one * Mathf.Min(1, lastSize.x / 728, lastSize.y / 448);
-            if (fileCard) fileCard.localScale = panel.localScale;
-            if (shopPanel) shopPanel.localScale = panel.localScale;
-            if (reportCard) reportCard.localScale = panel.localScale;
+            panel.localScale = Vector3.one * Mathf.Min(lastSize.x / 720, lastSize.y / 405);
+            if (fileCard) fileCard.localScale = filePanel.name == "Start" ? panel.localScale : CardScale;
+            if (shopPanel) shopPanel.localScale = CardScale;
+            if (reportCard) reportCard.localScale = CardScale;
         }
 
         void ChangePose(int n)
         {
             pose = n;
             tick = frameNumber = 0;
-            for (int i = 0; i < 4; i++)
-                modes[i].color = i == pose ? new Color(1, .83f, .48f) : Color.white;
+            Caption(motion).text = Motion.names[n] + "   ";
             Select(view);
         }
 
@@ -650,7 +617,7 @@ namespace Sniccup.Wardrobe
         {
             playing = !playing;
             playLabel.text = playing ? "Pause" : "Play";
-            if (scope == 3) Select(view);
+            if (scope == Frames.Current) Select(view);
             else Render();
         }
 
@@ -667,46 +634,31 @@ namespace Sniccup.Wardrobe
         {
             view = n;
             bool ready = item != null;
-            bool multiple = ready && file.items.Count > 1;
-            itemList.interactable = multiple;
-            itemList.image.enabled = multiple;
-            title.text = ready ? item.name + (dirty ? " *" : "") + (multiple ? "   >" : "") : "File > Create New Pack";
-            previous.gameObject.SetActive(multiple);
-            nextItem.gameObject.SetActive(multiple);
-            fileName.text = ready ? (multiple ? (index + 1) + " / " + file.items.Count + "    " : "") + (installed ? "Installed   " : Path.GetFileName(Path.GetDirectoryName(file.path)) + "/") + item.texture : "";
-            var v = ActiveOffset();
-            int x = !ready ? 0 : v == null ? item.x : v.x;
-            int y = !ready ? 0 : v == null ? item.y : v.y;
-            LayoutTools();
+            title.text = ready ? (dirty ? "* " : "") + item.name : "";
+            thumbnail.sprite = ready ? preview.icon : null;
+            thumbnail.enabled = thumbnail.sprite;
+            fileName.text = ready ? (installed ? "Installed / " : "") + item.texture + " / " + (file.document["name"] ?? file.document["id"]) : "";
+            RefreshSide();
             status.text = ready ? Hint() : "Choose File to get started.";
-            offsetX.text = "X   " + x;
-            offsetY.text = "Y   " + y;
+            ShowOffsets();
             save.interactable = dirty;
             undo.interactable = cursor > 0 && ready;
             redo.interactable = ready && cursor + 1 < edits.Count;
-            shopButton.interactable = ready;
-            unlockButton.interactable = ready;
-            unlockButton.image.color = ready && item.unlock != null ? activeColor : Color.white;
-            reset.interactable = !showOptions && !(scope == 3 && playing) && (x != 0 || y != 0);
-            previous.interactable = nextItem.interactable = ready && file.items.Count > 1;
-            reload.interactable = ready;
+            if (!ready) reset.interactable = false;
             foreach (var control in adjustments) control.interactable = ready;
             for (int i = 0; i < 4; i++)
             {
-                scopes[i].color = i == scope ? activeColor : Color.white;
-                scopes[i].GetComponent<Button>().interactable = ready && (i < 2 || item.layout == "animated");
-                tabs[i + 1].color = i + 1 == n ? activeColor : Color.white;
-                cards[i].color = n == 0 || n == i + 1 ? new Color(1, .96f, .80f) : new Color(.93f, .88f, .89f);
+                cards[i].color = Colour(n == 0 || n == i + 1 ? 0xfff6cb : 0xefdcb4);
                 trails[i].SetAsLastSibling();
                 SetOrder(i);
             }
             UpdateFit();
-            Vector2 min = new Vector2(-17, -1), max = new Vector2(17, 33);
+            Vector2 min = new Vector2(-10, -1), max = new Vector2(10, 33);
             if (ready) FitBounds(preview, ref min, ref max);
             foreach (var other in references)
                 if (other != null && !Replaced(other)) FitBounds(other, ref min, ref max);
             center = (min + max) * .5f;
-            zoom = Mathf.Min(4.5f, 126 / (max.x - min.x), (cards[0].rectTransform.sizeDelta.y - 8) / (max.y - min.y));
+            zoom = Mathf.Min(4.5f, 86 / (max.x - min.x), (cards[0].rectTransform.sizeDelta.y - 8) / (max.y - min.y));
             Render();
         }
 
@@ -716,22 +668,16 @@ namespace Sniccup.Wardrobe
             figureToggle.interactable = !showOptions;
             mannequinButton.color = showFigure ? activeColor : Color.white;
             panHint.text = magnification == 0 ? "Scroll to zoom" : "Right-drag to pan";
-            if (scope == 3 && playing && expanded)
-            {
-                var frameOffset = ActiveOffset();
-                offsetX.text = "X   " + frameOffset.x;
-                offsetY.text = "Y   " + frameOffset.y;
-            }
+            if (scope == Frames.Current && playing) ShowOffsets();
             zoomLabel.text = amounts[magnification];
             less.interactable = magnification > 0;
             more.interactable = magnification < scales.Length - 1;
-            frameLabel.text = (frameNumber + 1) + "/" + Motion.count[pose] +
-                (view != 0 && item != null && item.layout == "animated" ? "  #" + Motion.Cell(pose, view - 1, frameNumber) : "");
             for (int i = 0; i < 4; i++)
             {
+                frameKeys[i].gameObject.SetActive(i < Motion.count[pose]);
+                Paint(frameKeys[i], i == frameNumber ? gold : paper);
                 int cell = Motion.Cell(pose, i, frameNumber);
-                viewNames[i].text = item != null && item.layout == "animated" && !playing ?
-                    labels[i + 1] + "  #" + Piece.numbers[cell] : labels[i + 1];
+                viewNames[i].text = labels[i + 1];
                 for (int j = 0; j < 10; j++)
                 {
                     var img = layers[i, j];
@@ -740,8 +686,8 @@ namespace Sniccup.Wardrobe
                         j < 6 ? sprites[j, cell] ?? sprites[j, i * 7] : null;
                     if (showFigure)
                         sprite = j == 0 ? figures[cell] : piece == preview && preview != null ? sprite : null;
-                    img.enabled = sprite != null;
-                    if (!sprite) continue;
+                    img.enabled = sprite != null && !Concealed(j);
+                    if (!img.enabled) continue;
                     img.sprite = sprite;
                     img.color = piece == null ? (showFigure ? Color.white : colors[j]) : piece.definition.dyeable &&
                         (piece == preview || item.dyeable && piece.slot == 3 && preview.slot == 3) ? dye : Color.white;

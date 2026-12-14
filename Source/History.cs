@@ -15,17 +15,21 @@ namespace Sniccup.Wardrobe
             internal string slot, shop, box, name, description;
             // these are replaced on Apply, never edited in place
             internal Unlock unlock;
+            internal NpcOutfit[] npcs;
+            internal Dictionary<int,NpcOutfit[]> partners;
+            internal ClothingLayers layers;
             internal Dictionary<string, string> names;
             internal bool dyeable, sortTop;
             internal float scale;
             internal int price, x, y;
-            internal int scope, view, pose, frame;
+            internal Frames scope;
+            internal int view, pose, frame;
             internal readonly int[] offsets = new int[allOffsets];
 
             internal bool Same(Edit other)
             {
-                return name == other.name && description == other.description && SameNames(names, other.names) &&
-                    SameUnlock(unlock, other.unlock) && slot == other.slot && shop == other.shop && box == other.box &&
+                return layers == other.layers && partners == other.partners && name == other.name && description == other.description && SameNames(names, other.names) &&
+                    SameUnlock(unlock, other.unlock) && SameNpcs(npcs, other.npcs) && slot == other.slot && shop == other.shop && box == other.box &&
                     dyeable == other.dyeable && sortTop == other.sortTop && price == other.price &&
                     scale == other.scale && x == other.x && y == other.y && offsets.SequenceEqual(other.offsets);
             }
@@ -50,6 +54,9 @@ namespace Sniccup.Wardrobe
                 description = item.description,
                 names = item.names,
                 unlock = item.unlock,
+                npcs = item.npcs,
+                partners = partners,
+                layers = item.layers,
                 slot = item.slot,
                 shop = item.shop,
                 box = item.jewelryBox,
@@ -113,6 +120,10 @@ namespace Sniccup.Wardrobe
             item.description = edit.description;
             item.names = edit.names;
             item.unlock = edit.unlock;
+            item.npcs = edit.npcs;
+            partners = edit.partners;
+            item.layers = edit.layers;
+            if (item.slot != edit.slot) ClearReferences();
             item.slot = edit.slot;
             item.shop = edit.shop;
             item.jewelryBox = edit.box;
@@ -144,9 +155,10 @@ namespace Sniccup.Wardrobe
             {
                 Select(view);
                 status.text = (step < 0 ? "Undid " : "Redid ") +
-                    (!SameUnlock(edit.unlock, before.unlock) ? "unlock conditions." :
+                    (!SameNpcs(edit.npcs, before.npcs) ? "NPC outfits." :
+                        !SameUnlock(edit.unlock, before.unlock) ? "unlock conditions." :
                         edit.name != before.name || edit.description != before.description || !SameNames(edit.names, before.names) ?
-                        "item details." : edit.slot != before.slot || edit.dyeable != before.dyeable || edit.sortTop != before.sortTop ?
+                        "item details." : edit.layers != before.layers || edit.slot != before.slot || edit.dyeable != before.dyeable || edit.sortTop != before.sortTop ?
                         "layer settings." : "shop settings.");
             }
         }

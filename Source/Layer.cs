@@ -64,7 +64,10 @@ namespace Sniccup.Wardrobe
         readonly List<AnimatorClipInfo> clips = new List<AnimatorClipInfo>(2);
         Animator animator;
         SpriteRenderer target;
-        Piece piece;
+        internal Piece piece;
+        internal int direction { get { return facing; } }
+        internal int cell;
+        float since;
         Color tint;
         AnimationClip last;
         int pose, facing;
@@ -81,13 +84,28 @@ namespace Sniccup.Wardrobe
                         animator = other.animator;
                         break;
                     }
-            if (next != null) next.Prepare();
+            if (next != null && !next.Prepare()) next = null;
             if (piece != null) piece.users--;
             piece = next;
             if (piece != null) piece.users++;
             last = null;
             enabled = next != null;
-            if (enabled) tint = next.dye ? (dyeColor ?? target.color) : Color.white;
+            if (!enabled) return;
+            since = Time.time;
+            tint = Tint(next, dyeColor ?? target.color);
+        }
+
+        internal static Color Tint(Piece item, Color original)
+        {
+            if (item.art != null && item.art.dyed)
+            {
+                try { item.art.Recolor(); }
+                catch (System.Exception e) { Plugin.Warn(item.key + ": " + e.Message); }
+                return Color.white;
+            }
+            if (!item.dye) return Color.white;
+            var dye = Plugin.Dye(item.category, 0);
+            return dye.HasValue ? (Color)dye.Value : original;
         }
 
         void OnDestroy()
@@ -97,6 +115,7 @@ namespace Sniccup.Wardrobe
 
         void Pose(AnimationClip clip)
         {
+            if (piece.definition.cycle != null) since = Time.time;
             last = clip;
             string name = clip.name;
             facing = 0;
@@ -125,7 +144,10 @@ namespace Sniccup.Wardrobe
                 float time = state.loop ? Mathf.Repeat(state.normalizedTime, 1) : Mathf.Clamp01(state.normalizedTime);
                 index = Motion.Cell(pose, facing, Motion.Frame(pose, time * Motion.ticks[pose][Motion.count[pose]]));
             }
-            if (target.sprite != piece.frames[index]) target.sprite = piece.frames[index];
+            var cycle = piece.definition.cycle;
+            cell = cycle == null ? index : cycle.Cell(pose, facing, index, Time.time - since);
+            var frames = piece.art != null && piece.art.painted != null ? piece.art.painted : piece.frames;
+            if (target.sprite != frames[cell]) target.sprite = frames[cell];
             if (target.color != tint) target.color = tint;
         }
     }

@@ -82,7 +82,7 @@ namespace Sniccup.Wardrobe
             {
                 foreach (var piece in stock)
                 {
-                    if (Available(piece) || !Eligible(piece.definition.unlock, player)) continue;
+                    if (piece.failed || Available(piece) || !Eligible(piece, player)) continue;
                     ___rowRecipes.Add(new Recipe {
                         result = Listing(piece), fee = piece.definition.price,
                         ingredients = new List<Item>(), category = new List<bool>()
@@ -115,7 +115,7 @@ namespace Sniccup.Wardrobe
                 van.canvasController.initiateNotification(Loc.Get("ui.not_enough_short"), _onlyCloseSelf: true);
                 return false;
             }
-            Grant(piece.key, Data<Player>());
+            Grant(piece.key, Data<Player>(), true);
             if (van.canvasController.alert)
                 van.canvasController.alert.StartAlert(Loc.Format("ui.clothing_unlocked", piece.Name));
             populateVan(van);

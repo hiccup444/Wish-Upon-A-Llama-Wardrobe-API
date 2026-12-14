@@ -40,11 +40,14 @@ namespace Sniccup.Wardrobe
             for (int attempt = 0; attempt < 5; attempt++)
             {
                 yield return new WaitForSecondsRealtime(attempt == 0 ? .15f : .35f);
-                while (overlay && preview == original && (report || filePanel)) yield return null;
+                while (overlay && preview == original && (report || filePanel && npcRefresh == null)) yield return null;
                 if (!overlay || preview != original) break;
                 try
                 {
-                    if (RefreshArtwork(false) || attempt > 0) break;
+                    bool updated = RefreshArtwork(false);
+                    if (npcRefresh != null) npcRefresh();
+                    else if (!updated && pageIndex == 3 && attempt == 0) DrawTown();
+                    if (updated || attempt > 0) break;
                 }
                 catch (Exception ex)
                 {
