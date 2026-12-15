@@ -313,7 +313,7 @@
 35|ArjunwalkLeft|3|Ivy's Side Walking Animations_173:24:29|Ivy's Side Walking Animations_215:25:30|Ivy's Side Walking Animations_257:26:29|Ivy's Side Walking Animations_299:27:30
 35|ArjunwalkUp|1|Back Walking Animations_36:10:29|Back Walking Animations_77:11:30|Back Walking Animations_118:12:29|New Piskel (7)_0:13:30
 35|ArjunWalkRight|2|Ivy's Side Walking Animations_36:17:29|Ivy's Side Walking Animations_78:18:30|Ivy's Side Walking Animations_120:19:29|Ivy's Side Walking Animations_162:20:30
-35|ArjunSit|2|SITTING clone_22:34:28:-2
+35|ArjunSit|0|SITTING clone_22:28:28
 35|ArjunSideSit|2|SITTING clone (1)_1:34:27:-2
 36|NatashaIdleDown|0|Natasha front_back idles_0:0:28|Natasha front_back idles_1:0:28|Natasha front_back idles_2:2:27|Natasha front_back idles_3:0:28|Natasha front_back idles_4:0:28
 36|NatashaidleLeft|3|New Characters (6)_215:21:28|New Characters (6)_256:21:28|New Characters (6)_297:23:27|New Characters (6)_338:21:28|New Characters (6)_379:21:28

@@ -122,6 +122,7 @@ namespace Sniccup.Wardrobe
         {
             return new NpcOutfit {
                 characterId = fit.characterId, set = set, texture = fit.texture, x = fit.x, y = fit.y,
+                scale = fit.scale, views = fit.views,
                 seasons = bits == 15 ? null : Rules.seasons.Where((s,n) => (bits & (1 << n)) != 0).ToArray()
             };
         }
@@ -350,9 +351,9 @@ namespace Sniccup.Wardrobe
             catch (Exception e) { townNote.text = e.Message; }
         }
 
-        static int TownOrder(Cosmetic piece, Cosmetic other)
+        static int TownOrder(Cosmetic piece, Cosmetic other, int direction = 0)
         {
-            int order = piece.layers == null ? 100 : piece.layers.Order(0);
+            int order = piece.layers == null ? 100 : piece.layers.Order(direction);
             if (order != 100) return order;
             int layer = LayerIndex(piece);
             if (layer >= 5) return layer - 2;
@@ -365,13 +366,7 @@ namespace Sniccup.Wardrobe
 
         void Dress(Image image, Piece piece, NpcOutfit fit, Vector2 origin, float scale)
         {
-            var front = TownFrame.Front(person);
-            image.sprite = piece.frames[front.Index(piece)];
-            image.enabled = image.sprite;
-            if (!image.enabled) return;
-            var shift = Piece.Shift(piece.definition, piece.slot, 0, front.cell) + front.Adjust(piece, fit, portrait.sprite);
-            image.rectTransform.sizeDelta = image.sprite.rect.size * scale;
-            image.rectTransform.anchoredPosition = origin + (shift + new Vector2(0,piece.definition.height*.5f-3.2f))*scale;
+            FitImage(image, piece, fit, portrait.sprite, TownFrame.Front(person), origin, scale);
         }
     }
 }

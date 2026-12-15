@@ -29,7 +29,7 @@ namespace Sniccup.Wardrobe
         {
             // Some zip tools restore the old timestamp.
             // Bump the prefix when the pack layout changes.
-            return new LocalCache("packs", file.FullName, "2/" + file.LastWriteTimeUtc.Ticks + "/" + text);
+            return new LocalCache("packs", file.FullName, "3/" + file.LastWriteTimeUtc.Ticks + "/" + text);
         }
 
         internal static LocalCache Icon(string file, long size, long time, int w, int h)

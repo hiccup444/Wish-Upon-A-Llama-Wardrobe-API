@@ -105,6 +105,8 @@ namespace Sniccup.Wardrobe
                 if (npc.seasons != null) entry["seasons"] = new JArray(npc.seasons);
                 if (npc.x != 0) entry["x"] = npc.x;
                 if (npc.y != 0) entry["y"] = npc.y;
+                if (npc.scale != 100) entry["scale"] = npc.scale;
+                if (npc.views != null && npc.views.Count > 0) entry["views"] = JObject.FromObject(npc.views);
                 entries.Add(entry);
             }
             row["npcs"] = entries;

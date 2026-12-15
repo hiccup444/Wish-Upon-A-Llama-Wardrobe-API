@@ -22,9 +22,9 @@ if ($LASTEXITCODE) { throw 'Build failed' }
 if (Test-Path "$PSScriptRoot\Editor.cs") {
     $editor = @(
         'Editor','Workspace','Welcome','Templates','Inspector','WardrobeTabs','Artwork','Sheet','PackFile','Fitting','Validation','Guides'
-        'PreviewTools','History','FileMenu','Conditions','PackTools','NpcEditor'
+        'PreviewTools','History','FileMenu','Conditions','PackTools','NpcEditor','TownPreview'
     ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
-    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet"
+    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews"
     if ($LASTEXITCODE) { throw 'Editor build failed' }
 }

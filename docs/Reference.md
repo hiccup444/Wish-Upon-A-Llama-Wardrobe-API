@@ -144,7 +144,23 @@ Add `npcs` to a cosmetic. This example gives Mei the piece in summer and Judy a 
 | `characterId` | One [character ID](#character-ids) per entry. List each character once per item. |
 | `seasons` | Any combination of `Spring`, `Summer`, `Fall` and `Winter`. Leave it out for all year. Remove the entry to stop assigning the piece. |
 | `x`, `y` | Optional whole pixels from -32 to 32. Positive values move right and up. These apply after the item's offsets. |
+| `scale` | Whole percent from 50 to 150. The default is 100. |
+| `views` | Separate fits for `down` (front), `up` (back), `left` and `right`. Each entry replaces the NPC's usual fit for that direction. Missing directions use the NPC's usual fit. |
 | `texture` | Optional PNG beside the manifest. Use the same layout and dimensions as the player sheet. A fitted animated sheet uses its own frame positions without the automatic height adjustment. |
+
+In this example Aliyah wears the hat at 100% from the front and back. The right view moves one pixel left and the left view moves one pixel right. Both use 85%. These settings require Wardrobe API 2.1.0 or later.
+
+```json
+"npcs": [
+  {
+    "characterId": 31,
+    "views": {
+      "right": { "x": -1, "y": 0, "scale": 85 },
+      "left": { "x": 1, "y": 0, "scale": 85 }
+    }
+  }
+]
+```
 
 Each character gets one pick per slot per day. The pick uses the day, character ID and cosmetic ID including the pack ID. It stays the same across scene changes and reloads with the same packs. Hats, glasses and earrings each have a separate slot. A top and hat can turn up in different combinations unless you assign them to a [matching set](Layers.md#matching-npc-sets).
 

@@ -23,7 +23,7 @@ Wardrobe API adds custom clothing, hair and accessories to Wish Upon A Llama. Yo
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. For a pack that comes as a folder of PNGs and a manifest, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own clothes?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. The screenshots below show 1.2.0. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and the packs they want to wear.
+**Making your own clothes?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and the packs they want to wear.
 
 ```text
 Wish Upon A Llama/
@@ -127,11 +127,28 @@ Here's how I set up the cardigan and ribbon bow for Andrew in spring.
 1. Open the cardigan and select **NPCs**.
 2. Select **Andrew** under **Who wears it?** and choose **Spring**.
 3. Select **Add matching piece** and choose the bow. The pieces need different slots and must belong to the same pack.
-4. Select **Adjust fit on Andrew** to move the cardigan with the arrow keys. Select **Apply**, then **Save pack**.
+4. Select **Adjust fit on Andrew**. Use the arrows under his portrait to turn him. Adjust the position and size for the current view or select **All views**.
+5. Select **Apply**, then **Save pack**.
 
 ![Andrew wearing the cardigan and ribbon bow as a spring outfit](docs/08-NPCs.png)
 
 The seasons apply to both pieces. Changing seasons keeps each piece's fit and custom PNG. To let Andrew wear them independently, select **Change matching piece > Wear separately**. **Remove assignment** removes the outfit from Andrew and clears his fit and PNG links. The artwork stays in your folder.
+
+### Fit one side of an NPC outfit
+
+In Wardrobe API 2.1.0, you can move and resize a piece for one character and one direction. The player's fit stays the same.
+
+For Aliyah's Meadow Wreath, I used the arrows under her portrait to turn her to the right. You can also use **Q** and **E**. With **Right only** selected, I moved the wreath one pixel to the right and set **Size** to 90%.
+
+![Aliyah facing right with the Meadow Wreath at 90% and X set to 1](docs/13-NPC-fit.png)
+
+Check the other side before saving. For a shirt, I look at where the sleeve ends and whether you can still see the hand. Select **Left only** to adjust this side.
+
+![Aliyah facing left in the Melon Camp Shirt with Left only selected](docs/14-NPC-left.png)
+
+**Size** goes from 50% to 150% in steps of 5%. Choose **All views** to adjust all four sides together. **Reset view** clears just the current side. **Reset all** clears the fit for this character. Both keep the seasons and linked PNG.
+
+Select **Apply**, then **Save pack**.
 
 The game picks outfits each day. NPCs wear them while standing, walking and in supported sitting poses. Portraits and special poses keep the original artwork. The player's shop, price and unlock settings are separate.
 
@@ -157,7 +174,7 @@ Select **Apply**, then **Save pack**. Free rewards unlock when the player opens 
 2. Select **Check pack**. Fix errors and check any warnings. **Show** takes you to the first blank frame. **Artwork** lets you relink a missing PNG.
 3. Select **File > Export ZIP**, then **Open folder**. The editor puts the ZIP beside your manifest. If you've exported before, use the filename shown in the editor.
 4. Extract that ZIP beside `Wish Upon A Llama.exe` and restart. For the free hat above, look below **Other** in character creation or upstairs at the clothing store.
-5. Share the exported ZIP and list Wardrobe API as a requirement. For NPC outfits, specify 1.2.0 or later. Keep your work folder separate from the installed copy.
+5. Share the exported ZIP and list Wardrobe API as a requirement. For NPC sizes or separate fits by direction, list Wardrobe API 2.1.0 or later. Keep your work folder separate from the installed copy.
 
 ![Check pack listing three cosmetics, their availability and NPC assignments](docs/09-Check-pack.png)
 

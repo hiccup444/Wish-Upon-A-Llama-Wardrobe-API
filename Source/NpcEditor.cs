@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,56 @@ namespace Sniccup.Wardrobe
     {
 
         Action npcKeys, npcRefresh;
+        static readonly int[] turn = { 0, 2, 1, 3 };
+        static readonly string[] angle = { "Front", "Back", "Right", "Left" };
+
+        static NpcFit CopyView(NpcFit src)
+        {
+            return new NpcFit { x = src.x, y = src.y, scale = src.scale };
+        }
+
+        static void Nudge(NpcFit fit, int x, int y, int size)
+        {
+            fit.x = Mathf.Clamp(fit.x + x, -32, 32);
+            fit.y = Mathf.Clamp(fit.y + y, -32, 32);
+            fit.scale = Mathf.Clamp(fit.scale + size, 50, 150);
+        }
+
+        static void ChangeFit(NpcOutfit fit, int direction, bool single, int x, int y, int size)
+        {
+            if (single)
+            {
+                var view = CopyView(fit.View(direction));
+                Nudge(view, x, y, size);
+                if (fit.views == null) fit.views = new Dictionary<string, NpcFit>();
+                fit.views[Piece.facing[direction]] = view;
+            }
+            else
+            {
+                Nudge(fit, x, y, size);
+                if (fit.views != null)
+                    foreach (var view in fit.views.Values) Nudge(view, x, y, size);
+            }
+            if (fit.views == null) return;
+            foreach (string name in Piece.facing)
+            {
+                NpcFit view;
+                if (fit.views.TryGetValue(name, out view) && view.Same(fit)) fit.views.Remove(name);
+            }
+            if (fit.views.Count == 0) fit.views = null;
+        }
+
+        static bool HasFit(NpcOutfit fit)
+        {
+            return fit.x != 0 || fit.y != 0 || fit.scale != 100 || fit.views != null || fit.texture != null;
+        }
+
+        Image FitKey(Transform parent, string title, int x, int y, int width, Action click)
+        {
+            var key = Button(parent, title, x, y, width, click);
+            key.rectTransform.sizeDelta = new Vector2(width, 24);
+            return key;
+        }
         Piece npcSheet;
 
         void ClearNpcSheet()
@@ -46,8 +97,10 @@ namespace Sniccup.Wardrobe
                 foreach (var fit in a)
                 {
                     var match = b.FirstOrDefault(n => n.characterId == fit.characterId);
-                    if (match == null || fit.set != match.set || fit.texture != match.texture || fit.x != match.x || fit.y != match.y || Seasons(fit) != Seasons(match))
+                    if (match == null || fit.set != match.set || fit.texture != match.texture || !fit.Same(match) || Seasons(fit) != Seasons(match))
                         return false;
+                    for (int d = 0; d < 4; d++)
+                        if (!fit.View(d).Same(match.View(d))) return false;
                 }
             return true;
         }
@@ -56,6 +109,7 @@ namespace Sniccup.Wardrobe
         {
             if (item == null || filePanel) return;
             FileCard("NPC outfits   " + item.name);
+            fileCard.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 149);
             var order = Enumerable.Range(0, people.Length).OrderBy(i => people[i], StringComparer.OrdinalIgnoreCase).ToArray();
             var matches = order;
             bool assignedOnly = false;
@@ -64,6 +118,9 @@ namespace Sniccup.Wardrobe
                 if (actor && actor.id >= 0 && actor.id < portraits.Length && actor.image)
                     portraits[actor.id] = actor.image;
 
+            townViews = new TownPreviews();
+            int rotation = 0;
+            bool single = true;
             var fits = new NpcOutfit[people.Length];
             var mask = new int[people.Length];
             int selected = person;
@@ -76,6 +133,9 @@ namespace Sniccup.Wardrobe
                     fits[fit.characterId].texture = fit.texture;
                     fits[fit.characterId].x = fit.x;
                     fits[fit.characterId].y = fit.y;
+                    fits[fit.characterId].scale = fit.scale;
+                    if (fit.views != null)
+                        fits[fit.characterId].views = fit.views.ToDictionary(p => p.Key, p => CopyView(p.Value));
                     mask[fit.characterId] = Seasons(fit);
                 }
             }
@@ -97,9 +157,18 @@ namespace Sniccup.Wardrobe
             var rows = new Image[5];
             int page = Array.IndexOf(order, selected) / rows.Length;
             var number = Text(fileCard, "", -207, -111, 71, 16);
-            var position = Text(controls, "", 175, -18, 210, 16);
+            var xLabel = Text(controls, "", 118, -25, 52, 16);
+            var yLabel = Text(controls, "", 231, -25, 52, 16);
+            var sizeLabel = Text(controls, "", 175, -54, 132, 18);
             Action refresh = null;
             Action<bool> filter = null;
+            Action<int> rotate = step => { rotation = (rotation + step + 4) % 4; refresh(); };
+            var left = FitKey(card, "<", -59, -65, 31, () => rotate(-1));
+            var right = FitKey(card, ">", 59, -65, 31, () => rotate(1));
+            left.color = right.color = Colour(cream);
+            left.GetComponentInChildren<TMP_Text>().enabled = right.GetComponentInChildren<TMP_Text>().enabled = false;
+            Arrow(left.transform, 0, 0, -90);
+            Arrow(right.transform, 0, 0, 90);
             Action<int> browse = delta =>
             {
                 int pages = Math.Max(1, (matches.Length + rows.Length - 1) / rows.Length);
@@ -121,12 +190,12 @@ namespace Sniccup.Wardrobe
             for (int i = 0; i < seasons.Length; i++)
             {
                 int n = i;
-                seasons[n] = Button(controls, Rules.seasons[n], 118 + i % 2 * 113, 89 - 34 * (i / 2), 107,
+                seasons[n] = FitKey(controls, Rules.seasons[n], 118 + i % 2 * 113, 93 - 28 * (i / 2), 107,
                     () => { mask[selected] ^= 1 << n; refresh(); });
             }
-            var all = Button(controls, "All year", 118, 21, 107, () => { mask[selected] = 15; refresh(); });
+            var all = FitKey(controls, "All year", 118, 37, 107, () => { mask[selected] = 15; refresh(); });
             var removed = new bool[people.Length];
-            var remove = Button(controls, "Remove", 231, 21, 107, () =>
+            var remove = FitKey(controls, "Remove", 231, 37, 107, () =>
             {
                 int id = selected;
                 ConfirmRemoval(id, fits[id].set != null, () =>
@@ -138,24 +207,37 @@ namespace Sniccup.Wardrobe
                     else refresh();
                 });
             }).GetComponent<Button>();
-            Action<int, int> shift = (dx, dy) =>
+            var every = FitKey(controls, "All views", 118, 4, 107, () => { single = false; refresh(); });
+            var only = FitKey(controls, "Front only", 231, 4, 107, () => { single = true; refresh(); });
+            Action<int, int, int> change = (x,y,size) =>
             {
-                var fit = fits[selected];
-                fit.x = Mathf.Clamp(fit.x + dx, -32, 32);
-                fit.y = Mathf.Clamp(fit.y + dy, -32, 32);
+                ChangeFit(fits[selected], turn[rotation], single, x, y, size);
                 refresh();
             };
-            Button(controls, "X -", 89, -50, 50, () => shift(-1, 0));
-            Button(controls, "X +", 146, -50, 50, () => shift(1, 0));
-            Button(controls, "Y -", 203, -50, 50, () => shift(0, -1));
-            Button(controls, "Y +", 260, -50, 50, () => shift(0, 1));
-            Button(controls, "Reset fit", 118, -85, 107, () =>
+            FitKey(controls, "-", 78, -25, 27, () => change(-1, 0, 0));
+            FitKey(controls, "+", 158, -25, 27, () => change(1, 0, 0));
+            FitKey(controls, "-", 191, -25, 27, () => change(0, -1, 0));
+            FitKey(controls, "+", 271, -25, 27, () => change(0, 1, 0));
+            FitKey(controls, "-", 85, -54, 41, () => change(0, 0, -5));
+            FitKey(controls, "+", 264, -54, 41, () => change(0, 0, 5));
+            var reset = FitKey(controls, "Reset view", 118, -85, 107, () =>
             {
-                fits[selected].x = fits[selected].y = 0;
+                var fit = fits[selected];
+                if (!single)
+                {
+                    fit.x = fit.y = 0;
+                    fit.scale = 100;
+                    fit.views = null;
+                }
+                else if (fit.views != null)
+                {
+                    fit.views.Remove(Piece.facing[turn[rotation]]);
+                    if (fit.views.Count == 0) fit.views = null;
+                }
                 refresh();
             });
-            var note = Text(fileCard, "Pick seasons to add an NPC.", -3, -147, 239, 16);
-            var png = Button(controls, "Use PNG", 231, -85, 107, () =>
+            var note = Text(fileCard, "Pick seasons to add an NPC.", -3, -141, 239, 16);
+            var png = FitKey(controls, "Use PNG", 231, -85, 107, () =>
             {
                 var fit = fits[selected];
                 try
@@ -215,7 +297,7 @@ namespace Sniccup.Wardrobe
                 }
                 int bits = mask[selected];
                 var draft = fits[selected];
-                remove.interactable = bits != 0 || draft.x != 0 || draft.y != 0 || draft.texture != null ||
+                remove.interactable = bits != 0 || HasFit(draft) ||
                     (!removed[selected] && FindFit(item.npcs, selected) != null);
                 if (bits != 0) note.text = draft.set == null ? "Apply to keep this fit." : "Seasons apply to the whole set.";
                 else if (remove.interactable) note.text = "Pick a season or select Remove.";
@@ -224,12 +306,23 @@ namespace Sniccup.Wardrobe
                 all.color = bits == 15 ? activeColor : Color.white;
                 heading.text = people[selected];
                 var fit = fits[selected];
-                position.text = "NPC fit     X  " + fit.x + "      Y  " + fit.y;
-                hint.text = bits == 0 ? "Preview only" : bits == 15 ? "All year" : "Seasonal";
-                body.enabled = clothing.enabled = portraits[selected] != null;
-                if (!body.enabled) { hint.text = "Preview unavailable"; return; }
+                int direction = turn[rotation];
+                var view = fit.View(direction);
+                xLabel.text = "X " + view.x;
+                yLabel.text = "Y " + view.y;
+                sizeLabel.text = "Size " + view.scale + "%";
+                every.color = single ? Color.white : activeColor;
+                only.color = single ? activeColor : Color.white;
+                only.GetComponentInChildren<TMP_Text>().text = angle[direction] + " only";
+                reset.GetComponentInChildren<TMP_Text>().text = single ? "Reset view" : "Reset all";
+                hint.text = angle[direction] + (bits == 0 ? " (preview)" : " view");
                 art.text = fit.texture ?? "Player artwork";
                 png.GetComponentInChildren<TMP_Text>().text = fit.texture == null ? "Use PNG" : "Unlink PNG";
+                var frame = TownFrame.Facing(selected, direction);
+                body.sprite = townViews.Get(frame, portraits[selected]);
+                body.enabled = body.sprite;
+                clothing.enabled = false;
+                if (!body.enabled) { hint.text = angle[direction] + " unavailable"; return; }
                 try { FitPng(fit.texture); }
                 catch (Exception ex)
                 {
@@ -240,18 +333,13 @@ namespace Sniccup.Wardrobe
                     return;
                 }
                 var sheet = npcSheet ?? preview;
-                var front = TownFrame.Front(selected);
-                body.sprite = portraits[selected];
-                if (TownOrder(item, null) < 0) clothing.transform.SetAsFirstSibling();
-                else clothing.transform.SetAsLastSibling();
-                clothing.sprite = sheet.frames[front.Index(sheet)];
+                if (TownOrder(item, null, direction) < 0) clothing.transform.SetAsFirstSibling();
+                else clothing.transform.SetSiblingIndex(1);
                 var origin = new Vector2(0, -55);
                 const float zoom = 4f;
                 body.rectTransform.sizeDelta = body.sprite.rect.size * zoom;
                 body.rectTransform.anchoredPosition = origin + (.5f * body.sprite.rect.size - body.sprite.pivot) * zoom;
-                var offset = Piece.Shift(item, preview.slot, 0, front.cell) + front.Adjust(sheet, fit, body.sprite);
-                clothing.rectTransform.sizeDelta = clothing.sprite.rect.size * zoom;
-                clothing.rectTransform.anchoredPosition = origin + (offset + new Vector2(0, item.height * .5f - 3.2f)) * zoom;
+                FitImage(clothing, sheet, fit, body.sprite, frame, origin, zoom);
             };
             npcRefresh = () => { ClearNpcSheet(); refresh(); };
             filter = keepRow =>
@@ -278,20 +366,22 @@ namespace Sniccup.Wardrobe
                 if (picker || keys == null || search.isFocused || matches.Length == 0) return;
                 if (keys.pageUpKey.wasPressedThisFrame) browse(-1);
                 else if (keys.pageDownKey.wasPressedThisFrame) browse(1);
-                else if (keys.leftArrowKey.wasPressedThisFrame) shift(-1, 0);
-                else if (keys.rightArrowKey.wasPressedThisFrame) shift(1, 0);
-                else if (keys.upArrowKey.wasPressedThisFrame) shift(0, 1);
-                else if (keys.downArrowKey.wasPressedThisFrame) shift(0, -1);
+                else if (keys.leftArrowKey.wasPressedThisFrame) change(-1, 0, 0);
+                else if (keys.rightArrowKey.wasPressedThisFrame) change(1, 0, 0);
+                else if (keys.upArrowKey.wasPressedThisFrame) change(0, 1, 0);
+                else if (keys.downArrowKey.wasPressedThisFrame) change(0, -1, 0);
+                else if (keys.qKey.wasPressedThisFrame) rotate(-1);
+                else if (keys.eKey.wasPressedThisFrame) rotate(1);
             };
             refresh();
-            Button(fileCard, "Cancel", -207, -148, 155, HideFiles);
-            Button(fileCard, "Apply", 207, -148, 155, () =>
+            FitKey(fileCard, "Cancel", -207, -141, 155, HideFiles);
+            FitKey(fileCard, "Apply", 207, -141, 155, () =>
             {
                 for (int i = 0; i < fits.Length; i++)
                 {
                     if (mask[i] != 0) continue;
                     var draft = fits[i];
-                    if (draft.x == 0 && draft.y == 0 && draft.texture == null &&
+                    if (!HasFit(draft) &&
                         (removed[i] || FindFit(item.npcs, i) == null)) continue;
                     assignedOnly = false;
                     search.SetTextWithoutNotify("");

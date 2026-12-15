@@ -203,6 +203,7 @@ namespace Sniccup.Wardrobe
 
         void ClearReferences()
         {
+            zoom = 0;
             for (int i = 0; i < references.Length; i++)
             {
                 if (references[i] != null) references[i].Dispose();

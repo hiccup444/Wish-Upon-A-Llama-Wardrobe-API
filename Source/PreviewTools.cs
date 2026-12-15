@@ -18,7 +18,9 @@ namespace Sniccup.Wardrobe
         TMP_Text zoomLabel, panHint;
         Button less, more, figureToggle, onionToggle;
         bool mannequin, onions, dragging;
-        Vector2 pan, lastPointer;
+        Vector2 pan, lastPointer, center;
+        Canvas previewCanvas;
+        float zoom, previewScale, canvasScale;
         int magnification;
 
         void MakeTools()
@@ -171,16 +173,36 @@ namespace Sniccup.Wardrobe
             }
         }
 
+        // Fit once per outfit. Nudging a sleeve shouldn't move the mannequin.
+        void FitPreview()
+        {
+            Vector2 min = new Vector2(-10, -1), max = new Vector2(10, 33);
+            if (preview != null) FitBounds(preview, ref min, ref max);
+            foreach (var other in references)
+                if (other != null && !Replaced(other)) FitBounds(other, ref min, ref max);
+            center = (min + max) * .5f;
+            zoom = Mathf.Min(4.5f, 86 / (max.x - min.x), (cards[0].rectTransform.sizeDelta.y - 8) / (max.y - min.y));
+        }
+
+        float PixelScale()
+        {
+            float scale = zoom * scales[magnification];
+            float pixels = panel.localScale.x * canvasScale;
+            if (scale * pixels < 1) return scale;
+            // Keep the pixel grid lined up between nudges.
+            return Mathf.Floor(scale * pixels + .0001f) / pixels;
+        }
+
         void Place(Image img, Vector2 shift)
         {
             var size = img.sprite.rect.size;
-            float scale = zoom * scales[magnification];
-            img.rectTransform.sizeDelta = size * scale;
-            img.rectTransform.anchoredPosition = (shift + Vector2.up * (size.y * .5f) - center + pan) * scale;
+            img.rectTransform.sizeDelta = size * previewScale;
+            img.rectTransform.anchoredPosition = (shift + Vector2.up * (size.y * .5f) - center + pan) * previewScale;
         }
 
         void ZoomBy(int change)
         {
+            if (change == 0) FitPreview();
             magnification = change == 0 ? 0 : Mathf.Clamp(magnification + change, 0, scales.Length - 1);
             if (magnification == 0) pan = Vector2.zero;
             Render();
@@ -209,7 +231,7 @@ namespace Sniccup.Wardrobe
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, point, camera, out local)) return;
             if (dragging && magnification != 0 && local != lastPointer)
             {
-                pan += (local - lastPointer) / (zoom * scales[magnification]);
+                pan += (local - lastPointer) / previewScale;
                 pan.x = Mathf.Clamp(pan.x, -63 / zoom, 63 / zoom);
                 pan.y = Mathf.Clamp(pan.y, -59 / zoom, 59 / zoom);
                 Render();

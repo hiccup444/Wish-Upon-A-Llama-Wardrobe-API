@@ -1,8 +1,8 @@
-# Wardrobe Creator Kit
+# Wardrobe Creator Kit 2.1.0
 
 You draw the clothes. Wardrobe Editor writes the JSON and makes the ZIP. You can do the whole thing without writing code.
 
-Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract Wardrobe API and Wardrobe API Editor into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
+Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract [Wardrobe API and Wardrobe API Editor 2.1.0](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
 
 ## Make your first hat
 
@@ -88,7 +88,14 @@ To keep a hat and a coat together, open the coat, choose **Add matching piece** 
 
 **Remove assignment** clears the fit and custom PNG links for that character. For a matching outfit, this removes both pieces from their wardrobe. The PNGs stay in your folder.
 
-Use **Adjust fit** to move the selected piece on that character with the arrow keys. **Reset fit** clears just their offset. Select **Apply**, then **Save pack**. This leaves the player's fit, price and unlocks alone.
+Select **Adjust fit** and turn the character with the arrows under the portrait or Q and E. The highlighted button tells you which views you're editing.
+
+- **Right only** changes just the right view. Turn the character to edit another side.
+- **All views** moves or resizes all four views by the same amount.
+- Use **X** and **Y** or the arrow keys to move the piece one pixel. **Size** changes in steps of 5%, from 50% to 150%.
+- **Reset view** removes the current view's adjustment. **Reset all** clears the size and position changes on all four views for this character. Both keep the PNG and seasons.
+
+If a hat fits from the front but sticks out too far on the right, turn the character to the right, select **Right only** and try 85%. Check the left side separately. Select **Apply**, then **Save pack**. The player's fit stays the same. Packs with these settings need Wardrobe API 2.1.0 or later.
 
 The game draws each townsperson in one piece. Check the edges of their sleeves and hair. If shifting the whole shirt won't fix it, try a second PNG.
 
@@ -96,7 +103,7 @@ The game draws each townsperson in one piece. Check the edges of their sleeves a
 2. Select **Adjust fit on Judy** and choose **Use PNG**. Pick the copy. Adjust the neckline and sleeves in Aseprite. Export over the copy and switch back to the game.
 3. Select the seasons, then **Apply** and **Save pack**. Check the fit while Judy walks around town. **Unlink PNG** switches her back to the player artwork and leaves your file alone.
 
-NPC outfits show up in town during ordinary idle, walking and supported sitting animations. Portraits and special poses keep the game's artwork. If your pack uses this option, list Wardrobe API 1.2.0 or later as a requirement.
+NPC outfits show up in town during ordinary idle, walking and supported sitting animations. Portraits and special poses keep the game's artwork.
 
 ## Before sharing an update
 

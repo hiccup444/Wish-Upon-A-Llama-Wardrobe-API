@@ -1,6 +1,6 @@
 # Using Wardrobe API from a plugin
 
-For a regular clothing pack, all you need is the [manifest and artwork](../README.md#make-a-pack). This page covers the extra things you can do from C# in Wardrobe API 1.2.0.
+For a regular clothing pack, all you need is the [manifest and artwork](../README.md#make-a-pack). This page covers the extra things you can do from C# in Wardrobe API 2.1.0.
 
 ## Give the player an outfit
 
@@ -11,7 +11,7 @@ using BepInEx;
 using Sniccup.Wardrobe;
 
 [BepInPlugin("example.rain.reward", "Rain reward", "1.0.0")]
-[BepInDependency(Wardrobe.Guid, "1.2.0")]
+[BepInDependency(Wardrobe.Guid, "2.1.0")]
 public sealed class RainReward : BaseUnityPlugin
 {
     const string hat = "wardrobe:example.rain/bucket";

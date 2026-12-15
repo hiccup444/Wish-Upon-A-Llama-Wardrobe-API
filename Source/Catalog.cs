@@ -23,7 +23,7 @@ namespace Sniccup.Wardrobe
 
     public static partial class Wardrobe
     {
-        public const string Version = "1.2.0";
+        public const string Version = "2.1.0";
         internal static int mainThread;
         internal static bool Main { get { return System.Threading.Thread.CurrentThread.ManagedThreadId == mainThread; } }
 

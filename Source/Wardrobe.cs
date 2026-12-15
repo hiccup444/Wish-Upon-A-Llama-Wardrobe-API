@@ -1,7 +1,10 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 
+[assembly: System.Reflection.AssemblyFileVersion(Sniccup.Wardrobe.Wardrobe.Version + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(Sniccup.Wardrobe.Wardrobe.Version)]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("WardrobeAPIEditor")]
 
 namespace Sniccup.Wardrobe
@@ -25,12 +28,37 @@ namespace Sniccup.Wardrobe
         public bool value;
     }
 
-    public sealed class NpcOutfit
+    public class NpcFit
+    {
+        public int x, y;
+        public int scale = 100;
+
+        internal bool Same(NpcFit other)
+        {
+            return x == other.x && y == other.y && scale == other.scale;
+        }
+
+        internal void Check()
+        {
+            if (x < -32 || x > 32 || y < -32 || y > 32)
+                throw new InvalidDataException("Use NPC offsets from -32 to 32.");
+            if (scale < 50 || scale > 150)
+                throw new InvalidDataException("NPC size must be between 50 and 150 percent.");
+        }
+    }
+
+    public sealed class NpcOutfit : NpcFit
     {
         public int characterId = -1;
         public string texture, set;
         public string[] seasons;
-        public int x, y;
+        public Dictionary<string, NpcFit> views;
+
+        internal NpcFit View(int direction)
+        {
+            NpcFit fit;
+            return views != null && views.TryGetValue(Piece.facing[direction], out fit) ? fit : this;
+        }
     }
 
     public sealed class Cosmetic

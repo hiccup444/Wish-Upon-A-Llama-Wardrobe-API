@@ -113,6 +113,18 @@ namespace Sniccup.Wardrobe
                     var npc = entry as JObject;
                     if (npc == null) throw new InvalidDataException("Use an object for " + entry.Path);
                     CheckFields(npc, typeof(NpcOutfit));
+                    if (npc["views"] != null)
+                    {
+                        var views = npc["views"] as JObject;
+                        if (views == null) throw new InvalidDataException("Use an object for NPC views.");
+                        foreach (var pair in views.Properties())
+                        {
+                            var view = pair.Value as JObject;
+                            if (view == null || Array.IndexOf(Piece.facing, pair.Name) < 0)
+                                throw new InvalidDataException("Check NPC view " + pair.Path);
+                            CheckFields(view, typeof(NpcFit));
+                        }
+                    }
                     if (npc["texture"] != null && npc["texture"].Type != JTokenType.String)
                         throw new InvalidDataException("Use a PNG name for " + entry.Path);
                     if (npc["seasons"] != null && !(npc["seasons"] is JArray))

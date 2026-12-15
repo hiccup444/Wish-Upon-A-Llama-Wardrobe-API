@@ -51,8 +51,14 @@ namespace Sniccup.Wardrobe
                 long bit = 1L << fit.characterId;
                 if ((seen & bit) != 0) throw new InvalidDataException("Put all seasons for NPC " + fit.characterId + " in one entry.");
                 seen |= bit;
-                if (fit.x < -32 || fit.x > 32 || fit.y < -32 || fit.y > 32)
-                    throw new InvalidDataException("Use NPC offsets from -32 to 32.");
+                fit.Check();
+                if (fit.views != null)
+                    foreach (var pair in fit.views)
+                    {
+                        if (Array.IndexOf(Piece.facing, pair.Key) < 0 || pair.Value == null)
+                            throw new InvalidDataException("Check NPC view " + pair.Key);
+                        pair.Value.Check();
+                    }
                 if (fit.texture != null && (fit.texture != Path.GetFileName(fit.texture) ||
                     fit.texture.IndexOf(':') >= 0 || !fit.texture.EndsWith(".png", StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidDataException("Keep NPC artwork beside manifest.json.");
@@ -190,11 +196,14 @@ namespace Sniccup.Wardrobe
             return default(TownFrame);
         }
 
-        internal static TownFrame Front(int id)
+        internal static TownFrame Front(int id) { return Facing(id, 0); }
+
+        internal static TownFrame Facing(int id, int view)
         {
-            foreach (var frames in clips[id].Values)
-                if (frames[0].cell == 3) return frames[0];
-            return new TownFrame { height = 27 };
+            if (clips[id] != null)
+                foreach (var frames in clips[id].Values)
+                    if (frames[0].cell == view * 7 + 3) return frames[0];
+            return new TownFrame { height = 27, direction = view, cell = view * 7 + 3 };
         }
 
         internal int Index(Piece piece) { return piece.frames.Length == 4 ? direction : cell; }
@@ -225,8 +234,16 @@ namespace Sniccup.Wardrobe
             if (piece.slot == 2 || fit.texture != null && piece.frames.Length == 48) rise = 0;
             else if (piece.slot == 1) rise = Mathf.RoundToInt(rise * .65f);
             var pivot = body.pivot;
-            return new Vector2(fit.x + shift + Mathf.Round(pivot.x) - pivot.x,
-                fit.y + rise + .2f + Mathf.Round(pivot.y) - pivot.y);
+            var view = fit.View(direction);
+            var delta = new Vector2(view.x + shift + Mathf.Round(pivot.x) - pivot.x,
+                view.y + rise + .2f + Mathf.Round(pivot.y) - pivot.y);
+            if (view.scale == 100) return delta;
+
+            // Shrink a hat towards the head, not the feet.
+            float anchor = piece.slot == 2 ? 5 : piece.slot == 1 ? 12 :
+                height - (piece.category == Slot.Hat ? 1 : 5);
+            var center = new Vector2(seatX - shift, anchor - rise + .2f);
+            return delta + center * (1f - view.scale * .01f);
         }
     }
 
@@ -487,6 +504,8 @@ namespace Sniccup.Wardrobe
                     var layer = overlays[i];
                     layer.sprite = outfit.piece.frames[frame.Index(outfit.piece)];
                     var delta = frame.Adjust(outfit.piece, outfit.fit, sprite);
+                    float size = outfit.fit.View(frame.direction).scale * .01f;
+                    layer.transform.localScale = new Vector3(size, size, 1);
                     layer.flipX = flip;
                     if (flip) delta.x = -delta.x;
                     layer.transform.localPosition = delta / 16f;
@@ -497,6 +516,7 @@ namespace Sniccup.Wardrobe
                         var rear = backs[i];
                         rear.sprite = art.rear[frame.Index(outfit.piece)];
                         rear.flipX = flip;
+                        rear.transform.localScale = layer.transform.localScale;
                         rear.transform.localPosition = layer.transform.localPosition;
                         rear.enabled = layer.enabled;
                     }

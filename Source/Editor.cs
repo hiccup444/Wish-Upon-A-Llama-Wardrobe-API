@@ -10,10 +10,13 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Keyboard = UnityEngine.InputSystem.Keyboard;
 
+[assembly: System.Reflection.AssemblyFileVersion(Sniccup.Wardrobe.Wardrobe.Version + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(Sniccup.Wardrobe.Wardrobe.Version)]
+
 namespace Sniccup.Wardrobe
 {
-    [BepInPlugin("sniccup.llama.wardrobe.editor", "Wardrobe API Editor", "1.2.0")]
-    [BepInDependency(Wardrobe.Guid, "1.2.0")]
+    [BepInPlugin("sniccup.llama.wardrobe.editor", "Wardrobe API Editor", Wardrobe.Version)]
+    [BepInDependency(Wardrobe.Guid, Wardrobe.Version)]
     [BepInProcess("Wish Upon A Llama.exe")]
     public sealed partial class Editor : BaseUnityPlugin
     {
@@ -34,8 +37,6 @@ namespace Sniccup.Wardrobe
         readonly List<Button> adjustments = new List<Button>();
 
         Vector2 lastSize;
-        float zoom;
-        Vector2 center;
         static readonly string[] parts = { "New Player (1)", "Eyewhite", "Eyes (1)", "Sweatpants clone", "t shirt", "Straight Hair", "" };
         static readonly int[] layerFor = { 5, 4, 3, 6 };
         static readonly string[] labels = { "All views", "Front", "Back", "Right", "Left" };
@@ -224,6 +225,7 @@ namespace Sniccup.Wardrobe
             overlay.anchorMax = Vector2.one;
             overlay.sizeDelta = Vector2.zero;
             panel = Box(overlay, "Fitting room", 0, 0, 648, 386);
+            previewCanvas = panel.GetComponentInParent<Canvas>().rootCanvas;
             Resize();
             playing = false;
             pageIndex = 0;
@@ -452,7 +454,9 @@ namespace Sniccup.Wardrobe
                 foreach (var key in Piece.facing) if (!item.views.ContainsKey(key)) item.views[key] = new Offset();
                 InitOffsets();
                 if (!same || item.layout != "animated") scope = Frames.All;
+                int selectedPerson = person;
                 ResetTabs();
+                if (same) person = selectedPerson;
                 StartHistory();
                 Select(tab);
                 if (opening) RememberPack();
@@ -486,7 +490,11 @@ namespace Sniccup.Wardrobe
             if (!overlay) return;
             // the logo fade can subscribe the sign again
             if (menuInput && menuInput.update) menuInput.Unsubscribe();
-            if (lastSize != canvas.rect.size) Resize();
+            if (lastSize != canvas.rect.size || canvasScale != previewCanvas.scaleFactor)
+            {
+                Resize();
+                if (zoom > 0) Render();
+            }
             if (popup)
             {
                 if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
@@ -598,6 +606,7 @@ namespace Sniccup.Wardrobe
 
         void Resize()
         {
+            canvasScale = previewCanvas.scaleFactor;
             lastSize = canvas.rect.size;
             panel.localScale = Vector3.one * Mathf.Min(lastSize.x / 720, lastSize.y / 405);
             if (fileCard) fileCard.localScale = filePanel.name == "Start" ? panel.localScale : CardScale;
@@ -653,17 +662,13 @@ namespace Sniccup.Wardrobe
                 SetOrder(i);
             }
             UpdateFit();
-            Vector2 min = new Vector2(-10, -1), max = new Vector2(10, 33);
-            if (ready) FitBounds(preview, ref min, ref max);
-            foreach (var other in references)
-                if (other != null && !Replaced(other)) FitBounds(other, ref min, ref max);
-            center = (min + max) * .5f;
-            zoom = Mathf.Min(4.5f, 86 / (max.x - min.x), (cards[0].rectTransform.sizeDelta.y - 8) / (max.y - min.y));
+            if (zoom == 0) FitPreview();
             Render();
         }
 
         void Render()
         {
+            previewScale = PixelScale();
             bool showFigure = mannequin && !showOptions;
             figureToggle.interactable = !showOptions;
             mannequinButton.color = showFigure ? activeColor : Color.white;

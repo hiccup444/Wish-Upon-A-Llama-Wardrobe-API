@@ -146,6 +146,8 @@ namespace Sniccup.Wardrobe
             Dismiss();
             if (panel && overlay) panel.gameObject.SetActive(true);
             npcKeys = npcRefresh = null;
+            if (townViews != null) townViews.Dispose();
+            townViews = null;
             ClearNpcSheet();
             if (writing != null) StopCoroutine(writing);
             writing = null;

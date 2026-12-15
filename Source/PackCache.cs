@@ -111,6 +111,15 @@ namespace Sniccup.Wardrobe
             Number(ref value.y);
         }
 
+        void View(Dictionary<string, NpcFit> map, string key, NpcFit value)
+        {
+            if (input != null) map.Add(key, value = new NpcFit());
+            if (value == null) throw new InvalidDataException();
+            Number(ref value.x);
+            Number(ref value.y);
+            Number(ref value.scale);
+        }
+
         void Transfer(Pack pack)
         {
             Text(ref pack.id);
@@ -227,6 +236,8 @@ namespace Sniccup.Wardrobe
                 List(ref fit.seasons);
                 Number(ref fit.x);
                 Number(ref fit.y);
+                Number(ref fit.scale);
+                Map(ref fit.views, View);
             }
         }
     }
