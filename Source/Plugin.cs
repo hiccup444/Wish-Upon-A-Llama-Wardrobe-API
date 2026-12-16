@@ -54,6 +54,7 @@ namespace Sniccup.Wardrobe
                 StartCoroutine(Trim());
                 TraitOdds.Configure(Config);
                 AnimalHooks.Start(Logger);
+                Sniccup.Maps.Travel.Start(this);
                 StartCoroutine(Ready());
                 Logger.LogInfo("Registered cosmetics: " + Wardrobe.Count);
             }

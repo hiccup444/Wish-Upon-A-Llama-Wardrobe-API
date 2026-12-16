@@ -18,6 +18,7 @@ $runtime = @(
     'TraitCatalog','TraitEvents','TraitAppearance'
 ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
+$runtime += @(Get-ChildItem "$PSScriptRoot\Maps" -Filter *.cs | ForEach-Object FullName)
 & $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames"
 if ($LASTEXITCODE) { throw 'Build failed' }
 

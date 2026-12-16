@@ -1,5 +1,7 @@
 # Wardrobe API
 
+**Working on a map?** The `full-api` branch includes [map packs](docs/Maps.md). [Starling Key](Examples/Starling) adds a ferry stop, a shop and a shopkeeper. Build this branch to try it. The 2.3.0 download doesn't load maps.
+
 Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
 
 **Installing a pack?** Start with [Install](#install). **Making one?** Wardrobe Editor writes the JSON and exports your ZIP. You can make a pack without writing code or compiling a DLL.
@@ -18,6 +20,7 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Sell a piece or set a reward | [Shops and unlocks](#shops-and-unlocks) |
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
+| Add a destination | [Tiles, interiors, local NPCs and items](docs/Maps.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
 ## What's new in 2.3.0

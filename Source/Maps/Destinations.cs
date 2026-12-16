@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Sniccup.Maps
+{
+    public sealed class Destination
+    {
+        public string id, name, transport, tileset, entry;
+        public int fare, adoptions, tileSize = 16;
+        public Dictionary<string, int> tiles;
+        public string solid = "";
+        public Goods[] items = new Goods[0];
+        public Area[] areas;
+    }
+
+    public sealed class Goods
+    {
+        public string id, name, description, icon;
+        public int sell;
+    }
+
+    public sealed class Area
+    {
+        public string id;
+        public bool indoor;
+        public string[] rows;
+        public Stop[] stops;
+    }
+
+    public sealed class Stop
+    {
+        public int x, y, arrivalX;
+        public string id, name, to, sprite, dialogue, item;
+        public int price;
+    }
+
+    public static class Destinations
+    {
+        public static string Current { get { return Visit.Current; } }
+        public static string Room { get { return Visit.Room; } }
+        public static IEnumerable<string> All { get { return Packs.list.Select(p => p.data.id).ToArray(); } }
+        public static event Action<string, string> Arrived;
+        public static event Action<string> Returned;
+        public static event Action<string, string> Talked;
+
+        public static Item FindItem(string pack, string id)
+        {
+            Item item;
+            Packs.goods.TryGetValue(Packs.Key(pack, id), out item);
+            return item;
+        }
+
+        internal static void Entered(string pack, string room) { Send(Arrived, pack, room); }
+        internal static void Spoke(string pack, string npc) { Send(Talked, pack, npc); }
+
+        internal static void Left(string pack)
+        {
+            var handler = Returned;
+            if (handler == null) return;
+            foreach (Action<string> listener in handler.GetInvocationList())
+                try { listener(pack); }
+                catch (Exception e) { Travel.Warn(e.ToString()); }
+        }
+
+        static void Send(Action<string, string> handler, string pack, string id)
+        {
+            if (handler == null) return;
+            foreach (Action<string, string> listener in handler.GetInvocationList())
+                try { listener(pack, id); }
+                catch (Exception e) { Travel.Warn(e.ToString()); }
+        }
+    }
+}

@@ -1,0 +1,130 @@
+# Map packs
+
+[Starling Key](../Examples/Starling) is a small island with one shop. The ferry takes you there for $40. Walk north from the dock, enter the shop and talk to Piper. She sells Sea Glass for $15. The signs take you back out.
+
+## Try it
+
+1. [Build Wardrobe API](../README.md#building-wardrobe-api-itself) from `full-api`. Use one copy of Wardrobe.dll. The editor is optional.
+2. Copy the [Starling folder](../Examples/Starling) to `BepInEx/plugins/MapPacks/`. You should have `MapPacks/Starling/map.json` with the PNGs beside it.
+3. Use a test save. Go to the ferry at the east end of the long pier in Llama Town.
+4. Interact with the travel point. Moon Island is first. Use the plus button to select Starling Key and confirm. With a controller, move up to the plus button, select it, then move down to confirm.
+
+To make your own pack, copy Starling, change its folder name and give it a new `id`. Edit the JSON and PNGs, then restart the game. You don't need Unity or a plugin for this.
+
+## Pick a route
+
+| Set `transport` to | Travel point | Original destination |
+| --- | --- | --- |
+| `Ferry` | Southeast pier | Moon Island |
+| `Llamaboat` | Southwest pier | Waterfall Cove |
+| `Train` | North station | Llama Lake |
+
+Each pack adds one destination. Several packs can share a travel point. Set `fare` for the trip out and `adoptions` for the number of completed adoptions needed to board. Both default to zero. The ride back is free. The original destination keeps its own requirements.
+
+## Draw the map
+
+Put your tiles in one PNG. Set `tileset` to its filename and `tileSize` to the width of one square in pixels. Use 8 to 64 pixels per tile, with no gaps or margins. Starling uses 16.
+
+Number the tiles from zero, going left to right, then down. Give each one a character in `tiles`. This example uses the first five tiles from [tiles.png](../Examples/Starling/tiles.png).
+
+```json
+"tiles": { ".": 0, ":": 1, "~": 2, "-": 3, "#": 4 },
+"solid": "~#"
+```
+
+Each string in `rows` draws one row. Here the player can walk on grass and sand. Water and brick block movement.
+
+```json
+"rows": [
+  "~~~~~~~~~",
+  "~...#...~",
+  "~...:...~",
+  "~...:...~",
+  "~...:...~",
+  "~.......~",
+  "~~~~~~~~~"
+]
+```
+
+Keep the rows the same length. Each area can be 5 to 160 tiles across and 5 to 160 tiles tall. For a full screen at the usual zoom, start with at least 32 by 18. Small rooms can leave space around the edges.
+
+## Connect the doors
+
+The `entry` field names the first area. Give it one stop with `"to": "town"`. This is where the player arrives and where they can catch the return trip.
+
+Each stop uses tile coordinates. The top left is `x: 0, y: 0`. Count right for X and down for Y. Put stops on open tiles. Leave the tile below each one open too.
+
+Here's the shop door on the shore.
+
+```json
+{ "id": "shop", "name": "Piper's shop", "x": 19, "y": 9, "to": "shop", "sprite": "door.png" }
+```
+
+Inside the area named `shop`, add a door back to `shore`. Set `"indoor": true` on the area to hide outdoor weather particles.
+
+```json
+{ "id": "out", "name": "Starling Key", "x": 16, "y": 15, "to": "shore", "sprite": "sign.png", "arrivalX": -1 }
+```
+
+The player appears one tile below the matching door. Use `arrivalX` to start one tile left (-1) or right (1) of that spot. I use this on the dock so the sign is out of the way when you walk north.
+
+Each pair of areas needs one door in each direction. All stops must be reachable on foot. If a route is missing, check `BepInEx/LogOutput.log` for the name of your pack.
+
+## Add an NPC
+
+Give the NPC a stop in the area where they live. A character sprite is a single transparent PNG, anchored at the bottom center. Piper is about two tiles tall. Keep individual sprites and icons within 256 by 256 pixels.
+
+```json
+{
+  "id": "piper",
+  "name": "Piper",
+  "x": 16,
+  "y": 6,
+  "sprite": "piper.png",
+  "dialogue": "Found this one by the dock this morning.",
+  "item": "glass",
+  "price": 15
+}
+```
+
+Leave out `item` and `price` for a conversation. For a shopkeeper, set both and add the item to the pack's `items` list.
+
+```json
+"items": [
+  { "id": "glass", "name": "Sea Glass", "description": "A bit of green glass worn smooth by the tide.", "icon": "glass.png", "sell": 6 }
+]
+```
+
+`price` is what the player pays. `sell` is the item's base resale value. Purchased items go in the regular bag. Keep the pack and item IDs stable once players have saved. Changing either ID breaks the link to the saved item. Back up a save before removing a pack.
+
+## Current limits
+
+- NPCs stay in their own area. They can talk and sell one item each. They don't have schedules, friendship or romance.
+- Trips use the town's player and camera. The clock pauses during a visit. Save data keeps the regular spawn point. Reloading a save ends the trip.
+- Finish walks and dismount before boarding. Use a keyboard or controller to move on custom maps. Click-to-walk uses the town's paths and is disabled during a trip.
+- Maps use a single tile layer. The editor doesn't edit maps yet.
+
+## Using a plugin
+
+Reference the branch build of `Wardrobe.dll`. Use `Sniccup.Maps.Destinations` on the game thread. `All` lists the pack IDs. `Current` and `Room` return the active IDs or null outside a visit. `FindItem("sniccup.starling", "glass")` returns the game's Item or null.
+
+```csharp
+using BepInEx;
+using Sniccup.Maps;
+
+[BepInPlugin("example.island", "Island Notes", "1.0.0")]
+[BepInDependency(Sniccup.Wardrobe.Wardrobe.Guid)]
+public class IslandNotes : BaseUnityPlugin
+{
+    void Awake() { Destinations.Talked += OnTalk; }
+    void OnDestroy() { Destinations.Talked -= OnTalk; }
+
+    void OnTalk(string pack, string npc)
+    {
+        if (pack == "sniccup.starling" && Destinations.Room == "shop" && npc == "piper")
+            Logger.LogInfo("Talked to Piper");
+    }
+}
+```
+
+`Arrived(pack, area)` fires when you enter the destination or change rooms. `Talked(pack, npc)` fires when the conversation opens, even if the player cancels the purchase. `Returned(pack)` fires when the visit ends, including a scene change.
