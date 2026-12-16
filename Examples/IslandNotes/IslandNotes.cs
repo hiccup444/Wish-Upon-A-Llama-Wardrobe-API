@@ -14,6 +14,7 @@ public class IslandNotes : BaseUnityPlugin
     class Journal
     {
         public int talks;
+        public long spent;
     }
 
     Journal book;
@@ -24,7 +25,9 @@ public class IslandNotes : BaseUnityPlugin
         ModData.Loaded += Read;
         ModData.Saving += Save;
         ModData.Unloaded += Close;
-        if (Destinations.Ready) Destinations.Talked += OnTalk;
+        if (!Destinations.Ready) return;
+        Destinations.Talked += OnTalk;
+        Destinations.Purchased += OnPurchase;
     }
 
     void OnDestroy()
@@ -33,10 +36,12 @@ public class IslandNotes : BaseUnityPlugin
         ModData.Saving -= Save;
         ModData.Unloaded -= Close;
         Destinations.Talked -= OnTalk;
+        Destinations.Purchased -= OnPurchase;
     }
 
     void Read(int slot)
     {
+        Close(slot);
         int version;
         string json;
         if (!ModData.TryRead(id, out version, out json)) book = new Journal();
@@ -49,6 +54,14 @@ public class IslandNotes : BaseUnityPlugin
         changed = true;
         book.talks++;
         Logger.LogInfo("Conversations with Piper: " + book.talks);
+    }
+
+    void OnPurchase(string pack, string npc, string item, int price)
+    {
+        if (book == null || pack != "sniccup.starling" || Destinations.Room != "shop" || npc != "piper") return;
+        changed = true;
+        book.spent += price;
+        Logger.LogInfo("Spent at Piper's shop: $" + book.spent);
     }
 
     void Save(int slot)

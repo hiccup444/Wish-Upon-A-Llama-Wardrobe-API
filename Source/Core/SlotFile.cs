@@ -13,6 +13,7 @@ namespace Sniccup.Saves
         const int outfitSpace = 4 * 1024 * 1024;
         int used = -1;
         internal const string clothing = "wardrobe";
+        internal const string mapPrefix = "sniccup.maps.";
         internal readonly int slot;
         internal int revision;
         internal bool dirty;
@@ -93,6 +94,8 @@ namespace Sniccup.Saves
                 return copy;
             }
         }
+
+        internal bool Has(string id) { return sections[id] != null; }
 
         internal JObject Get(string id, out int version)
         {

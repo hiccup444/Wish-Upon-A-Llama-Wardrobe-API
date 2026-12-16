@@ -33,7 +33,15 @@ namespace Sniccup.Maps
         public int x, y, arrivalX;
         public string id, name, to, sprite, dialogue, item;
         public int price;
+        public Greeting[] greetings;
         public Offer[] stock;
+    }
+
+    public sealed class Greeting
+    {
+        public string text;
+        public int talks, purchases;
+        public Wardrobe.Unlock unlock;
     }
 
     public sealed class Offer
@@ -57,6 +65,18 @@ namespace Sniccup.Maps
         public static Item FindItem(string pack, string id)
         {
             return Ready ? Items.ItemRegistry.Find(Packs.Key(pack, id)) : null;
+        }
+
+        public static bool TryGetHistory(string pack, string area, string npc, out int talks, out int purchases)
+        {
+            talks = purchases = 0;
+            if (!Ready || !Saves.ModData.Ready || area == null || npc == null) return false;
+            var route = Travel.routes.Find(r => r.data.id == pack);
+            Area room;
+            if (route == null || !route.rooms.TryGetValue(area, out room) ||
+                !room.stops.Any(s => s.to == null && s.id == npc)) return false;
+            var book = Conversations.For(route);
+            return book != null && book.Read(area + "/" + npc, out talks, out purchases);
         }
 
         internal static void Entered(string pack, string room) { Send(Arrived, pack, room); }

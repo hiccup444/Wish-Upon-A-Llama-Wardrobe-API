@@ -34,6 +34,7 @@ namespace Sniccup.Maps
                     HookTravel(hooks);
                     foreach (var route in pending) route.stock.Register();
                     SceneManager.sceneUnloaded += Visit.Unloaded;
+                    Conversations.Start();
                 }
                 routes = pending;
             }

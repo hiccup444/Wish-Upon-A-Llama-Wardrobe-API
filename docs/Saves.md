@@ -1,6 +1,6 @@
 # Shared saves
 
-Use `Sniccup.Saves.ModData` for progress that belongs to a character. If your plugin counts visits to a shop, save the count here. If you sell an item, the game already saves the player's stack in the bag.
+Use `Sniccup.Saves.ModData` for progress that belongs to a character. For example, a plugin can track how much the player spends at a shop. If you sell an item, the game already saves the player's stack in the bag.
 
 ## Try Island Notes
 
@@ -14,7 +14,8 @@ Copy-Item .\Examples\IslandNotes\IslandNotes.dll "$game\BepInEx\plugins"
 ```
 
 3. Take the ferry to Starling Key and talk to Piper. You can cancel the purchase.
-4. Check `BepInEx/LogOutput.log` for `Conversations with Piper: 1`. Save the game, reload and talk to her again. The count should go up to 2.
+4. Check `BepInEx/LogOutput.log` for `Conversations with Piper: 1` on a fresh slot. Talk to her again and buy Sea Glass. Look for `Spent at Piper's shop: $15`.
+5. Save, reload and buy a Sunset Shell. The total should be $37. The ferry fare doesn't count.
 
 [IslandNotes.cs](../Examples/IslandNotes/IslandNotes.cs) has the whole plugin.
 
@@ -40,7 +41,7 @@ if (ModData.Ready)
 
 Call these on the game thread during play. Changes are available to read right away. The API writes them to disk after the game saves successfully. Quitting without saving discards your changes.
 
-- Use up to 128 lowercase letters, digits, dots, underscores or hyphens. `wardrobe` is reserved. Plugins run in the same process and can access each other's sections.
+- Use up to 128 lowercase letters, digits, dots, underscores or hyphens. `wardrobe` and names starting with `sniccup.maps.` are reserved. Plugins run in the same process and can access each other's sections.
 - Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing.
 - Start with version 1. Read the old version before you change the layout. If it's newer than your plugin understands, leave it alone. Both writes and removals reject downgrades.
 - Keep frequently used values in memory. Write when something changes. Each write checks the JSON.
@@ -59,7 +60,7 @@ For a counter like [Island Notes](../Examples/IslandNotes/IslandNotes.cs), read 
 
 ## Moving a save
 
-Copy the game's saves and the `Wardrobe` folder together. Slot 0 uses `Wardrobe/0.json`. Outfits, purchases from clothing shops and plugin sections share this file. Animal traits stay with the herd, requests and breeds. Map items stay in the game's inventory.
+Copy the game's saves and the `Wardrobe` folder together. Slot 0 uses `Wardrobe/0.json`. Outfits, clothing purchases, map NPC history and plugin sections share this file. Animal traits stay with the herd, requests and breeds. Map items stay in the game's inventory.
 
 Close the game before you edit or restore a file. If its timestamp changes while the slot is open, the API skips the write and logs a warning. Reload the slot to pick up the change.
 

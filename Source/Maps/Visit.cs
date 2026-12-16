@@ -187,12 +187,20 @@ namespace Sniccup.Maps
                 return;
             }
             visit.Talk(stop);
+            visit.Record(stop, false);
             Destinations.Spoke(Current, stop.id);
+        }
+
+        void Record(Stop stop, bool purchase)
+        {
+            if (account != GameSaveManager.SelectedAccountId) return;
+            var book = Conversations.For(route);
+            if (book != null) book.Record(room.id + "/" + stop.id, purchase);
         }
 
         void Talk(Stop stop)
         {
-            var text = stop.name + "\n" + stop.dialogue;
+            var text = stop.name + "\n" + Conversations.Greeting(route, room, stop);
             if (stop.stock == null)
             {
                 ui.initiateNotification(text);
@@ -242,8 +250,9 @@ namespace Sniccup.Maps
                 ui.initiateNotification("That's no longer for sale.");
                 return;
             }
-            if (Items.Purchase.Buy(ui, cashier, hero.playerInventory, itemState, item, offer.price))
-                Destinations.Sold(route.data.id, stop.id, item.Id, offer.price);
+            if (!Items.Purchase.Buy(ui, cashier, hero.playerInventory, itemState, item, offer.price)) return;
+            Record(stop, true);
+            Destinations.Sold(route.data.id, stop.id, item.Id, offer.price);
         }
 
         internal static void Failed()

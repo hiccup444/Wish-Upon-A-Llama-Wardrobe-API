@@ -88,12 +88,34 @@ Give the NPC a stop in the area where they live. A character sprite is a single 
   "y": 6,
   "sprite": "piper.png",
   "dialogue": "Found these by the dock.",
+  "greetings": [
+    { "purchases": 1, "text": "How'd you like your last find?" },
+    { "talks": 1, "text": "Back for another look?" }
+  ],
   "stock": [
     { "item": "glass", "price": 15 },
     { "item": "shell", "price": 22 }
   ]
 }
 ```
+
+Piper uses `dialogue` the first time you speak to her. Cancel the purchase and talk to her again. She'll ask if you're back for another look. Buy something and you'll get the first greeting next time.
+
+### Change what an NPC says
+
+Add up to 32 optional `greetings`. The first matching line wins, so put specific lines first. Keep `dialogue` as the fallback. Each greeting needs `text` and at least one requirement.
+
+| Field | When it matches |
+| --- | --- |
+| `talks` | The player has spoken to this NPC at least this many times before. Opening the conversation counts even if the player cancels. |
+| `purchases` | The player has bought at least this many items from this NPC. A failed purchase doesn't count. |
+| `unlock` | The player meets the [same requirements as a shop item](Items.md#seasonal-stock-and-unlocks). |
+
+Combine fields to require both. For example, `{ "talks": 1, "unlock": { "seasons": ["Winter"] }, "text": "The pier froze over again." }` only plays in winter after you've met.
+
+The [shared save](Saves.md) keeps a separate count for each character, map, area and NPC. Keep those IDs when you rename a character or change their artwork.
+
+### Sell items
 
 Leave out `stock` for a conversation. For a shopkeeper, list up to 32 different items in the order you want players to see them. Keep the greeting short so there's room for a price.
 
@@ -150,6 +172,16 @@ public class IslandNotes : BaseUnityPlugin
 
 `Arrived(pack, area)` fires when you enter the destination or change rooms. `Talked(pack, npc)` fires when the conversation opens, even if the player cancels the purchase. `Purchased(pack, npc, itemId, price)` fires once after a successful map purchase. It gives you the full inventory ID, such as `map/sniccup.starling/shell`, and the amount paid. `Returned(pack)` fires when the visit ends, including a scene change.
 
+To check how often a player has met Piper, use the map, area and NPC IDs. The counts already include the current interaction inside `Talked` and `Purchased`.
+
+```csharp
+int talks, purchases;
+if (Destinations.TryGetHistory("sniccup.starling", "shop", "piper", out talks, out purchases))
+    Logger.LogInfo("Talks " + talks + ", purchases " + purchases);
+```
+
+A new character starts at zero. The call returns false if the character hasn't loaded, the NPC doesn't exist or the history can't be read. It works from town too.
+
 `Ready` tells you whether the map hooks and item registration finished. Check `All` for a specific pack. A bad pack gets skipped and the reason goes in `BepInEx/LogOutput.log`.
 
-[Island Notes](../Examples/IslandNotes) keeps a conversation count for each save. See [shared saves](Saves.md) to try it.
+[Island Notes](../Examples/IslandNotes) tracks how much each character spends at Piper's shop. See [shared saves](Saves.md) to try it.

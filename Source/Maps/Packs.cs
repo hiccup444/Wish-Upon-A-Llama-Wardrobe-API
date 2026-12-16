@@ -108,6 +108,18 @@ namespace Sniccup.Maps
                     occupied.Add(new Vector2Int(s.x, s.y)) && !d.solid.Contains(a.rows[s.y][s.x]), a.id + ": invalid stop " + s.id);
                 Check(s.to != null ? s.dialogue == null && s.item == null : Text(s.dialogue) && s.sprite != null,
                     a.id + ": " + s.id + " needs a door target or NPC art and dialogue");
+                if (s.greetings != null)
+                {
+                    Check(s.to == null && s.greetings.Length > 0 && s.greetings.Length <= 32,
+                        a.id + "/" + s.id + ": use 1 to 32 greetings on an NPC");
+                    foreach (var line in s.greetings)
+                    {
+                        Check(line != null && Text(line.text) && line.talks >= 0 && line.purchases >= 0 &&
+                            (line.talks > 0 || line.purchases > 0 || line.unlock != null),
+                            a.id + "/" + s.id + ": each greeting needs text and a requirement");
+                        Wardrobe.Unlock.Validate(line.unlock);
+                    }
+                }
                 CheckStock(s, items, a.id + "/" + s.id);
             }
             // Leave a full tile below each door for arrivals.

@@ -70,7 +70,8 @@ namespace Sniccup.Saves
 
         static bool Valid(string id)
         {
-            if (string.IsNullOrEmpty(id) || id.Length > 128 || id == SlotFile.clothing) return false;
+            if (string.IsNullOrEmpty(id) || id.Length > 128 || id == SlotFile.clothing ||
+                id.StartsWith(SlotFile.mapPrefix, StringComparison.Ordinal)) return false;
             foreach (char c in id)
                 if (!(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.')) return false;
             return true;

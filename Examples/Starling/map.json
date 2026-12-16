@@ -132,6 +132,10 @@
           "y": 6,
           "sprite": "piper.png",
           "dialogue": "Found these by the dock.",
+          "greetings": [
+            { "purchases": 1, "text": "How'd you like your last find?" },
+            { "talks": 1, "text": "Back for another look?" }
+          ],
           "stock": [
             { "item": "glass", "price": 15 },
             { "item": "shell", "price": 22 }
