@@ -9,6 +9,7 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | I want to... | Start here |
 | --- | --- |
 | Install clothing or animal packs | [Install](#install) |
+| Get Jackalope or the Developer Kit | [GitHub examples](#github-examples) |
 | Make a new coat color or draw a marking | [Animal traits](#animal-traits) and [animal drawing guide](Creator%20Kit/Animals.md) |
 | Check breeding and request chances | [Chances](Creator%20Kit/Animals.md#chances) |
 | Draw my first piece | [Make a pack](#make-a-pack) or follow the [Creator Kit guide](Creator%20Kit/README.md) |
@@ -37,12 +38,19 @@ Wish Upon A Llama/
       Wardrobe-example.summer/
         manifest.json
         sunhat.png
-      Animals-sniccup.jackalope/
+      Jackalope/
         animals.json
         antlers.png
 ```
 
-Keep one copy of each pack, one folder below `WardrobePacks`. The examples above are separate downloads. Close the game before updating. Replace the old DLLs and keep your packs and saves.
+Keep one copy of each pack, one folder below `WardrobePacks`. The runtime comes without example packs. Close the game before updating. Replace the old DLLs and keep your packs and saves.
+
+## GitHub examples
+
+[Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Open the folder with this README.
+
+- **Jackalope** adds antlers to rabbits. Copy the [Jackalope folder](Creator%20Kit/Jackalope) from `Creator Kit` into `BepInEx/plugins/WardrobePacks`. Check that `Jackalope/animals.json` and `Jackalope/antlers.png` are together. Restart the game. You only need the runtime to play.
+- **Developer Kit** for C# modders. Start with the [animal API guide](docs/AnimalAPI.md) and [trait reference](docs/AnimalTraits.md). The [Bluebell Rabbits example](Examples/BluebellRabbits) includes the plugin source and build script.
 
 ## Animal traits
 
