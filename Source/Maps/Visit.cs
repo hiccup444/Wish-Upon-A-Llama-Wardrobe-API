@@ -206,11 +206,12 @@ namespace Sniccup.Maps
                     if (missing.Add(offer.item)) Travel.Warn(Current + "/" + stop.id + ": couldn't find " + offer.item);
                     continue;
                 }
+                if (!ForSale(offer, item)) continue;
                 offers.Add(offer);
                 icons.Add(item.ItemSprite);
                 labels.Add(text + "\nBuy " + item.DisplayName + " for $" + offer.price + "?");
             }
-            if (offers.Count == 0) ui.initiateNotification(text + "\nThis item isn't available.");
+            if (offers.Count == 0) ui.initiateNotification(text + "\nNothing for sale today.");
             else if (offers.Count == 1)
                 ui.InitiateConfirmation(labels[0], true, null, () => Buy(stop, offers[0]));
             else ChoicePrompt.Open(ui, labels.ToArray(), index => Buy(stop, offers[index-1]), icons.ToArray());
@@ -222,12 +223,22 @@ namespace Sniccup.Maps
                 ? Items.ItemCatalog.Find(offer.item) : Destinations.FindItem(route.data.id, offer.item);
         }
 
+        static bool ForSale(Offer offer, Item item)
+        {
+            return Items.TownShops.Unlocked(item) && Wardrobe.Plugin.Meets(offer.unlock);
+        }
+
         void Buy(Stop stop, Offer offer)
         {
             if (!this || active != this || !hero || !cashier || account != GameSaveManager.SelectedAccountId ||
                 !room.stops.Contains(stop)) return;
             var item = Find(offer);
-            if (item && Items.Purchase.Buy(ui, cashier, hero.playerInventory, itemState, item, offer.price))
+            if (!item || !ForSale(offer, item))
+            {
+                ui.initiateNotification("That's no longer for sale.");
+                return;
+            }
+            if (Items.Purchase.Buy(ui, cashier, hero.playerInventory, itemState, item, offer.price))
                 Destinations.Sold(route.data.id, stop.id, item.Id, offer.price);
         }
 

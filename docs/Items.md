@@ -50,6 +50,18 @@ Each pack can hold up to 256 items. Put the next item inside the same `items` li
 
 These are ordinary inventory items. Choosing Plants doesn't add a growing crop. Use a [clothing pack](../README.md#make-a-pack) for wearable items.
 
+## Seasonal stock and unlocks
+
+To sell the jam in spring and summer after two adoptions, put this next to `"shops"` in the item entry.
+
+```json
+"unlock": { "seasons": ["Spring", "Summer"], "adoptions": 2 }
+```
+
+Both requirements have to pass. The game checks when you open the shop and again when you pay. In fall the jam comes off the shelf. Any jars you bought stay in your bag.
+
+The item's rule applies to every seller, including map NPCs. To limit just one NPC, put `unlock` on that [stock entry](Maps.md) instead. Leave it out for year-round stock. See the [list of requirements](Reference.md#shops-and-unlocks) for friendship, earnings and other options.
+
 ## Shop IDs
 
 Use the inventory ID. Two characters can sell from the same inventory.
@@ -93,5 +105,7 @@ public class Pantry : BaseUnityPlugin
 ```
 
 Call `ItemCatalog.Find("example.pantry", "jam")` on the game thread to get the registered game item. You can also pass the full ID, `item/example.pantry/jam`. If the item isn't installed, you get null. `ItemCatalog.All` lists the full IDs of standalone items. `ItemCatalog.Shops` lists supported shop IDs. Use [Destinations.FindItem](Maps.md#using-a-plugin) for items defined inside a map.
+
+Set `ItemDefinition.unlock` to a `Sniccup.Wardrobe.Unlock` before registration. Call `ItemCatalog.MeetsRequirements("item/example.pantry/jam")` to check the item's rule. An unknown ID returns false. This doesn't check a particular seller's stock, the player's money or bag space. You can also [register a custom condition](PluginAPI.md#shops-and-unlocks).
 
 The game saves purchased items in the regular inventory. Missing items disappear from the bag until their pack is back. Back up your save before removing packs.

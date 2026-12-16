@@ -1,10 +1,10 @@
 # Wardrobe API
 
-**2.4.0 preview** | [Starling Key](docs/Maps.md) adds a ferry stop, a shop and a shopkeeper. You can [add an item to a town shop](docs/Items.md) without making a map. Plugins can also [save data with the player](docs/Saves.md). Build the `full-api` branch to try either feature. Use a test slot or back up your saves and the Wardrobe folder first. The 2.3.0 download can't read the new file format.
+**2.4.0 preview** | [Starling Key](docs/Maps.md) adds a ferry stop, a shop and a shopkeeper. You can [add an item to a town shop](docs/Items.md) without making a map. Plugins can also [save data with the player](docs/Saves.md). Build the `full-api` branch to try the preview. Use a test slot or back up your saves and the Wardrobe folder first. The 2.3.0 download can't read the new file format.
 
 Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
 
-**Installing a pack?** Start with [Install](#install). **Making one?** Wardrobe Editor writes the JSON and exports your ZIP. You can make a pack without writing code or compiling a DLL.
+**Installing a pack?** Start with [Install](#install). **Making one?** Wardrobe Editor writes the JSON and exports your ZIP for clothing and animal packs. For items and maps, start with the sample packs above. You can make a pack without writing code or compiling a DLL.
 
 ![Wardrobe Editor showing a cardigan from the front, back, right and left](docs/01-Four-views.png)
 

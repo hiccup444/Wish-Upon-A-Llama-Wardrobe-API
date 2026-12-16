@@ -86,6 +86,8 @@ SetOutfit replaces the whole selection until you reset it or leave the save. It 
 
 `SetPrice(key, 250)` changes the shop price for this session. Close the shop and empty the cart first. `SetAvailability(key, false)` pauses sales or free unlocks. Pass true to go back to the pack's usual rules. This doesn't take clothing away from anyone who owns it.
 
+The same `Unlock` fields work on clothing, [standalone items](Items.md#seasonal-stock-and-unlocks) and [map NPC offers](Maps.md). `SetPrice` and `SetAvailability` only change clothing.
+
 Use a custom condition when the existing [unlock fields](Reference.md#shops-and-unlocks) don't cover your mod. In your plugin's Awake, call `Wardrobe.RegisterCondition("example.fishing", WonContest)`, where WonContest is a method returning bool. Call `Wardrobe.RemoveCondition("example.fishing", WonContest)` in OnDestroy.
 
 ```json

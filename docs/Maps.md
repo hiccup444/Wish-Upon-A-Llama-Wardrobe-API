@@ -91,6 +91,8 @@ Give the NPC a stop in the area where they live. A character sprite is a single 
 
 Leave out `stock` for a conversation. For a shopkeeper, list up to 32 different items in the order you want players to see them. Keep the greeting short so there's room for a price.
 
+For a seasonal offer, change the shell entry to `{ "item": "shell", "price": 22, "unlock": { "seasons": ["Summer"] } }`. Piper still sells Sea Glass all year. If the item has [its own requirements](Items.md#seasonal-stock-and-unlocks), those have to pass too. When there's nothing for sale, you can still talk to Piper.
+
 Use the plus and minus buttons to browse the stock. Confirm buys one of the item on screen. Cancel closes the shop. If there's only one item, the game goes straight to the purchase prompt. For a single item you can also put `"item": "glass", "price": 15` directly on the NPC and leave out `stock`.
 
 ![Piper selling the second item on her list, a Sunset Shell](Piper-stock.png)

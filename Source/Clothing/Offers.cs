@@ -1,41 +1,7 @@
-using System;
-using System.Collections.Generic;
-
 namespace Sniccup.Wardrobe
 {
     public static partial class Wardrobe
     {
-        static readonly Dictionary<string, Func<bool>> conditions = new Dictionary<string, Func<bool>>();
-        static readonly HashSet<string> warned = new HashSet<string>();
-
-        public static bool RegisterCondition(string id, Func<bool> test)
-        {
-            if (!Main || Events.busy || test == null || !Registration.valid.IsMatch(id ?? "") || conditions.ContainsKey(id)) return false;
-            conditions.Add(id, test);
-            return true;
-        }
-
-        public static bool RemoveCondition(string id, Func<bool> test)
-        {
-            Func<bool> old;
-            return Main && !Events.busy && id != null && conditions.TryGetValue(id, out old) && old == test && conditions.Remove(id);
-        }
-
-        internal static bool Passes(string id)
-        {
-            Func<bool> check;
-            try
-            {
-                if (conditions.TryGetValue(id, out check)) return Events.Test(check);
-                if (warned.Add(id)) Plugin.Warn("No plugin registered the condition " + id);
-            }
-            catch (Exception e)
-            {
-                if (warned.Add(id)) Plugin.Warn("Couldn't check " + id + ": " + e.Message);
-            }
-            return false;
-        }
-
         public static bool SetPrice(string key, int price)
         {
             var p = Find(key);

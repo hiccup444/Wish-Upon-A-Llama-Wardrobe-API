@@ -20,14 +20,6 @@ namespace Sniccup.Wardrobe
         public int x, y;
     }
 
-    public sealed class Unlock
-    {
-        public string[] seasons;
-        public int year, day, adoptions, earned, hearts, characterId = -1;
-        public string status, condition;
-        public bool value;
-    }
-
     public class NpcFit
     {
         public int x, y;

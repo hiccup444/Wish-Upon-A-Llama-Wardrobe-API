@@ -151,6 +151,7 @@ namespace Sniccup.Maps
             foreach (var offer in stop.stock)
             {
                 Check(offer != null && !string.IsNullOrEmpty(offer.item), where + ": missing item");
+                Wardrobe.Unlock.Validate(offer.unlock);
                 Goods goods;
                 Check(items.TryGetValue(offer.item, out goods) && goods.id == offer.item || ItemCatalog.IsKey(offer.item),
                     where + ": unknown item " + offer.item);

@@ -17,6 +17,7 @@ namespace Sniccup.Items
         public ItemCategory category = ItemCategory.Generic;
         public int price, sell, energy;
         public int pixelsPerUnit = 16;
+        public Wardrobe.Unlock unlock;
         public string[] shops = new string[0];
     }
 
@@ -88,6 +89,12 @@ namespace Sniccup.Items
             return Ready && Api.Main && key != null && entries.Contains(key) ? ItemRegistry.Find(key) : null;
         }
 
+        public static bool MeetsRequirements(string key)
+        {
+            var item = Find(key);
+            return item && TownShops.Unlocked(item);
+        }
+
         internal static bool IsKey(string key)
         {
             var parts = key.Split('/');
@@ -129,7 +136,7 @@ namespace Sniccup.Items
                 stock.Register();
                 for (int i = 0; i < added.Count; i++)
                 {
-                    TownShops.Add(added[i], items[i].shops);
+                    TownShops.Add(added[i], items[i]);
                     entries.Add(added[i].Id);
                 }
             }
@@ -169,6 +176,7 @@ namespace Sniccup.Items
                     break;
                 default: throw new InvalidDataException(row.id + ": unsupported category " + row.category);
             }
+            Wardrobe.Unlock.Validate(row.unlock);
             TownShops.Check(row.shops);
         }
     }

@@ -38,6 +38,7 @@ namespace Sniccup.Maps
 
     public sealed class Offer
     {
+        public Wardrobe.Unlock unlock;
         public string item;
         public int price;
     }
