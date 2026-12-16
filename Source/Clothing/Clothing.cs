@@ -45,7 +45,7 @@ namespace Sniccup.Wardrobe
                 Wardrobe.ClothingReady = true;
                 StartCoroutine(Ready());
                 Logger.LogInfo("Registered cosmetics: " + Wardrobe.Count);
-                ModData.Saving += CaptureOutfit;
+                ModData.Capturing += CaptureOutfit;
                 ModData.Unloading += Forget;
                 ModData.Resetting += ResetSlot;
             }
@@ -293,7 +293,11 @@ namespace Sniccup.Wardrobe
             try
             {
                 var file = ModData.Current;
-                if (file == null) return;
+                if (file == null)
+                {
+                    if (SaveQueue.Contains(slot)) loadedSlot = -2;
+                    return;
+                }
                 int version;
                 var data = file.Get(SlotFile.clothing, out version);
                 if (data == null || version != 1) return;

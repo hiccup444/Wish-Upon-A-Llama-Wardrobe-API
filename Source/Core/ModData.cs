@@ -13,11 +13,14 @@ namespace Sniccup.Saves
     {
         static Plugin host;
         static SlotFile current;
-        static int unreadable = -1;
         static readonly HashSet<int> failedResets = new HashSet<int>();
-        static long number;
-        static readonly Dictionary<int, long> committed = new Dictionary<int, long>();
-        internal static event Action<int> Saving;
+        static int active = -1, waiting = -1, unreadable = -1;
+        static bool capturing, polling;
+
+        public static event Action<int> Loaded;
+        public static event Action<int> Saving;
+        public static event Action<int> Unloaded;
+        internal static event Action<int> Capturing;
         internal static event Action<int, int> Resetting;
         internal static event Action Unloading;
 
@@ -30,6 +33,8 @@ namespace Sniccup.Saves
                 h.Patch(AccessTools.DeclaredMethod(typeof(AccountListCreator), "ResetSlotPreferences"), postfix: Hook("Reset"));
                 h.Patch(AccessTools.DeclaredMethod(typeof(GameSaveManager), "LoadScriptables"), prefix: Hook("Forget"));
                 h.Patch(AccessTools.DeclaredMethod(typeof(Player), "Clear"), postfix: Hook("Forget"));
+                h.Patch(AccessTools.DeclaredMethod(typeof(CustomMonoBehaviour), "GSMLoadScriptableObjectsComplete"),
+                    postfix: Hook("Open"));
                 host = plugin;
             }
             catch
@@ -51,6 +56,7 @@ namespace Sniccup.Saves
                 int slot = GameSaveManager.SelectedAccountId;
                 if (slot < 0 || slot == unreadable || failedResets.Contains(slot)) return null;
                 if (current != null && current.slot == slot) return current;
+                if (SaveQueue.Contains(slot)) return null;
                 try { current = SlotFile.Open(slot); }
                 catch (Exception e)
                 {
@@ -70,14 +76,35 @@ namespace Sniccup.Saves
             return true;
         }
 
-        public static bool Ready
+        public static int Slot
         {
-            get
+            get { return Api.Main && active >= 0 && active == GameSaveManager.SelectedAccountId ? active : -1; }
+        }
+
+        public static bool Ready { get { return Slot >= 0 && Current != null; } }
+
+        static void Open()
+        {
+            int slot = GameSaveManager.SelectedAccountId;
+            if (slot < 0 || active == slot || !host) return;
+            SaveQueue.Flush();
+            if (SaveQueue.Contains(slot))
             {
-                if (!Api.Main || !host || GameSaveManager.SelectedAccountId < 0) return false;
-                var player = Plugin.Data<Player>();
-                return player && !string.IsNullOrEmpty(player.playerName) && Current != null;
+                waiting = slot;
+                return;
             }
+            waiting = -1;
+            if (Current == null) return;
+            active = slot;
+            Tell(Loaded, slot);
+        }
+
+        static void Tell(Action<int> handlers, int slot)
+        {
+            if (handlers == null) return;
+            foreach (Action<int> call in handlers.GetInvocationList())
+                try { call(slot); }
+                catch (Exception e) { Plugin.Warn(call.Method.Name + " in slot " + slot + ": " + e.Message); }
         }
 
         public static bool TryRead(string id, out int version, out string json)
@@ -112,15 +139,25 @@ namespace Sniccup.Saves
 
         static void Forget()
         {
+            int previous = active;
+            active = waiting = -1;
             current = null;
             unreadable = -1;
             if (Unloading != null) Unloading();
+            if (previous >= 0) Tell(Unloaded, previous);
         }
 
         static void Reset(int slot, int copyFrom)
         {
             if (slot < 0 || slot == copyFrom) return;
-            committed[slot] = ++number;
+            if (copyFrom >= 0) SaveQueue.Flush();
+            SaveQueue.Cancel(slot);
+            if (waiting == slot) waiting = -1;
+            if (active == slot)
+            {
+                active = -1;
+                Tell(Unloaded, slot);
+            }
             if (current != null && current.slot == slot) current = null;
             failedResets.Remove(slot);
             if (unreadable == slot) unreadable = -1;
@@ -137,38 +174,39 @@ namespace Sniccup.Saves
         {
             int slot = GameSaveManager.SelectedAccountId;
             if (slot < 0 || fileName != slot + "_save.dat" || __result == null) return;
-            if (Saving != null)
-                foreach (Action<int> capture in Saving.GetInvocationList())
-                    try { capture(slot); }
-                    catch (Exception e) { Plugin.Warn("Couldn't capture " + capture.Method.Name + ". " + e.Message); }
+            if (capturing) return;
+            capturing = true;
+            try
+            {
+                if (active == slot) Tell(Saving, slot);
+                // first outfit is saved before the new character finishes loading
+                Tell(Capturing, slot);
+            }
+            finally { capturing = false; }
 
             var file = current;
             if (file == null || file.slot != slot || !file.dirty) return;
             try
             {
-                // another purchase can land while Steam is saving
-                string json = file.Snapshot();
-                long ticket = ++number;
-                if (__result.IsCompleted) Commit(__result, file, ticket, file.revision, json);
-                else host.StartCoroutine(Finish(__result, file, ticket, file.revision, json));
+                SaveQueue.Add(file, __result);
+                if (!polling && !SaveQueue.Empty) host.StartCoroutine(Finish());
             }
             catch (Exception e) { Plugin.Warn("Couldn't capture mod data. " + e.Message); }
         }
 
-        static IEnumerator Finish(Task<SaveResult> save, SlotFile file, long ticket, int revision, string json)
+        static IEnumerator Finish()
         {
-            while (!save.IsCompleted) yield return null;
-            Commit(save, file, ticket, revision, json);
-        }
-
-        static void Commit(Task<SaveResult> save, SlotFile file, long ticket, int revision, string json)
-        {
-            if (save.Status != TaskStatus.RanToCompletion || save.Result != SaveResult.Success) return;
-            long last;
-            if (committed.TryGetValue(file.slot, out last) && last >= ticket) return;
-            committed[file.slot] = ticket;
-            try { file.Commit(json, revision); }
-            catch (Exception e) { Plugin.Warn("Couldn't save mod data for slot " + file.slot + ". " + e.Message); }
+            polling = true;
+            try
+            {
+                while (!SaveQueue.Empty)
+                {
+                    yield return null;
+                    SaveQueue.Flush();
+                    if (waiting >= 0 && !SaveQueue.Contains(waiting) && waiting == GameSaveManager.SelectedAccountId) Open();
+                }
+            }
+            finally { polling = false; }
         }
     }
 }

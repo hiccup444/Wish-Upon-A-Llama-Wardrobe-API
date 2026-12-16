@@ -32,7 +32,8 @@ if (ModData.Ready)
 
 | Call | Result |
 | --- | --- |
-| `ModData.Ready` | A character is selected and the shared save is available. |
+| `ModData.Ready` | The character has finished loading and the shared save is available. |
+| `ModData.Slot` | Current slot number, starting at 0. Returns -1 outside a loaded game. |
 | `ModData.TryRead(id, out version, out json)` | Returns true with the stored version and a copy of the JSON. Returns false for a missing or unreadable section. |
 | `ModData.Write(id, version, json)` | Queues a replacement for this section. Returns false if the API can't accept it. |
 | `ModData.Remove(id, version)` | Queues removal of this section. Returns false if the section is missing or the stored version is newer. |
@@ -43,6 +44,18 @@ Call these on the game thread during play. Changes are available to read right a
 - Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing.
 - Start with version 1. Read the old version before you change the layout. If it's newer than your plugin understands, leave it alone. Both writes and removals reject downgrades.
 - Keep frequently used values in memory. Write when something changes. Each write checks the JSON.
+
+## Keep data in memory
+
+For a counter like [Island Notes](../Examples/IslandNotes/IslandNotes.cs), read it once when the character loads, update it as you play and write it when the game saves. Subscribe in `Awake` and unsubscribe in `OnDestroy`. Each event gives you the slot number.
+
+| Event | When it runs |
+| --- | --- |
+| `ModData.Loaded` | After the game loads a character. Use `TryRead` here. If an earlier save for the slot is still finishing, the event waits for it. |
+| `ModData.Saving` | When the game starts saving a loaded slot. Call `Write` here to include changes in this save. |
+| `ModData.Unloaded` | When the character is cleared or another slot starts loading. Clear your cached data here. |
+
+`Saving` doesn't mean the save succeeded. If the game cancels or fails, your queued changes stay in memory for the next save. Don't start another game save from a callback. The game creates the first save for a new character before `Loaded` runs, so initialize missing data in `Loaded` and save it next time.
 
 ## Moving a save
 

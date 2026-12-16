@@ -16,31 +16,51 @@ public class IslandNotes : BaseUnityPlugin
         public int talks;
     }
 
+    Journal book;
+    bool changed;
+
     void Awake()
     {
+        ModData.Loaded += Read;
+        ModData.Saving += Save;
+        ModData.Unloaded += Close;
         if (Destinations.Ready) Destinations.Talked += OnTalk;
     }
 
     void OnDestroy()
     {
+        ModData.Loaded -= Read;
+        ModData.Saving -= Save;
+        ModData.Unloaded -= Close;
         Destinations.Talked -= OnTalk;
+    }
+
+    void Read(int slot)
+    {
+        int version;
+        string json;
+        if (!ModData.TryRead(id, out version, out json)) book = new Journal();
+        else if (version == 1) book = JsonUtility.FromJson<Journal>(json);
     }
 
     void OnTalk(string pack, string npc)
     {
-        if (pack != "sniccup.starling" || Destinations.Room != "shop" || npc != "piper" || !ModData.Ready) return;
-
-        int version;
-        string json;
-        var book = new Journal();
-        if (ModData.TryRead(id, out version, out json))
-        {
-            if (version != 1) return;
-            book = JsonUtility.FromJson<Journal>(json);
-        }
-
+        if (book == null || pack != "sniccup.starling" || Destinations.Room != "shop" || npc != "piper") return;
+        changed = true;
         book.talks++;
-        if (ModData.Write(id, 1, JsonUtility.ToJson(book)))
-            Logger.LogInfo("Conversations with Piper: " + book.talks);
+        Logger.LogInfo("Conversations with Piper: " + book.talks);
+    }
+
+    void Save(int slot)
+    {
+        if (!changed) return;
+        if (ModData.Write(id, 1, JsonUtility.ToJson(book))) changed = false;
+        else Logger.LogWarning("Couldn't update the journal for slot " + slot);
+    }
+
+    void Close(int slot)
+    {
+        book = null;
+        changed = false;
     }
 }
