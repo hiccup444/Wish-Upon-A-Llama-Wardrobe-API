@@ -11,6 +11,7 @@ namespace Sniccup.Saves
 {
     public static class ModData
     {
+        const int maxSectionChars = 1024 * 1024;
         static Plugin host;
         static SlotFile current;
         static readonly HashSet<int> failedResets = new HashSet<int>();
@@ -127,13 +128,22 @@ namespace Sniccup.Saves
 
         public static bool Write(string id, int version, string json)
         {
-            if (string.IsNullOrEmpty(json) || json.Length > 1024 * 1024 || !CanWrite(id, version)) return false;
+            if (string.IsNullOrEmpty(json) || json.Length > maxSectionChars || !CanWrite(id, version)) return false;
             try { return current.Set(id, version, SlotFile.Parse(json, 32)); }
             catch (JsonException e)
             {
                 Plugin.Warn(id + ": " + e.Message);
                 return false;
             }
+        }
+
+        public static Task<bool> WriteAsync(string id, int version, string json)
+        {
+            if (string.IsNullOrEmpty(json) || json.Length > maxSectionChars || !Valid(id) || !Ready)
+                return Task.FromResult(false);
+            var result = current.Submit(id, version, json);
+            Poll();
+            return result;
         }
 
         public static bool Remove(string id, int version)
@@ -146,6 +156,7 @@ namespace Sniccup.Saves
         {
             int previous = active;
             active = waiting = -1;
+            if (current != null) current.Leave(false);
             current = null;
             unreadable = -1;
             if (Unloading != null) Unloading();
@@ -163,7 +174,11 @@ namespace Sniccup.Saves
                 active = -1;
                 Tell(Unloaded, slot);
             }
-            if (current != null && current.slot == slot) current = null;
+            if (current != null && current.slot == slot)
+            {
+                current.Leave(true);
+                current = null;
+            }
             failedResets.Remove(slot);
             if (unreadable == slot) unreadable = -1;
             if (Resetting != null) Resetting(slot, copyFrom);
@@ -194,9 +209,14 @@ namespace Sniccup.Saves
             try
             {
                 SaveQueue.Add(file, __result);
-                if (!polling && !SaveQueue.Empty) host.StartCoroutine(Finish());
+                Poll();
             }
             catch (Exception e) { Plugin.Warn("Couldn't capture mod data. " + e.Message); }
+        }
+
+        static void Poll()
+        {
+            if (!polling && !SaveQueue.Empty) host.StartCoroutine(Finish());
         }
 
         static IEnumerator Finish()

@@ -34,20 +34,42 @@ if (ModData.CanWrite("example.lighthouse", 1))
 | Call | Result |
 | --- | --- |
 | `ModData.Ready` | The character has finished loading and the shared save is available. |
-| `ModData.CanWrite(id, version)` | True for a new section or a readable section at this version or older. Returns false for reserved IDs, newer versions and unavailable saves. |
+| `ModData.CanWrite(id, version)` | Checks if you can write now. Returns false for a busy section, a newer version, a reserved ID or an unavailable save. |
 | `ModData.Slot` | Current slot number, starting at 0. Returns -1 outside a loaded game. |
 | `ModData.TryRead(id, out version, out json)` | Returns true with the stored version and a copy of the JSON. Returns false for a missing or unreadable section. |
-| `ModData.Write(id, version, json)` | Queues a replacement for this section. Returns false if the API can't accept it. |
+| `ModData.Write(id, version, json)` | Checks the JSON now. Returns true when you can read the new value. |
+| `ModData.WriteAsync(id, version, json)` | Checks and prepares the JSON in the background. Returns a `Task<bool>`. |
 | `ModData.Remove(id, version)` | Queues removal of this section. Returns false if the section is missing or the stored version is newer. |
 
 Call these on the game thread during play. Check `CanWrite` before offering an upgrade or a reward. It checks the slot and section version. Still check the result of `Write` before taking payment. A section can be too large or contain invalid JSON, and a disk write can fail later.
 
-Changes are available to read right away. The API writes them to disk after the game saves successfully. Quitting without saving discards your changes.
+Both methods update the section in memory. The API writes it to disk after the game saves successfully. Quitting without saving discards your changes.
 
 - Use up to 128 lowercase letters, digits, dots, underscores or hyphens. `wardrobe` and names starting with `sniccup.maps.` are reserved. Plugins run in the same process and can access each other's sections.
 - Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing. Use finite numbers. The API keeps the digits you pass in a decimal or exponent. It rejects `NaN` and infinity.
 - Start with version 1. Read the old version before you change the layout. If it's newer than your plugin understands, leave it alone. Both writes and removals reject downgrades.
 - Keep frequently used values in memory. Write when something changes. Each write checks and prepares that section. A save reuses the sections you haven't changed. The file write runs in the background.
+
+## Save a large section
+
+I use `Write` for small changes like a counter. If you're saving a lot of data at once, use `WriteAsync`. Pass in your JSON on the game thread. The API parses it, checks the numbers and prepares the row on a worker thread. Building the string yourself still takes time.
+
+```csharp
+// inside a BepInEx plugin
+async System.Threading.Tasks.Task SaveJournal(string json)
+{
+    if (!await ModData.WriteAsync("example.lighthouse", 1, json))
+        Logger.LogWarning("Couldn't update the journal.");
+}
+```
+
+Use `await` or yield in a coroutine until the task finishes. Don't call `Wait()` or read `Result` while it's still running. The game thread has to apply the change.
+
+- `TryRead` returns the last accepted value until the task succeeds. A false result leaves that value alone.
+- While a section is busy, `CanWrite`, `Write` and `Remove` return false for that ID. You can queue another `WriteAsync`. Changes are checked in order, including version changes.
+- To include data in the current save, call `WriteAsync` before your `Saving` handler returns. The save waits in the background for those entries. Later changes go into the next save.
+- Leaving a slot drops any pending edits that weren't part of a save. A true result means the API accepted the data. It doesn't guarantee that the game saved.
+- The queue holds up to 64 requests or 16,777,216 characters across all mods. If it's full, the new call returns false. Keep the latest change and retry later.
 
 ## Keep data in memory
 

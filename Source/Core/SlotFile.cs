@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -10,40 +10,23 @@ namespace Sniccup.Saves
 {
     internal sealed class SlotFile
     {
-        const int maxBytes = 16 * 1024 * 1024;
-        const int outfitSpace = 4 * 1024 * 1024;
         readonly string path;
-        readonly Dictionary<string, string> rows = new Dictionary<string, string>();
-        readonly string header;
-        int used, clothingBytes;
-        string[] snapshot;
+        readonly SaveRows rows;
+        SaveRows frozen;
         internal const string clothing = "wardrobe";
         internal const string mapPrefix = "sniccup.maps.";
         internal readonly int slot;
-        internal int revision;
-        internal bool dirty;
+        internal bool dirty { get { return rows.revision > saved || rows.pending > 0; } }
         bool recovered;
-        int lastWrite = -1;
+        int saved, lastWrite;
         long stamp;
-        readonly JObject sections;
 
         SlotFile(int slot, JObject document)
         {
             this.slot = slot;
             path = FileFor(slot);
             stamp = Stamp(path);
-            sections = (JObject)document["sections"];
-            document.Remove("sections");
-            var prefix = document.ToString(Formatting.None);
-            header = prefix.Substring(0, prefix.Length - 1) + ",\"sections\":{";
-            used = Encoding.UTF8.GetByteCount(header) + 2;
-            foreach (var row in sections.Properties())
-            {
-                string json = row.ToString(Formatting.None);
-                rows.Add(row.Name, json);
-                if (row.Name == clothing) clothingBytes = Encoding.UTF8.GetByteCount(json);
-                else used += Encoding.UTF8.GetByteCount(json) + 1;
-            }
+            rows = new SaveRows(document);
         }
 
         internal static JObject Parse(string json, int depth)
@@ -77,7 +60,7 @@ namespace Sniccup.Saves
 
         static SlotFile Read(int slot, string path)
         {
-            if (new FileInfo(path).Length > maxBytes) throw new NotSupportedException("Mod save exceeds 16 MiB.");
+            if (new FileInfo(path).Length > SaveRows.maxBytes) throw new NotSupportedException("Mod save exceeds 16 MiB.");
             var root = Parse(File.ReadAllText(path), 40);
             if (root["format"] == null)
             {
@@ -86,7 +69,7 @@ namespace Sniccup.Saves
                     throw new InvalidDataException("Unrecognized outfit.");
                 var file = new SlotFile(slot, Empty());
                 if (!file.Set(clothing, 1, root)) throw new NotSupportedException("Outfit exceeds 4 MiB.");
-                file.dirty = false;
+                file.lastWrite = file.saved = file.rows.revision;
                 return file;
             }
             if (root["format"].Type != JTokenType.Integer || root["format"].ToString() != "1")
@@ -107,20 +90,19 @@ namespace Sniccup.Saves
                     !File.Exists(path + ".bak")) throw;
                 var copy = Read(slot, path + ".bak");
                 Wardrobe.Plugin.Warn("Using the backup for slot " + slot + ". " + e.Message);
-                copy.recovered = copy.dirty = true;
+                copy.recovered = true;
+                copy.rows.revision++;
                 return copy;
             }
         }
 
-        internal bool Has(string id) { return sections[id] != null; }
+        internal bool Has(string id) { return rows.Find(id) != null; }
 
         internal JObject Get(string id, out int version)
         {
-            version = 0;
-            var row = sections[id] as JObject;
-            if (row == null || row["version"] == null || row["version"].Type != JTokenType.Integer ||
-                !int.TryParse(row["version"].ToString(), out version) || version < 1) return null;
-            return row["data"] as JObject;
+            var row = rows.Find(id);
+            version = row == null ? 0 : row.version;
+            return row == null ? null : row.data;
         }
 
         internal JObject Backup(string id, int version)
@@ -134,9 +116,7 @@ namespace Sniccup.Saves
 
         internal bool CanWrite(string id, int version)
         {
-            if (version < 1) return false;
-            int prior;
-            return !Has(id) || Get(id, out prior) != null && prior <= version;
+            return rows.CanWrite(id, version) && !SectionWrites.Busy(rows, id);
         }
 
         internal void KeepBackup() { recovered = true; }
@@ -144,70 +124,43 @@ namespace Sniccup.Saves
         internal bool Set(string id, int version, JObject data)
         {
             if (!CanWrite(id, version)) return false;
-            string old;
-            rows.TryGetValue(id, out old);
-            if (data == null)
-            {
-                if (old == null) return false;
-                sections.Remove(id);
-                rows.Remove(id);
-                if (id == clothing) clothingBytes = 0;
-                else used -= Encoding.UTF8.GetByteCount(old) + 1;
-            }
-            else
-            {
-                var row = new JObject(new JProperty("version", version), new JProperty("data", data));
-                var property = new JProperty(id, row);
-                string json = property.ToString(Formatting.None);
-                if (old == json) return true;
-                int bytes = Encoding.UTF8.GetByteCount(json);
-                if (id == clothing)
-                {
-                    if (bytes > outfitSpace || used + bytes > maxBytes) return false;
-                    clothingBytes = bytes;
-                }
-                else
-                {
-                    // one comma per row, leave room for clothing
-                    int next = used + bytes + 1 - (old == null ? 0 : Encoding.UTF8.GetByteCount(old) + 1);
-                    if (next > maxBytes - outfitSpace && next >= used) return false;
-                    used = next;
-                }
-                var previous = sections.Property(id);
-                if (previous == null) sections.Add(property);
-                else previous.Replace(property);
-                rows[id] = json;
-            }
-            snapshot = null;
-            dirty = true;
-            revision++;
+            var previous = rows.Find(id);
+            var row = data == null ? null : SaveRow.Prepare(id, version, data, previous);
+            if (row == previous) return row != null;
+            if (!rows.Fits(id, row)) return false;
+            rows.Replace(id, row);
+            frozen = null;
             return true;
         }
 
-        internal string[] Snapshot()
+        internal Task<bool> Submit(string id, int version, string json)
         {
-            if (snapshot != null) return snapshot;
-            if (used + clothingBytes > maxBytes) throw new InvalidDataException("Mod save exceeds 16 MiB.");
-            // strings stay put if a mod edits its section during a save
-            var parts = new List<string>(rows.Count * 2 + 2) { header };
-            foreach (var row in rows.Values)
-            {
-                if (parts.Count > 1) parts.Add(",");
-                parts.Add(row);
-            }
-            parts.Add("}}");
-            return snapshot = parts.ToArray();
+            var task = SectionWrites.Submit(rows, id, version, json);
+            if (!task.IsCompleted) frozen = null;
+            return task;
         }
 
-        internal void Commit(string[] parts, int savedRevision)
+        internal void Leave(bool reset) { SectionWrites.Leave(rows, reset); }
+
+        internal SaveRows Capture()
         {
-            if (lastWrite >= savedRevision) return;
+            if (frozen == null)
+            {
+                frozen = rows.Copy();
+                if (rows.pending > 0) SectionWrites.Include(rows, frozen);
+            }
+            return frozen;
+        }
+
+        internal void Commit(SaveRows copy)
+        {
+            if (lastWrite >= copy.revision) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 using (var writer = new StreamWriter(temp, false, new UTF8Encoding(false)))
-                    foreach (var part in parts) writer.Write(part);
+                    copy.Write(writer);
                 if (Stamp(path) != stamp) throw new IOException("The mod save changed on disk. Reload before saving again.");
                 if (File.Exists(path))
                 {
@@ -218,13 +171,13 @@ namespace Sniccup.Saves
             }
             finally { if (File.Exists(temp)) File.Delete(temp); }
             stamp = Stamp(path);
-            lastWrite = savedRevision;
+            lastWrite = copy.revision;
             recovered = false;
         }
 
         internal void Saved(int savedRevision)
         {
-            if (savedRevision == revision) dirty = false;
+            saved = savedRevision;
         }
 
         internal static void Reset(int slot, int copyFrom)
