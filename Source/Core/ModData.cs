@@ -13,7 +13,8 @@ namespace Sniccup.Saves
     {
         static Plugin host;
         static SlotFile current;
-        static readonly HashSet<int> failed = new HashSet<int>();
+        static int unreadable = -1;
+        static readonly HashSet<int> failedResets = new HashSet<int>();
         static long number;
         static readonly Dictionary<int, long> committed = new Dictionary<int, long>();
         internal static event Action<int> Saving;
@@ -48,13 +49,13 @@ namespace Sniccup.Saves
             {
                 if (!Api.Main || !host) return null;
                 int slot = GameSaveManager.SelectedAccountId;
-                if (slot < 0 || failed.Contains(slot)) return null;
+                if (slot < 0 || slot == unreadable || failedResets.Contains(slot)) return null;
                 if (current != null && current.slot == slot) return current;
                 try { current = SlotFile.Open(slot); }
                 catch (Exception e)
                 {
                     current = null;
-                    failed.Add(slot);
+                    unreadable = slot;
                     Plugin.Warn("Can't open mod data for slot " + slot + ". " + e.Message);
                 }
                 return current;
@@ -112,6 +113,7 @@ namespace Sniccup.Saves
         static void Forget()
         {
             current = null;
+            unreadable = -1;
             if (Unloading != null) Unloading();
         }
 
@@ -120,12 +122,13 @@ namespace Sniccup.Saves
             if (slot < 0 || slot == copyFrom) return;
             committed[slot] = ++number;
             if (current != null && current.slot == slot) current = null;
-            failed.Remove(slot);
+            failedResets.Remove(slot);
+            if (unreadable == slot) unreadable = -1;
             if (Resetting != null) Resetting(slot, copyFrom);
             try { SlotFile.Reset(slot, copyFrom); }
             catch (Exception e)
             {
-                failed.Add(slot);
+                failedResets.Add(slot);
                 Plugin.Warn("Can't reset mod data for slot " + slot + ". " + e.Message);
             }
         }

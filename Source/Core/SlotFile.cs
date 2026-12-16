@@ -17,6 +17,8 @@ namespace Sniccup.Saves
         internal int revision;
         internal bool dirty;
         bool recovered;
+        int lastWrite = -1;
+        long stamp;
         readonly JObject document, sections;
 
         SlotFile(int slot, JObject document)
@@ -24,6 +26,7 @@ namespace Sniccup.Saves
             this.slot = slot;
             this.document = document;
             sections = (JObject)document["sections"];
+            stamp = Stamp(FileFor(slot));
         }
 
         internal static JObject Parse(string json, int depth)
@@ -46,6 +49,12 @@ namespace Sniccup.Saves
         static string FileFor(int slot)
         {
             return Path.Combine(Application.persistentDataPath, "Wardrobe", slot + ".json");
+        }
+
+        static long Stamp(string path)
+        {
+            var file = new FileInfo(path);
+            return file.Exists ? file.LastWriteTimeUtc.Ticks : 0;
         }
 
         static SlotFile Read(int slot, string path)
@@ -76,7 +85,8 @@ namespace Sniccup.Saves
             catch (NotSupportedException) { throw; }
             catch (Exception e)
             {
-                if (!File.Exists(path + ".bak")) throw;
+                if (!(e is FileNotFoundException || e is JsonException || e is InvalidDataException) ||
+                    !File.Exists(path + ".bak")) throw;
                 var copy = Read(slot, path + ".bak");
                 Wardrobe.Plugin.Warn("Using the backup for slot " + slot + ". " + e.Message);
                 copy.recovered = copy.dirty = true;
@@ -150,16 +160,24 @@ namespace Sniccup.Saves
 
         internal void Commit(string json, int savedRevision)
         {
+            if (lastWrite == savedRevision) return;
             string path = FileFor(slot);
+            if (Stamp(path) != stamp) throw new IOException("The mod save changed on disk. Reload before saving again.");
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            string temp = path + ".tmp";
-            File.WriteAllText(temp, json, new UTF8Encoding(false));
-            if (File.Exists(path))
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
             {
-                var backup = recovered ? path + ".damaged-" + DateTime.UtcNow.Ticks : path + ".bak";
-                File.Replace(temp, path, backup);
+                File.WriteAllText(temp, json, new UTF8Encoding(false));
+                if (File.Exists(path))
+                {
+                    var backup = recovered ? path + ".damaged-" + DateTime.UtcNow.Ticks : path + ".bak";
+                    File.Replace(temp, path, backup);
+                }
+                else File.Move(temp, path);
             }
-            else File.Move(temp, path);
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+            stamp = Stamp(path);
+            lastWrite = savedRevision;
             recovered = false;
             if (savedRevision == revision) dirty = false;
         }

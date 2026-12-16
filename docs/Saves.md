@@ -48,6 +48,8 @@ Call these on the game thread during play. Changes are available to read right a
 
 Copy the game's saves and the `Wardrobe` folder together. Slot 0 uses `Wardrobe/0.json`. Outfits, purchases from clothing shops and plugin sections share this file. Animal traits stay with the herd, requests and breeds. Map items stay in the game's inventory.
 
+Close the game before you edit or restore a file. If its timestamp changes while the slot is open, the API skips the write and logs a warning. Reload the slot to pick up the change.
+
 The API reads older outfit files and converts them on the next change. Keep a backup before trying this branch. If you switch back to 2.3.0, restore the older files too.
 
 The in-game copy option copies the shared file and its backup. Deleting or reusing a slot moves its old files aside with an `.orphan-` suffix. Removing a plugin leaves its section in place. If the file is damaged, check [backup recovery](Reference.md#wardrobe-backups) and `BepInEx/LogOutput.log`.
