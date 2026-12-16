@@ -182,7 +182,17 @@ namespace Sniccup.Maps
                 return;
             }
             var text = stop.name + "\n" + stop.dialogue;
-            var item = stop.item == null ? null : Destinations.FindItem(Current, stop.item);
+            Item item = null;
+            if (stop.item != null)
+            {
+                item = stop.item.StartsWith("item/", StringComparison.Ordinal)
+                    ? Items.ItemCatalog.Find(stop.item) : Destinations.FindItem(Current, stop.item);
+                if (!item)
+                {
+                    Travel.Warn(Current + "/" + stop.id + ": couldn't find " + stop.item);
+                    text += "\nThis item isn't available.";
+                }
+            }
             if (!item) visit.ui.initiateNotification(text);
             else visit.ui.InitiateConfirmation(text + "\nBuy " + item.DisplayName + " for $" + stop.price + "?", true, null,
                 delegate

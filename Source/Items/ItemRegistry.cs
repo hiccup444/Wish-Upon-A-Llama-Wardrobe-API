@@ -88,10 +88,11 @@ namespace Sniccup.Items
         readonly List<Item> items = new List<Item>();
         readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
 
-        internal void Add(string id, string name, string description, int sell, PngFile file, int pixelsPerUnit)
+        internal Item Add(string id, string name, string description, int sell, PngFile file, int pixelsPerUnit)
         {
             Sprite sprite;
-            if (!icons.TryGetValue(file.path, out sprite))
+            string icon = file.path + ":" + pixelsPerUnit;
+            if (!icons.TryGetValue(icon, out sprite))
             {
                 var texture = file.Decode(false);
                 try
@@ -100,7 +101,7 @@ namespace Sniccup.Items
                     sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, 0), pixelsPerUnit, 0, SpriteMeshType.FullRect);
                     if (!sprite) throw new InvalidOperationException("Couldn't create icon for " + id);
-                    icons.Add(file.path, sprite);
+                    icons.Add(icon, sprite);
                 }
                 catch
                 {
@@ -109,6 +110,7 @@ namespace Sniccup.Items
                 }
             }
             var item = ScriptableObject.CreateInstance<Item>();
+            item.hideFlags = HideFlags.HideAndDontSave;
             item.name = item.itemName = id;
             items.Add(item);
             item.locItemName = name;
@@ -117,6 +119,7 @@ namespace Sniccup.Items
             item.energyBonus = 0;
             item.cost = item.sellCost = sell;
             item.sprites = new Item.Sprites { up = sprite, down = sprite, left = sprite, right = sprite };
+            return item;
         }
 
         internal void Register() { ItemRegistry.Register(items); }

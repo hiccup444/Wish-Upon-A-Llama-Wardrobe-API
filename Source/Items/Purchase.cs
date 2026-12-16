@@ -16,22 +16,22 @@ namespace Sniccup.Items
                 ui.initiateNotification("Your bag is full.");
                 return;
             }
-            if (cashier.TrySpendMoney(price))
+            if (!cashier.TrySpendMoney(price))
             {
-                var count = bag.CountOf(item);
-                try { bag.Additem(item); }
-                catch (Exception e)
-                {
-                    Wardrobe.Plugin.Warn("Purchase failed: " + e);
-                    if (bag.CountOf(item) <= count)
-                    {
-                        cashier.RefundMoney(price);
-                        ui.initiateNotification("Couldn't add " + item.DisplayName + ". Your money was returned.");
-                        return;
-                    }
-                }
-                ui.initiateNotification(item.DisplayName + " added to your bag.", item: item.ItemSprite);
+                ui.initiateNotification("You need $" + price + " for this item.");
+                return;
             }
+
+            var count = bag.CountOf(item);
+            try { bag.Additem(item); }
+            catch (Exception e) { Wardrobe.Plugin.Warn("Purchase failed: " + e); }
+            if (bag.CountOf(item) <= count)
+            {
+                cashier.RefundMoney(price);
+                ui.initiateNotification("Couldn't add " + item.DisplayName + ". Your money was returned.");
+                return;
+            }
+            ui.initiateNotification(item.DisplayName + " added to your bag.", item: item.ItemSprite);
         }
     }
 }

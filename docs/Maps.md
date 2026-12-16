@@ -97,6 +97,8 @@ Leave out `item` and `price` for a conversation. For a shopkeeper, set both and 
 
 `price` is what the player pays. `sell` is the item's base resale value. Purchased items go in the regular bag. Keep the pack and item IDs stable once players have saved. Changing either ID breaks the link to the saved item. Back up a save before removing a pack.
 
+To sell an item from a [standalone item pack](Items.md#sell-the-same-item-on-a-map), use its full ID on the stop. For example, `"item": "item/example.cloudberry/jam"` uses the same jar the grocery store sells. Keep `price` on the stop.
+
 The game needs the icon even when the player is back in town. Tiles and local sprites load during a visit and unload on return. Restart after changing a PNG. If the tileset can't load when you board, you keep the fare.
 
 ## Current limits

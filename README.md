@@ -1,6 +1,6 @@
 # Wardrobe API
 
-**2.4.0 preview** | [Starling Key](docs/Maps.md) adds a ferry stop, a shop and a shopkeeper. Plugins can also [save data with the player](docs/Saves.md). Build the `full-api` branch to try either feature. Use a test slot or back up your saves and the Wardrobe folder first. The 2.3.0 download can't read the new file format.
+**2.4.0 preview** | [Starling Key](docs/Maps.md) adds a ferry stop, a shop and a shopkeeper. You can [add an item to a town shop](docs/Items.md) without making a map. Plugins can also [save data with the player](docs/Saves.md). Build the `full-api` branch to try either feature. Use a test slot or back up your saves and the Wardrobe folder first. The 2.3.0 download can't read the new file format.
 
 Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
 
@@ -20,6 +20,7 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Sell a piece or set a reward | [Shops and unlocks](#shops-and-unlocks) |
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
+| Sell an item in an existing shop | [Item packs](docs/Items.md) and [Cloudberry Jam](Examples/Cloudberry) |
 | Add a destination | [Tiles, interiors, local NPCs and items](docs/Maps.md) |
 | Save progress for a plugin | [Shared saves](docs/Saves.md) and [Island Notes](Examples/IslandNotes) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |

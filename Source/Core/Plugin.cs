@@ -38,8 +38,11 @@ namespace Sniccup.Wardrobe
             StartModule("Mod saves", () => Saves.ModData.Start(this));
             StartModule("Clothing", StartClothing);
             StartModule("Animal traits", () => AnimalHooks.Start(Logger, Config));
+            StartModule("Items", () => Items.ItemCatalog.Start(Logger));
             StartModule("Maps", () => Maps.Travel.Start(this, Logger));
         }
+
+        void Start() { Items.ItemCatalog.Finish(); }
 
         void StartModule(string name, Action start)
         {

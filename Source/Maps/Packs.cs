@@ -109,7 +109,8 @@ namespace Sniccup.Maps
                 Check(s.to != null ? s.dialogue == null && s.item == null : Text(s.dialogue) && s.sprite != null,
                     a.id + ": " + s.id + " needs a door target or NPC art and dialogue");
                 if (s.item != null)
-                    Check(items.ContainsKey(s.item) && items[s.item].id == s.item && s.price > 0 && s.price <= 999999,
+                    Check((items.ContainsKey(s.item) && items[s.item].id == s.item || ItemCatalog.IsKey(s.item)) &&
+                        s.price > 0 && s.price <= 999999,
                         a.id + ": check stock and price for " + s.id);
             }
             // Leave a full tile below each door for arrivals.

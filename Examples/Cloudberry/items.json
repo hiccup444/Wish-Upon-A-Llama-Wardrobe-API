@@ -1,0 +1,16 @@
+{
+  "id": "example.cloudberry",
+  "items": [
+    {
+      "id": "jam",
+      "name": "Cloudberry Jam",
+      "description": "A little jar of tart golden berries.",
+      "icon": "jam.png",
+      "category": "Food",
+      "energy": 12,
+      "price": 35,
+      "sell": 10,
+      "shops": ["GroceryInv", "DessertInv"]
+    }
+  ]
+}
