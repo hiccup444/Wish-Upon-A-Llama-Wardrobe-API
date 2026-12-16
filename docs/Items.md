@@ -2,6 +2,8 @@
 
 [Cloudberry Jam](../Examples/Cloudberry) adds one food item to the grocery and dessert shops. The player can buy it at either shop, stack it in their bag, eat it or sell it. You only need an icon and an `items.json` file. You can skip the map pack and the editor.
 
+![Cloudberry Jam in the grocery shop with two jars in the cart](Cloudberry-Jam.png)
+
 ## Try the example
 
 1. [Build and install the 2.4.0 preview](../README.md#building-wardrobe-api-itself).
