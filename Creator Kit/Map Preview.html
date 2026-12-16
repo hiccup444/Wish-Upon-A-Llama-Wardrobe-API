@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>Map preview | Wardrobe API</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#552f36; background:#fbf2de; font:16px/1.45 "Segoe UI",sans-serif }
+main { max-width:1480px; margin:auto; padding:18px 3vw 36px }
+h1,h2,p { margin:0 }
+h1,h2 { font-family:Georgia,serif }
+h1 { font-size:30px }
+h2 { font-size:23px; line-height:1.3; overflow-wrap:anywhere }
+header,nav,.tools,.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+header { border-bottom:2px solid #deb9a1; padding-bottom:16px; justify-content:space-between }
+button,select { padding:7px 14px; border-radius:7px; font:inherit; font-weight:600; color:inherit; background:#fffcf2; border:2px solid #955b50; cursor:pointer }
+button { box-shadow:0 2px #955b50 }
+button:active { transform:translateY(2px); box-shadow:none }
+button:hover,select:hover { background:#fedbaf }
+button[aria-pressed=true] { background:#a2484e; color:white; border-color:#723441; box-shadow:0 2px #723441 }
+#open { background:#286657; border-color:#174740; color:white; box-shadow:0 2px #174740 }
+#open:hover { background:#307767 }
+:focus-visible { outline:3px solid #267fa6; outline-offset:3px }
+canvas:focus-visible { outline-offset:-3px }
+label { display:flex; align-items:center; gap:5px; font-weight:600; cursor:pointer }
+input { accent-color:#286657; width:18px; height:18px; margin:0 }
+[hidden] { display:none!important }
+#empty { text-align:center; padding:12vh 1em; max-width:580px; margin:auto }
+#empty p { margin:12px 0 }
+.small,small { color:#79504b; font-size:14px }
+#workspace { display:grid; grid-template-columns:minmax(0,1fr) 294px; gap:18px; margin-top:18px }
+nav { margin:0 0 12px; justify-content:space-between }
+.tools { gap:15px }
+select { max-width:230px; text-overflow:ellipsis }
+#viewport { display:flex; overflow:auto; background:#243d42; border:3px solid #6b433b; border-radius:8px; height:clamp(360px,72vh,1000px); scrollbar-color:#c49077 #243d42 }
+canvas { display:block; margin:auto; image-rendering:pixelated; cursor:crosshair; flex:none }
+aside { border:2px solid #d8a58b; border-radius:9px; padding:18px; background:#fff9eb; overflow-wrap:anywhere; align-self:start }
+aside p,#stops { margin-top:7px }
+section { margin-top:17px; padding-top:15px; border-top:2px solid #f1d4b8 }
+b { font-weight:650 }
+#coords { font-weight:bold; font-variant-numeric:tabular-nums; white-space:pre-wrap }
+#copy { margin:10px 0 2px; padding:5px 10px; font-size:14px }
+#detail strong { display:block; margin:9px 0 2px }
+#stops { display:grid; gap:9px; max-height:33vh; overflow:auto; padding:4px 4px 6px }
+#stops button { padding:6px 10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; text-align:left; gap:5px; font-size:15px }
+#stops span { font-weight:400; font-size:14px }
+#detail { white-space:pre-line; font-size:15px }
+#error,#issues { border:2px solid #b25046; border-radius:7px; padding:10px 14px; margin-top:16px; background:#ffe1d7; color:#74242a; white-space:pre-line; overflow-wrap:anywhere }
+#error:empty,#issues:empty { display:none }
+#hint { margin-top:9px }
+@media(max-width:850px) {
+  #workspace { grid-template-columns:minmax(0,1fr) }
+  #viewport { height:56vh }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Map preview</h1>
+<div class="row">
+<input id="files" type="file" webkitdirectory multiple hidden>
+<button id="open">Open map folder</button>
+</div>
+</header>
+<p id="error" role="alert"></p>
+<div id="empty">
+<h2>Choose the folder with map.json</h2>
+<p>Keep your tiles and sprites beside it. To try the example, open the Starling folder under Examples.</p>
+<p class="small">Files stay on this computer. This preview won't edit your pack.</p>
+</div>
+<div id="workspace" hidden>
+<div>
+<nav>
+<label>Area <select id="area"></select></label>
+<div class="tools">
+<label><input type="checkbox" id="grid"> Grid</label>
+<label><input type="checkbox" id="solid"> Solid tiles</label>
+<label>Zoom <select id="zoom"><option value="0">Fit</option><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option></select></label>
+</div>
+</nav>
+<div id="viewport"><canvas tabindex="0" aria-label="Map. Move with the arrow keys or select a tile."></canvas></div>
+<p class="small" id="hint">Select a tile or use the arrow keys to check its coordinates. Solid tiles and stops show in red when highlighted.</p>
+<p id="issues"></p>
+</div>
+<aside>
+<h2 id="name"></h2>
+<p id="route" class="small"></p>
+<section>
+<p id="coords" aria-live="polite"></p>
+<p id="tile"></p>
+<button id="copy">Copy position</button>
+</section>
+<section>
+<b>Doors and people</b>
+<div id="stops"></div>
+<p id="detail"></p>
+</section>
+</aside>
+</div>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const canvas = document.querySelector("canvas"), view = el("viewport");
+const ctx = canvas.getContext("2d");
+let map, sheet, area, size, columns, cursor, sprites, grid;
+let generation = 0, mark;
+const background = document.createElement("canvas");
+const coord = (x,y) => x + ", " + y;
+const check = (ok, message) => { if (!ok) throw Error(message); };
+
+async function load(files) {
+    const turn = ++generation;
+    el("error").textContent = "";
+    el("workspace").hidden = true;
+    el("empty").hidden = true;
+    el("open").textContent = "Opening...";
+    const images = new Map();
+    try {
+        const root = new Map();
+        for (const file of files) {
+            if (file.webkitRelativePath.split("/").length > 2) continue;
+            root.set(file.name.toLowerCase(), file);
+        }
+        const json = root.get("map.json");
+        check(json,"Choose the folder containing map.json, not its parent.");
+        check(json.size <= 1048576, "map.json exceeds 1 MiB.");
+        const data = JSON.parse(await json.text());
+        const tile = data.tileSize ?? 16;
+        check(Number.isInteger(tile) && tile >= 8 && tile <= 64, "Use a tileSize from 8 to 64.");
+        check(Array.isArray(data.areas) && data.areas.length && data.areas.length <= 64, "Expected 1 to 64 areas.");
+        check(data.tiles && typeof data.tiles === "object", "Missing tiles.");
+        data.solid ??= "";
+        check(typeof data.solid === "string","List solid tiles in a string.");
+        async function image(name, limit) {
+            check(typeof name === "string" && /^[a-z0-9][a-z0-9._-]*\.png$/i.test(name), "Check PNG filename " + name);
+            if (images.has(name)) return images.get(name);
+            const file = root.get(name.toLowerCase());
+            check(file, "Missing " + name + " beside map.json.");
+            check(file.size <= 8388608 && file.size >= 33, "Check the size of " + name);
+            const bytes = new DataView(await file.slice(0,24).arrayBuffer());
+            check(bytes.getUint32(0) === 0x89504e47 && bytes.getUint32(4) === 0x0d0a1a0a &&
+                bytes.getUint32(16) <= limit && bytes.getUint32(20) <= limit, "Check PNG dimensions for " + name);
+            const bitmap = await createImageBitmap(file);
+            images.set(name,bitmap);
+            return bitmap;
+        }
+        const atlas = await image(data.tileset, 2048);
+        check(atlas.width % tile === 0 && atlas.height % tile === 0, "Tileset doesn't divide evenly.");
+        check(data.items == null || Array.isArray(data.items), "Put items in a list.");
+        for (const key of data.solid)
+            check(Object.hasOwn(data.tiles,key), "Unknown solid tile " + key);
+        const n = atlas.width * atlas.height / (tile*tile);
+        for (const [key,index] of Object.entries(data.tiles))
+            check(key.length === 1 && Number.isInteger(index) && index >= 0 && index < n, "Check tile " + key);
+        const ids = new Set();
+        for (const room of data.areas) {
+            if (turn !== generation) return;
+            check(room.id && !ids.has(room.id), "Missing or duplicate area ID " + room.id);
+            ids.add(room.id);
+            const rows = room.rows, prefix = room.id + ": ";
+            check(Array.isArray(rows) && rows.length >= 5 && rows.length <= 160, prefix + "Check the height.");
+            const width = rows[0].length;
+            check(width >= 5 && width <= 160, prefix + "Check the width.");
+            rows.forEach((row,y) => {
+                check(typeof row === "string" && row.length === width, prefix + "Row " + y + " needs " + width + " tiles.");
+                for (let x=0; x<width; x++)
+                    check(Object.hasOwn(data.tiles,row[x]), prefix + "Unknown tile " + row[x] + " at " + coord(x,y));
+            });
+            check(Array.isArray(room.stops) && room.stops.length && room.stops.length <= 128, prefix + "Check stops.");
+            for (const stop of room.stops) {
+                check(Number.isInteger(stop.x) && Number.isInteger(stop.y) && stop.x >= 0 && stop.y >= 0 &&
+                    stop.x < width && stop.y < rows.length, prefix + "Check coordinates for " + stop.id);
+                check(stop.stock == null || Array.isArray(stop.stock) && stop.stock.every(row => row && row.item),
+                    prefix + "Check stock for " + stop.id);
+                check(stop.greetings == null || Array.isArray(stop.greetings) && stop.greetings.every(row => row && row.text),
+                    prefix + "Check greetings for " + stop.id);
+                if (stop.sprite || !stop.to) await image(stop.sprite,256);
+            }
+        }
+        check(ids.has(data.entry), "Choose an existing area for entry.");
+        if (turn !== generation) return;
+        if (sprites) for (const img of sprites.values()) img.close();
+        sprites = images;
+        map = data;
+        sheet = atlas;
+        size = tile;
+        columns = sheet.width / size;
+        el("name").textContent = data.name;
+        el("area").replaceChildren(...data.areas.map(a => new Option(a.id,a.id)));
+        el("workspace").hidden = false;
+        show(data.entry);
+    } catch (e) {
+        if (turn === generation) {
+            el("empty").hidden = false;
+            el("workspace").hidden = true;
+            el("error").textContent = e.message;
+        }
+    } finally {
+        if (images !== sprites) for (const img of images.values()) img.close();
+        if (turn === generation) el("open").textContent = "Open map folder";
+    }
+}
+
+function show(id) {
+    area = map.areas.find(a => a.id === id);
+    el("area").value = id;
+    el("route").textContent = map.transport + " / $" + (map.fare ?? 0) + " / " + area.rows[0].length + " x " + area.rows.length + " tiles";
+    const cols = area.rows[0].length, rows = area.rows.length;
+    grid = area.rows.map(line => line.split("").map(c => map.solid.includes(c)));
+    const issues = [], buttons = [];
+    for (const stop of area.stops) {
+        if (grid[stop.y][stop.x]) issues.push(stop.id + " overlaps a solid tile or another stop.");
+        grid[stop.y][stop.x] = true;
+        const b = document.createElement("button"), position = document.createElement("span");
+        position.textContent = coord(stop.x,stop.y);
+        b.append(stop.name, position);
+        b.onclick = () => pick(stop.x,stop.y,true);
+        buttons.push(b);
+    }
+    const free = (x,y) => grid[y]?.[x] === false;
+    const paths = new Set(), queue = [];
+    function add(x,y) {
+        const key = y*cols+x;
+        if (!free(x,y) || paths.has(key)) return;
+        paths.add(key);
+        queue.push([x,y]);
+    }
+    const first = area.stops.find(s => free(s.x,s.y+1));
+    if (first) add(first.x,first.y+1);
+    for (const [x,y] of queue) {
+        add(x-1,y); add(x+1,y); add(x,y-1); add(x,y+1);
+    }
+    for (const s of area.stops) {
+        if (!s.x || !s.y || s.x === cols-1 || s.y === rows-1) issues.push(s.id + " is on the edge.");
+        const dx = s.arrivalX ?? 0;
+        if (!Number.isInteger(dx) || Math.abs(dx)>1 || !free(s.x+dx,s.y+1) || !free(s.x,s.y+1))
+            issues.push("Blocked approach to " + s.id + " at " + coord(s.x,s.y+1));
+        else if (!paths.has((s.y+1)*cols+s.x)) issues.push("No path from " + first.id + " to " + s.id);
+        if (s.to && s.to !== "town") {
+            const next = map.areas.find(a => a.id === s.to);
+            if (!next || next === area || next.stops.filter(back => back.to === id).length !== 1)
+                issues.push("Check the door to " + s.to + " and the way back.");
+        }
+    }
+    if (area.stops.filter(s => s.to === "town").length !== (map.entry === id ? 1 : 0))
+        issues.push("Only the entry area needs one return to town.");
+    el("issues").textContent = issues.join("\n");
+    el("stops").replaceChildren(...buttons);
+    // keep large rooms within the browser's drawing limit
+    const unit = Math.min(size*2, Math.floor(4096/Math.max(cols,rows)));
+    canvas.width = cols*unit;
+    canvas.height = rows*unit;
+    fit();
+    const stop = area.stops[0];
+    draw();
+    pick(stop.x,stop.y,true);
+}
+
+function fit() {
+    if (el("workspace").hidden) return;
+    const cols = area.rows[0].length, rows = area.rows.length;
+    const zoom = Number(el("zoom").value);
+    const step = zoom ? size*zoom : Math.min(view.clientWidth/cols,view.clientHeight/rows);
+    canvas.style.width = Math.floor(cols*step) + "px";
+    canvas.style.height = Math.floor(rows*step) + "px";
+}
+
+function draw() {
+    const unit = canvas.height / area.rows.length;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const solid = el("solid").checked, lines = el("grid").checked;
+    ctx.fillStyle = "#dc284b80";
+    ctx.strokeStyle = "#35172e54";
+    ctx.lineWidth = 1;
+    area.rows.forEach((line,y) => {
+        for (let x=0;x<line.length;x++) {
+            const i = map.tiles[line[x]];
+            ctx.drawImage(sheet, i%columns*size, Math.floor(i/columns)*size, size,size, x*unit,y*unit,unit,unit);
+            if (solid && grid[y][x]) ctx.fillRect(x*unit,y*unit,unit,unit);
+            if (lines) ctx.strokeRect(x*unit+.5,y*unit+.5,unit,unit);
+        }
+    });
+    for (const s of area.stops) {
+        if (!s.sprite) continue;
+        const img = sprites.get(s.sprite);
+        const w = img.width*unit/size, h = img.height*unit/size;
+        ctx.drawImage(img, Math.round((s.x+.5)*unit-w/2), Math.round((s.y+1)*unit-h),w,h);
+    }
+    mark = null;
+}
+
+function outline() {
+    // only repaint the last selection when the arrow keys repeat
+    if (mark) {
+        ctx.clearRect(mark.x,mark.y,background.width,background.height);
+        ctx.drawImage(background,mark.x,mark.y);
+    }
+    const unit = canvas.height / area.rows.length;
+    const x = cursor.x*unit, y = cursor.y*unit;
+    mark = {x:Math.max(0,x-2), y:Math.max(0,y-2)};
+    background.width = Math.min(canvas.width-mark.x,unit+4);
+    background.height = Math.min(canvas.height-mark.y,unit+4);
+    background.getContext("2d").drawImage(canvas,-mark.x,-mark.y);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#322535";
+    ctx.strokeRect(x,y,unit,unit);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fffca7";
+    ctx.strokeRect(x,y,unit,unit);
+}
+
+function pick(x,y,focus) {
+    if (grid[y]?.[x] === undefined) return;
+    cursor = {x,y};
+    el("copy").textContent = "Copy position";
+    const c = area.rows[y][x], i = map.tiles[c];
+    const index = area.stops.findIndex(s => s.x === x && s.y === y);
+    const s = area.stops[index];
+    el("coords").textContent = "X " + x + "     Y " + y + "   /   " + (s ? "Stop" : grid[y][x] ? "Solid" : "Walkable");
+    el("tile").textContent = "Tile " + JSON.stringify(c) + "   /   Sheet index " + i;
+    Array.from(el("stops").children).forEach((b,j) => b.setAttribute("aria-pressed",String(index === j)));
+    const detail = el("detail");
+    detail.replaceChildren();
+    if (s) {
+        detail.textContent = "Stop ID   " + s.id;
+        if (!s.to) {
+            const title = document.createElement("strong");
+            title.textContent = "Default greeting";
+            detail.append(title,s.dialogue);
+        }
+        if (s.to === "town") detail.append("\nReturn to town");
+        if (s.to && s.to !== "town" && map.areas.some(a => a.id === s.to)) {
+            const door = document.createElement("button");
+            door.textContent = "View " + s.to;
+            door.onclick = () => show(s.to);
+            detail.append(document.createElement("br"),document.createElement("br"),door);
+        }
+        const stock = s.stock ?? (s.item ? [s] : []);
+        if (stock.length) {
+            const title = document.createElement("strong");
+            title.textContent = "All offers";
+            detail.append(title);
+            detail.append(stock.map(row => {
+                const item = map.items?.find(a => a?.id === row.item);
+                return (item?.name ?? row.item) + "  $" + row.price;
+            }).join("\n"));
+        }
+    }
+    outline();
+    if (focus) {
+        const step = canvas.clientHeight/area.rows.length;
+        view.scrollLeft = (x+.5)*step - view.clientWidth/2;
+        view.scrollTop = (y+.5)*step - view.clientHeight/2;
+    }
+}
+
+el("open").onclick = () => el("files").click();
+el("files").onchange = e => {
+    const files = Array.from(e.target.files);
+    e.target.value = "";
+    if (files.length) load(files);
+};
+el("area").onchange = e => show(e.target.value);
+el("zoom").onchange = () => { fit(); pick(cursor.x,cursor.y,true); };
+el("solid").onchange = el("grid").onchange = () => { draw(); outline(); };
+el("copy").onclick = async () => {
+    const here = cursor;
+    const value = '"x": ' + here.x + ', "y": ' + here.y;
+    try {
+        await navigator.clipboard.writeText(value);
+        if (here === cursor) el("copy").textContent = "Position copied";
+    } catch {
+        window.prompt("Copy these coordinates",value);
+    }
+};
+new ResizeObserver(fit).observe(view);
+canvas.onclick = e => {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX-rect.left)/rect.width*area.rows[0].length);
+    const y = Math.floor((e.clientY-rect.top)/rect.height*area.rows.length);
+    pick(x,y,false);
+};
+canvas.onkeydown = e => {
+    const move = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[e.key];
+    if (!move) return;
+    e.preventDefault();
+    pick(cursor.x+move[0],cursor.y+move[1],true);
+};
+</script>
+</body>
+</html>

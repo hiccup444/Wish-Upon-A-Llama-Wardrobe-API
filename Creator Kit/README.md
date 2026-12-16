@@ -1,8 +1,14 @@
-# Wardrobe Creator Kit 2.3.0
+# Wardrobe Creator Kit
 
 Start with a [hat](#make-your-first-hat), a [rabbit coat color](Animals.md#make-a-new-color) or [animated antlers](Animals.md#draw-antlers). Wardrobe Editor writes the JSON and exports your ZIP. No coding required.
 
 Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract [Wardrobe API and Wardrobe API Editor 2.3.0](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
+
+## Maps and shop items
+
+Open [Map Preview.html](Map%20Preview.html) from the downloaded kit. Choose **Open map folder** and select [Starling](../Examples/Starling). Select **Piper's shop**, then **View shop** to see the interior. You can [check tile positions and blocked paths](../docs/Maps.md#preview-a-map-without-the-game) without starting the game.
+
+To put an item in a town shop, start with [Cloudberry Jam](../docs/Items.md). You only need a PNG and an `items.json` file. Use the [2.4.0 preview](../README.md#building-wardrobe-api-itself) to play with either type of pack.
 
 ## Animal packs
 

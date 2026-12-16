@@ -11,6 +11,18 @@
 
 To make your own pack, copy Starling, change its folder name and give it a new `id`. Edit the JSON and PNGs, then restart the game. You don't need Unity or a plugin for this.
 
+## Preview a map without the game
+
+1. Open [Map Preview.html](../Creator%20Kit/Map%20Preview.html) from your downloaded copy in Chrome or Edge. It runs locally. If the browser asks to upload a folder, choose only your map folder. The preview reads those files on your computer.
+2. Select **Open map folder** and choose the folder containing `map.json`. Try [Starling](../Examples/Starling) first.
+3. Select a tile or use the arrow keys. **Copy position** gives you a pair like `"x": 19, "y": 9` to paste into a stop.
+4. Turn on **Grid** and **Solid tiles** to check the floor. Look below the map for blocked entrances and unreachable stops.
+5. Select **Piper's shop**, then **View shop**. Select **Piper** to see her default greeting and all the items she can sell.
+
+![Starling Key with the shop door selected in Map Preview](Map-preview.png)
+
+Reopen the folder after editing. The preview reads the layout and artwork. Check unlocks, dialogue changes and purchases in the game.
+
 ## Walk with the mouse
 
 Use the keyboard or controller as usual. For mouse movement, open **Mods > Wardrobe API** in Modding Essentials and turn on **Click to walk**, then select **Save**. You can also set `Click to walk = true` under `[Maps]` in `BepInEx/config/sniccup.llama.wardrobe.cfg` with the game closed. The setting appears after you start the game with a map pack installed.

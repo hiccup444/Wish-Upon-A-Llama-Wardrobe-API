@@ -21,7 +21,7 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Sell an item in an existing shop | [Item packs](docs/Items.md) and [Cloudberry Jam](Examples/Cloudberry) |
-| Add a destination | [Tiles, interiors, local NPCs and items](docs/Maps.md) |
+| Add a destination | [Tiles, interiors, local NPCs and items](docs/Maps.md) and [offline map preview](docs/Maps.md#preview-a-map-without-the-game) |
 | Save progress for a plugin | [Shared saves](docs/Saves.md) and [Island Notes](Examples/IslandNotes) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
@@ -34,11 +34,13 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 
 ## Install
 
+For maps, item packs and shared saves, use the [2.4.0 preview build](#building-wardrobe-api-itself) in step 2. The Nexus release supports clothing and animal packs.
+
 1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) for the Windows Steam version of Wish Upon A Llama. The full Modding Essentials download includes the x64 Mono version. Run the game once, then exit.
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
+**Making clothing or animal packs?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
 
 ```text
 Wish Upon A Llama/
