@@ -1,0 +1,487 @@
+using System;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Keyboard = UnityEngine.InputSystem.Keyboard;
+using Gamepad = UnityEngine.InputSystem.Gamepad;
+
+namespace Sniccup.Wardrobe
+{
+    public sealed partial class Editor
+    {
+        AnimalFiles animals;
+        int animalIndex, animalTab;
+        Trait trait { get { return animals.pack.traits[animalIndex]; } }
+        Action animalBack;
+        Button animalSelect, animalUndo, animalRedo, animalSave;
+        TMP_Text animalTitle;
+        bool animalDesk, pendingColor;
+
+        void RememberAnimals()
+        {
+            try { recent.Value = animals.Manifest; }
+            catch (Exception e) { Logger.LogWarning("Couldn't remember the pack. " + e.Message); }
+        }
+
+        void ClearAnimalEditor()
+        {
+            sheetPage = -1;
+            ReleaseAnimalSheet();
+            animalFrames = null;
+            sequence = null;
+            poseUses = null;
+            animalSprites = null;
+            pendingColor = false;
+            animalDesk = false;
+            animals = null;
+            animalBack = null;
+            animalPlaying = false;
+        }
+
+        void AnimalCard(string heading, Action back)
+        {
+            sheetPage = -1;
+            animalDesk = false;
+            animalPlaying = false;
+            animalBack = back;
+            HideFiles();
+            panel.gameObject.SetActive(false);
+            filePanel = Box(overlay, "Animal editor", 0, 0, 0, 0);
+            filePanel.anchorMin = Vector2.zero;
+            filePanel.anchorMax = Vector2.one;
+            fileCard = Board(filePanel, "Animal traits", 708, 438);
+            fileCard.localScale = CardScale;
+            if (heading != null) Text(fileCard, heading, 0, 171, 516, 23);
+            Rule(fileCard, 148, 639);
+            Key(fileCard, "X", 302, 171, 28, 23, rose, back);
+            packNote = Text(fileCard, "", 0, -175, 628, 16);
+        }
+
+        void OpenAnimals(string path)
+        {
+            try
+            {
+                var next = new AnimalFiles(path);
+                animals = next;
+                StartTrait(0);
+                RememberAnimals();
+            }
+            catch (Exception e)
+            {
+                ClearAnimalEditor();
+                BackToPack();
+                if (file == null) packNote.text = e.Message;
+                else status.text = e.Message;
+            }
+        }
+
+        void NewAnimal(bool adding)
+        {
+            Action back = () => { if (adding) AnimalDesk(); else { ClearAnimalEditor(); BackToPack(); } };
+            AnimalCard(adding ? "Add a trait" : "Create an animal pack", back);
+            TMP_InputField name = null, id = null;
+            if (!adding)
+            {
+                name = Field("Pack name", 116, "");
+                id = Field("Pack ID", 78, "");
+                string generated = "";
+                name.onValueChanged.AddListener(s => {
+                    if (id.text == generated) id.text = generated = s.Length == 0 ? "" : Slug(s);
+                });
+            }
+            else Text(fileCard, animals.pack.name, 0, 98, 480, 21);
+            var title = Field("Trait name", 40, "");
+            string kind = adding ? trait.species : "Rabbit";
+            Text(fileCard, "Animal", -190, 1, 165, 18);
+            Button choose = null;
+            choose = Key(fileCard, DisplaySpecies(kind), 81, 1, 374, 28, cream,
+                () => PickSpecies(kind, s => { kind = s; Caption(choose).text = DisplaySpecies(s); }));
+            Arrow(choose.transform, 171, 0, 0);
+            Text(fileCard, "Trait type", -190, -40, 165, 18);
+            bool png = false;
+            Button color = null, art = null;
+            color = Key(fileCard, "New color", -15, -40, 182, 28, gold, () => {
+                png = false; Paint(color, gold); Paint(art, cream);
+            });
+            art = Key(fileCard, "PNG artwork", 177, -40, 182, 28, cream, () => {
+                png = true; Paint(color, cream); Paint(art, gold);
+            });
+            Text(fileCard, "Choose a color for one body part, or add a new layer like horns.", 0, -81, 567, 17);
+            Key(fileCard, "Cancel", -141, -131, 247, 29, rose, back);
+            Key(fileCard, adding ? "Add trait" : "Create pack", 141, -131, 247, 29, gold, () => {
+                try
+                {
+                    string label = title.text.Trim();
+                    if (!Genes.Label(label) || !adding && !Genes.Label(name.text.Trim()))
+                        throw new IOException("Use 1 to 36 characters for each name.");
+                    var project = adding ? animals : new AnimalFiles(name.text.Trim(), id.text.Trim());
+                    string key = Slug(label);
+                    for (int n = 2; project.pack.traits.Any(t => t.id == key); n++) key = Slug(label) + "-" + n;
+                    var entry = new Trait { id = key, name = label, species = kind, value = 10, shop = 1, wild = 1,
+                        request = 1, slot = png ? key : "color.body", part = png ? null : "body", color = png ? null : "#C59BE0" };
+                    project.pack.traits = project.pack.traits.Concat(new[] { entry }).ToArray();
+                    animals = project;
+                    animals.Mark();
+                    StartTrait(project.pack.traits.Length - 1);
+                }
+                catch (Exception e) { packNote.text = e.Message; }
+            });
+            packNote.text = adding ? "Save the pack when you're done." : "Your pack will be saved in Documents / Wardrobe Packs.";
+        }
+
+        static string DisplaySpecies(string s) { return s == "GuineaPig" ? "Guinea Pig" : s; }
+
+        void StartTrait(int i)
+        {
+            animalIndex = i;
+            animalTab = 0;
+            animalPose = "Idle";
+            facing = "Front";
+            animalZoom = 1;
+            animalPan = Vector2.zero;
+            frameOnly = false;
+            LoadAnimalFrames();
+            AnimalDesk();
+        }
+
+        void AnimalDesk()
+        {
+            AnimalCard(null, LeaveAnimals);
+            animalDesk = true;
+            Key(fileCard, "File", -288, 171, 59, 24, rose, AnimalMenu);
+            animalUndo = Key(fileCard, "Undo", -222, 171, 58, 24, cream, () => AnimalHistory(-1));
+            animalRedo = Key(fileCard, "Redo", -158, 171, 58, 24, cream, () => AnimalHistory(1));
+            animalTitle = Text(fileCard, "", 22, 171, 235, 21);
+            animalSave = Key(fileCard, "Save pack", 220, 171, 115, 24, gold, () => SaveAnimals(false));
+            var select = animalSelect = Key(fileCard, trait.name, -199, 123, 234, 28, cream, () => AnimalList(0));
+            Caption(select).rectTransform.sizeDelta = new Vector2(199, 24);
+            Arrow(select.transform, 104, 0, 0);
+            Key(fileCard, "+ Add", -44, 123, 64, 28, rose, () => NewAnimal(true));
+            string[] tabs = { trait.part == null ? "Artwork" : "Color", "Details", "Chances" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int n = i;
+                Key(fileCard, tabs[i], 59 + 104*i, 123, 98, 28, n == animalTab ? gold : paper,
+                    () => { animalTab = n; AnimalDesk(); });
+            }
+            Fill(fileCard, -1, -23, 2, 278, 0xd9947f);
+            AnimalStage();
+            if (animalTab == 0)
+            {
+                if (trait.part == null) ArtTab(); else ColorTab();
+            }
+            else if (animalTab == 1) AnimalDetails();
+            else Chances();
+            DrawAnimal();
+            AnimalStatus();
+            if (trait.texture != null && !animalTexture) RefreshAnimalPng();
+        }
+
+        void AnimalStatus()
+        {
+            animalTitle.text = (animals.Dirty ? "* " : "") + animals.pack.name;
+            animalUndo.interactable = animals.CanMove(-1);
+            animalRedo.interactable = animals.CanMove(1);
+            animalSave.interactable = animals.Dirty;
+            packNote.text = trait.part == null && trait.texture == null ? "Choose a PNG for this trait before saving." :
+                animals.Dirty ? "Unsaved changes   /   Ctrl + S to save" :
+                animalTab == 0 && trait.texture != null ? "Arrow keys move the artwork. Space plays or pauses the preview." :
+                "File  >  Open folder to find your pack.";
+        }
+
+        void AnimalChange()
+        {
+            pendingColor = false;
+            animals.Mark();
+            if (animalDesk) AnimalStatus();
+        }
+
+        void AnimalHistory(int delta)
+        {
+            if (pendingColor) AnimalChange();
+            if (!animals.CanMove(delta)) return;
+            string id = trait.id;
+            animals.Move(delta);
+            int i = Array.FindIndex(animals.pack.traits, t => t.id == id);
+            if (i < 0) StartTrait(Math.Min(animalIndex, animals.pack.traits.Length - 1));
+            else
+            {
+                animalIndex = i;
+                ReleaseAnimalSheet();
+                AnimalDesk();
+            }
+        }
+
+        void AnimalList(int page)
+        {
+            AnimalCard("Choose a trait", AnimalDesk);
+            var all = animals.pack.traits;
+            for (int i = page*7; i < all.Length && i < page*7+7; i++)
+            {
+                int n = i;
+                var t = all[n];
+                Key(fileCard, t.name + "   /   " + DisplaySpecies(t.species) + "   /   " + (t.part ?? "PNG"),
+                    0, 116 - 35*(i%7), 514, 29, n == animalIndex ? gold : cream, () => StartTrait(n));
+            }
+            if (page > 0) Key(fileCard, "Previous", -170, -140, 144, 27, rose, () => AnimalList(page-1));
+            Key(fileCard, "Add trait", 0, -140, 144, 27, gold, () => NewAnimal(true));
+            if (all.Length > (page+1)*7) Key(fileCard, "Next", 170, -140, 144, 27, rose, () => AnimalList(page+1));
+        }
+
+        void AnimalMenu()
+        {
+            AnimalCard("Animal pack", AnimalDesk);
+            Text(fileCard, animals.pack.name, 0, 113, 505, 22);
+            Text(fileCard, animals.folder, 0, 83, 587, 16);
+            Key(fileCard, "Save pack", -130, 38, 242, 30, gold, () => SaveAnimals(false));
+            Key(fileCard, "Export ZIP", 130, 38, 242, 30, gold, () => SaveAnimals(true));
+            Key(fileCard, "Add trait", -130, -2, 242, 30, cream, () => NewAnimal(true));
+            if (Directory.Exists(animals.folder)) FolderButton(animals.folder, 130, -2, 242);
+            else Text(fileCard, "Save to create folder", 130, -2, 242, 17);
+            Key(fileCard, "Remove trait", -130, -42, 242, 30, rose, RemoveAnimal).interactable = animals.pack.traits.Length > 1;
+            Key(fileCard, "Close pack", 130, -42, 242, 30, rose, LeaveAnimals);
+            Key(fileCard, "Export guides", 0, -84, 246, 29, cream, AnimalGuides);
+            Key(fileCard, "Back", 0, -132, 246, 29, cream, AnimalDesk);
+            packNote.text = "Export saves your changes first. The ZIP goes in your pack folder.";
+        }
+
+        void RemoveAnimal()
+        {
+            AnimalCard("Remove " + trait.name + "?", AnimalDesk);
+            Text(fileCard, "The PNG stays in the folder. Saves that use this trait will lose it.", 0, 30, 585, 18);
+            Key(fileCard, "Cancel", -130, -92, 232, 28, cream, AnimalDesk);
+            Key(fileCard, "Remove", 130, -92, 232, 28, rose, () => {
+                animals.pack.traits = animals.pack.traits.Where((t,i) => i != animalIndex).ToArray();
+                animals.Mark();
+                StartTrait(Math.Min(animalIndex, animals.pack.traits.Length - 1));
+            });
+        }
+
+        bool SaveAnimals(bool zip)
+        {
+            try
+            {
+                if (pendingColor) AnimalChange();
+                if (animals.Dirty) animals.Save();
+                RememberAnimals();
+                if (animalDesk) AnimalStatus();
+                packNote.text = zip ? "Exported " + animals.Export() + " in the pack folder." :
+                    trait.texture == null ? "Pack saved. File > Open folder shows your files." :
+                    "Saved. Edit the PNG in File > Open folder to see changes when you switch back.";
+                return true;
+            }
+            catch (Exception ex) { packNote.text = ex.Message; return false; }
+        }
+
+        void LeaveAnimals()
+        {
+            if (pendingColor) AnimalChange();
+            Action close = () => { ClearAnimalEditor(); BackToPack(); };
+            if (!animals.Dirty) { close(); return; }
+            AnimalCard("Unsaved changes", AnimalDesk);
+            Text(fileCard, "Save changes to " + animals.pack.name + " before closing?", 0, 31, 538, 20);
+            Key(fileCard, "Keep editing", -192, -81, 176, 28, cream, AnimalDesk);
+            Key(fileCard, "Discard", 0, -81, 176, 28, rose, close);
+            Key(fileCard, "Save and close", 192, -81, 176, 28, gold, () => { if (SaveAnimals(false)) close(); });
+        }
+
+        void AnimalKeys()
+        {
+            var k = Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (pendingColor && (mouse == null || !mouse.leftButton.isPressed)) AnimalChange();
+            if ((k != null && k.escapeKey.wasPressedThisFrame) || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
+            {
+                if (leftField != Time.frameCount) animalBack();
+                return;
+            }
+            if (!animalDesk) return;
+            if (k != null && k.ctrlKey.isPressed && k.sKey.wasPressedThisFrame)
+            {
+                if (typing && typing.isFocused) typing.DeactivateInputField();
+                SaveAnimals(false);
+                return;
+            }
+            if (animalPlaying) AnimateAnimal();
+            PanAnimal();
+            if (k == null || typing && typing.isFocused || leftField == Time.frameCount) return;
+            if (k.ctrlKey.isPressed)
+            {
+                if (k.zKey.wasPressedThisFrame) AnimalHistory(k.shiftKey.isPressed ? 1 : -1);
+                else if (k.yKey.wasPressedThisFrame) AnimalHistory(1);
+                return;
+            }
+            if (k.spaceKey.wasPressedThisFrame) PlayAnimal();
+            else if (k.commaKey.wasPressedThisFrame) StepAnimal(-1);
+            else if (k.periodKey.wasPressedThisFrame) StepAnimal(1);
+            else if (animalTab == 0 && trait.texture != null)
+            {
+                if (k.leftArrowKey.wasPressedThisFrame) MoveAnimal(-1,0);
+                else if (k.rightArrowKey.wasPressedThisFrame) MoveAnimal(1,0);
+                else if (k.upArrowKey.wasPressedThisFrame) MoveAnimal(0,1);
+                else if (k.downArrowKey.wasPressedThisFrame) MoveAnimal(0,-1);
+            }
+        }
+
+        void AnimalDetails()
+        {
+            Label(fileCard, "Trait name", 14, 78, 100, 17);
+            var label = Input("Trait name", trait.name, 213, 78, 204, 36);
+            label.onEndEdit.AddListener(s => {
+                if (!Genes.Label(s)) { label.text = trait.name; packNote.text = "Enter a name for your trait."; return; }
+                trait.name = s.Trim();
+                AnimalChange();
+                Caption(animalSelect).text = trait.name;
+            });
+            Label(fileCard, "Rarity", 14, 39, 98, 17);
+            string[] rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mystical" };
+            Key(fileCard, trait.rarity, 213, 39, 204, 27, cream,
+                () => ListAt(fileCard, 207, 39, 201, rarities, Array.IndexOf(rarities, trait.rarity), i => {
+                    trait.rarity = rarities[i];
+                    AnimalChange();
+                    AnimalDesk();
+                })).interactable = trait.benchmark == null;
+            if (trait.benchmark == null)
+                TraitNumber("Base value ($)", 0, trait.value, n => trait.value = (int)n, true);
+            else
+                Text(fileCard, "Base value    $" + StarValue(), 164, 0, 300, 18);
+            if (trait.part == null)
+            {
+                Label(fileCard, "Slot", 14, -39, 98, 17);
+                var slot = Input("Slot", trait.slot, 213, -39, 204, 64);
+                slot.onEndEdit.AddListener(s => {
+                    s = s.Trim().ToLowerInvariant();
+                    if (!Registration.valid.IsMatch(s) || s.EndsWith(".") || s.StartsWith("color."))
+                    { slot.text = trait.slot; packNote.text = "Use lowercase letters, digits, hyphens or underscores for the slot."; return; }
+                    trait.slot = s;
+                    slot.text = s;
+                    AnimalChange();
+                });
+                Text(fileCard, "Only one trait per slot can appear at a time.", 164, -69, 300, 15);
+                BalanceButton(-101);
+                Text(fileCard, trait.benchmark == null ? "Set your own odds on the Chances tab." : "The game sets value and chances.", 164, -135, 300, 15);
+            }
+            else
+            {
+                Text(fileCard, "Replaces the value of the selected part.", 164, -41, 302, 16);
+                Text(fileCard, "Rarity and chances are set separately.", 164, -74, 302, 16);
+            }
+        }
+
+        static int StarValue()
+        {
+            return LegendaryStar.Ready(true) ? LegendaryStar.Price : 0;
+        }
+
+        readonly TMP_Text[] actual = new TMP_Text[6];
+
+        static string Percent(double value)
+        {
+            return value > 0 && value < .0001 ? "Under 0.0001%" : value.ToString("0.####") + "%";
+        }
+
+        void UpdateOdds()
+        {
+            var table = TraitOdds.Preview(animals.pack, trait);
+            actual[0].text = Percent(table.shop.Percent(trait));
+            actual[1].text = Percent(table.wild.Percent(trait));
+            actual[2].text = Percent(table.mutation.Percent(trait));
+            actual[3].text = Percent(table.anyBreed.Percent(trait));
+            if (trait.benchmark != null) return;
+            actual[4].text = Percent(trait.oneParent);
+            actual[5].text = Percent(trait.bothParents);
+        }
+
+        void ExplainOdds()
+        {
+            AnimalCard("How traits roll", AnimalDesk);
+            string[] lines = {
+                "Base is the chance you enter. Now includes this pack and installed packs.",
+                "Shop, wild and new mutations each share " + TraitOdds.EncounterBudget + "% per species. Requests share " + TraitOdds.RequestBudget + "%.",
+                "A higher individual chance raises its pool. Larger totals scale to fit.",
+                "A 100% slot always rolls separately on animals. Only one trait wins per slot.",
+                "Inheritance rolls first. Different traits in the same slot compete.",
+                "Neither parent is the chance of a new trait in a free slot.",
+                "NPCs ask for one trait at most. Named breeds skip custom colors."
+            };
+            for (int i = 0; i < lines.Length; i++) Text(fileCard, lines[i], 0, 112-33*i, 616, 17);
+            Key(fileCard, "Back", 0, -132, 220, 28, gold, AnimalDesk);
+        }
+
+        void BalanceButton(int y)
+        {
+            bool auto = trait.benchmark != null;
+            Key(fileCard, auto ? "Use custom values" : "Match Legendary star", 164, y, 284, 26, auto ? rose : cream, () => {
+                if (!auto) trait.rarity = "Mystical";
+                trait.benchmark = auto ? null : "legendaryStar";
+                AnimalChange();
+                AnimalDesk();
+            });
+        }
+
+        void TraitNumber(string caption, int y, float value, Action<float> set, bool money = false)
+        {
+            Label(fileCard, caption, 15, y, money ? 173 : 137, 17);
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var field = Input(caption, value.ToString(culture), money ? 250 : 190, y, money ? 113 : 68, 18);
+            field.textComponent.alignment = TextAlignmentOptions.Center;
+            field.onEndEdit.AddListener(s => {
+                float n;
+                if (!float.TryParse(s.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float, culture, out n)
+                    || !(n >= 0 && n <= (money ? 1000 : 100)) || money && n != (int)n)
+                {
+                    field.text = value.ToString(culture);
+                    packNote.text = money ? "Use a whole number from 0 to 1000." : "Enter a percentage from 0 to 100.";
+                    return;
+                }
+                value = n;
+                field.text = n.ToString(culture);
+                set(n);
+                AnimalChange();
+                if (!money) UpdateOdds();
+                if (!money && trait.shop == 0 && trait.wild == 0 && trait.mutation == 0 && trait.request > 0)
+                    packNote.text = "Requests need a way to get the trait. Raise shop, wild or mutation above zero.";
+            });
+        }
+
+        void Chances()
+        {
+            Key(fileCard, "How it works", 79, 87, 126, 23, cream, ExplainOdds, 15);
+            Text(fileCard, "Base %", 190, 87, 68, 16);
+            Text(fileCard, "Now", 273, 87, 82, 16);
+            for (int i=0; i<6; i++) actual[i] = Text(fileCard, "", 273, 54-33*i, 82, 16);
+            if (trait.benchmark == null)
+            {
+                TraitNumber("Shop", 54, trait.shop, n => trait.shop = n);
+                TraitNumber("Wild", 21, trait.wild, n => trait.wild = n);
+                TraitNumber("Neither parent", -12, trait.mutation, n => trait.mutation = n);
+                TraitNumber("Adoption request", -45, trait.request, n => trait.request = n);
+                TraitNumber("One parent", -78, trait.oneParent, n => trait.oneParent = n);
+                TraitNumber("Both parents", -111, trait.bothParents, n => trait.bothParents = n);
+                Text(fileCard, "Parent odds assume no competing trait.", 164,-143,304,15);
+            }
+            else if (LegendaryStar.Ready(true))
+            {
+                var labels = new[] { "Shop", "Wild", "Neither parent", "Adoption request" };
+                var odds = new[] { LegendaryStar.ShopChance, LegendaryStar.ShopChance,
+                    LegendaryStar.MutationChance, LegendaryStar.RequestChance };
+                for (int i=0; i<4; i++)
+                {
+                    Label(fileCard, labels[i], 15, 54-i*33, 137, 17);
+                    Text(fileCard, Percent(100*odds[i]), 190, 54-i*33, 68, 16);
+                }
+                Text(fileCard,"Inheritance follows the Legendary star.",164,-81,304,16);
+                BalanceButton(-126);
+            }
+            else
+            {
+                Text(fileCard,"Legendary star data unavailable.",164,0,300,17);
+                BalanceButton(-126);
+                return;
+            }
+            UpdateOdds();
+        }
+    }
+}

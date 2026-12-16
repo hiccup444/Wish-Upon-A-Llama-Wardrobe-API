@@ -13,7 +13,7 @@ namespace Sniccup.Wardrobe
 
         static readonly string[] people = {
             "Lily", "Lorrie", "Dandy", "Shea", "Ruby", "Andrew", "Tristan", "Declan",
-            "Grandma", "James", "Mei", "Clara", "Sweetie", "Sammy", "Oliver", "Ryder",
+            "Grandma", "James", "Mei", "Clara", "Big Ace", "Sammy", "Oliver", "Ryder",
             "Tracy", "Jessalyn", "Tiger", "Andy", "Grandpa", "Jason", "Crystal", "Taralynn",
             "Logan", "Teddy", "Willow", "Richard", "Joshie", "Daisy", "Colin", "Aliyah",
             "Prisha", "Violet", "Scott", "Henry", "Natasha", "Jake", "Judy", "Annie", "Robert"

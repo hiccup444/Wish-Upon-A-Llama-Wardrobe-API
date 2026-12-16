@@ -1,12 +1,20 @@
-# Wardrobe Creator Kit 2.1.0
+# Wardrobe Creator Kit 2.2.0
 
-You draw the clothes. Wardrobe Editor writes the JSON and makes the ZIP. You can do the whole thing without writing code.
+Start with a [hat](#make-your-first-hat), a [rabbit coat color](Animals.md#make-a-new-color) or [animated antlers](Animals.md#draw-antlers). Wardrobe Editor writes the JSON and exports your ZIP. No coding required.
 
-Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract [Wardrobe API and Wardrobe API Editor 2.1.0](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
+Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract [Wardrobe API and Wardrobe API Editor 2.2.0](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
+
+## Animal packs
+
+Open [Orchard Rabbits](Orchard%20Rabbits/animals.json) or [Jackalope](Jackalope/animals.json) with **Open a pack** to try a working example. For your own pack, use **Create animal pack** so it has its own ID.
+
+![Rabbit with the finished antlers](Images/Jackalope.png)
+
+Follow the [animal guide](Animals.md) for color sliders, Aseprite sheets, fitting, breeding and adoption requests. The templates and frame numbers below are for clothing.
 
 ## Make your first hat
 
-1. Select **Create a pack**, give it a name and keep **Hat**, **Blank template** and **Four views** selected. Leave the frame size at 20 x 32.
+1. Select **Create clothing pack**, give it a name and keep **Hat**, **Blank template** and **Four views** selected. Leave the frame size at 20 x 32.
 2. Select **Create pack** and **Open folder**. Blank packs go in Documents under Wardrobe Packs.
 3. Open `hat.png` in Aseprite. Paste `guide.png` into a separate layer underneath and lock it.
 4. Draw on the transparent layer. The views run down the sheet in front, back, right, left order.

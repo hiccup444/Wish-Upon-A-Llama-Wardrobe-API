@@ -260,6 +260,7 @@ namespace Sniccup.Wardrobe
 
         void Update()
         {
+            TraitArt.LoadNext();
             if (TownLook.waiting.Count == 0) return;
             TownLook.FitNext();
         }

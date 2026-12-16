@@ -4,7 +4,7 @@ namespace Sniccup.Wardrobe
 {
     public static partial class Wardrobe
     {
-        public static class Events
+        public static partial class Events
         {
             internal static bool busy;
             public static bool Ready { get; private set; }

@@ -1,2 +1,3 @@
 /Source/*.dll
 /Source/*.pdb
+/Examples/*/*.dll

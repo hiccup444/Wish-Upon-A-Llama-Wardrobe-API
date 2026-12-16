@@ -24,7 +24,7 @@ namespace Sniccup.Wardrobe
 
         void Welcome()
         {
-            StartCard("Welcome", "Wardrobe Editor", 466, 266);
+            StartCard("Welcome", "Wardrobe Editor", 480, 306);
             if (!closet)
             {
                 using (var stream = typeof(Editor).Assembly.GetManifestResourceStream("Closet"))
@@ -38,13 +38,14 @@ namespace Sniccup.Wardrobe
             var art = Box(fileCard, "Wardrobe", -117, -20, 168, 160).gameObject.AddComponent<RawImage>();
             art.raycastTarget = false;
             art.texture = closet;
-            Key(fileCard, "Create a pack", 90, 19, 208, 29, gold, NewPack);
-            Text(fileCard, "Start with a template or your own PNG.", 90, -10, 214, 14);
-            Key(fileCard, "Open a pack", 90, -42, 208, 29, cream, ChooseFile);
-            packNote = Text(fileCard, "Edit a pack or add another piece.", 90, -68, 217, 14);
+            Key(fileCard, "Create clothing pack", 95, 55, 212, 29, gold, NewPack);
+            Key(fileCard, "Create animal pack", 95, 15, 212, 29, gold, () => NewAnimal(false));
+            Key(fileCard, "Open a pack", 95, -25, 212, 29, cream, ChooseFile);
+            Key(fileCard, "Animal guides", 95, -62, 212, 26, cream, AnimalGuides);
+            packNote = Text(fileCard, "", -119, -109, 188, 14);
             if (File.Exists(recent.Value))
-                Key(fileCard, "Resume   " + Path.GetFileName(Path.GetDirectoryName(recent.Value)), 90, -91,
-                    208, 17, paper, () => { HideFiles(); OpenPath(recent.Value); }, 14);
+                Key(fileCard, "Resume   " + Path.GetFileName(Path.GetDirectoryName(recent.Value)), 95, -94,
+                    212, 24, paper, () => OpenPath(recent.Value), 15);
         }
 
     }

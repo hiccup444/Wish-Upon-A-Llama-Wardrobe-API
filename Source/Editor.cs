@@ -69,6 +69,7 @@ namespace Sniccup.Wardrobe
         void Clear()
         {
             warming = null;
+            ClearAnimalEditor();
             HideFiles();
             edits.Clear();
             saved = null;
@@ -186,6 +187,7 @@ namespace Sniccup.Wardrobe
             label.fontSharedMaterial = font.fontSharedMaterial;
             label.color = Colour(0x713539);
             label.richText = false;
+            label.parseCtrlCharacters = false;
             label.fontSizeMax = label.fontSize = size;
             label.fontSizeMin = 12;
             label.enableAutoSizing = true;
@@ -288,7 +290,6 @@ namespace Sniccup.Wardrobe
             {
                 string path = PackFile.Choose(file == null ? null : Path.GetDirectoryName(file.path));
                 if (string.IsNullOrEmpty(path)) return;
-                HideFiles();
                 OpenPath(path);
             }
             catch (Exception ex) { if (filePanel) packNote.text = ex.Message; else status.text = ex.Message; }
@@ -323,6 +324,7 @@ namespace Sniccup.Wardrobe
         {
             CancelCheck();
             if (!focused || !overlay || !isActiveAndEnabled) return;
+            if (animals != null) { RefreshAnimalPng(); return; }
             if (filePanel && create && create.gameObject.activeInHierarchy && !string.IsNullOrEmpty(artPath))
                 formCheck = StartCoroutine(CheckForm(create));
             if (preview != null) focusCheck = StartCoroutine(CheckArtwork(preview));
@@ -342,6 +344,12 @@ namespace Sniccup.Wardrobe
 
         void OpenPath(string path)
         {
+            if (string.Equals(Path.GetFileName(path), "animals.json", StringComparison.OrdinalIgnoreCase))
+            {
+                OpenAnimals(path);
+                return;
+            }
+            HideFiles();
             FinishDesk();
             if (file == null) lastPath = path;
             try
@@ -493,7 +501,8 @@ namespace Sniccup.Wardrobe
             if (lastSize != canvas.rect.size || canvasScale != previewCanvas.scaleFactor)
             {
                 Resize();
-                if (zoom > 0) Render();
+                if (animals != null) DrawAnimal();
+                else if (zoom > 0) Render();
             }
             if (popup)
             {
@@ -517,6 +526,7 @@ namespace Sniccup.Wardrobe
             }
             if (filePanel)
             {
+                if (animalBack != null) { AnimalKeys(); return; }
                 if (!picker && npcKeys != null) npcKeys();
                 if (fileCard.name == "Files" && Keyboard.current != null && Keyboard.current.ctrlKey.isPressed &&
                     Keyboard.current.sKey.wasPressedThisFrame)

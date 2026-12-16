@@ -1,0 +1,21 @@
+{
+  "id": "orchard-rabbits",
+  "name": "Orchard Rabbits",
+  "traits": [
+    {
+      "id": "bluebell",
+      "name": "Bluebell",
+      "species": "Rabbit",
+      "part": "body",
+      "color": "#909ADB",
+      "rarity": "Rare",
+      "value": 75,
+      "shop": 1,
+      "wild": 4,
+      "mutation": 0,
+      "oneParent": 50,
+      "bothParents": 100,
+      "request": 2
+    }
+  ]
+}

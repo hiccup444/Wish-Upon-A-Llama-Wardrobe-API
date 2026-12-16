@@ -14,6 +14,8 @@ $runtime = @(
     'Catalog','Changes','PlayerWardrobe','Offers','MatchingSets'
     'ClothingLayers','ArtworkLayers','OutfitRenderer','PortraitLayers'
     'Plugin','Layer','Shop','Jewelry','Extras','TownWardrobe'
+    'AnimalTraits','AnimalHooks','TraitSaves','TraitArt','TraitWarning','TraitRules','LegendaryStar','TraitOdds','TraitPicker','TraitPages'
+    'TraitCatalog','TraitEvents'
 ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
 & $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames"
@@ -23,8 +25,10 @@ if (Test-Path "$PSScriptRoot\Editor.cs") {
     $editor = @(
         'Editor','Workspace','Welcome','Templates','Inspector','WardrobeTabs','Artwork','Sheet','PackFile','Fitting','Validation','Guides'
         'PreviewTools','History','FileMenu','Conditions','PackTools','NpcEditor','TownPreview'
+        'AnimalFiles','AnimalEditor','AnimalPreview','AnimalArtwork'
+        'AnimalGuides','AsepriteFile'
     ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
-    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews"
+    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews" "/resource:$PSScriptRoot\AnimalFrames.txt,AnimalFrames"
     if ($LASTEXITCODE) { throw 'Editor build failed' }
 }

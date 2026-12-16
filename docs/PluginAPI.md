@@ -1,6 +1,8 @@
 # Using Wardrobe API from a plugin
 
-For a regular clothing pack, all you need is the [manifest and artwork](../README.md#make-a-pack). This page covers the extra things you can do from C# in Wardrobe API 2.1.0.
+For a regular clothing pack, all you need is the [manifest and artwork](../README.md#make-a-pack). This page covers the extra things you can do from C# in Wardrobe API 2.2.0.
+
+**Working with animals?** Start with [registration, trait rolls and adoption events](AnimalAPI.md) or build [Bluebell Rabbits](../Examples/BluebellRabbits/BluebellRabbits.cs).
 
 ## Give the player an outfit
 

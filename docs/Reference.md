@@ -2,6 +2,8 @@
 
 [Back to Wardrobe API](../README.md) | [Artist guide](../Creator%20Kit/README.md) | [Character IDs](#character-ids) | [Shop IDs](#shop-ids)
 
+For animal packs, see [animals.json](AnimalTraits.md) and the [animal plugin API](AnimalAPI.md).
+
 ## Shops and unlocks
 
 An item with no shop or unlock goes straight into character customization. Add a shop and a price to sell it. Add unlock conditions if you want the player to reach a milestone first.
@@ -97,7 +99,7 @@ Select Apply, then Save. The shop and cart use the same icon. None of these sett
 | 9 | James | 23 | Taralynn | 37 | Jake |
 | 10 | Mei | 24 | Logan | 38 | Judy |
 | 11 | Clara | 25 | Teddy | 39 | Annie |
-| 12 | Sweetie | 26 | Willow | 40 | Robert |
+| 12 | Big Ace | 26 | Willow | 40 | Robert |
 | 13 | Sammy | 27 | Richard |  |  |
 
 Use a character who actually has friendship levels on the player's save. A story status is a separate check. For example, the opening sequence uses `"status": "startingScene", "value": false` once it is over.

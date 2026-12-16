@@ -1,29 +1,31 @@
 # Wardrobe API
 
-Wardrobe API adds custom clothing, hair and accessories to Wish Upon A Llama. You can sell a piece in a shop, give it to the player for free or have townsfolk wear it in different seasons.
+Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
 
-**If you can draw a PNG, you can make a pack.** Wardrobe Editor creates the JSON, lets you try on each piece and exports a ZIP you can share. You don't need to write any code or compile a DLL.
+**Installing a pack?** Start with [Install](#install). **Making one?** Wardrobe Editor writes the JSON and exports your ZIP. You can make a pack without writing code or compiling a DLL.
 
 ![Wardrobe Editor showing a cardigan from the front, back, right and left](docs/01-Four-views.png)
 
 | I want to... | Start here |
 | --- | --- |
-| Wear a pack I downloaded | [Install](#install) |
+| Install clothing or animal packs | [Install](#install) |
+| Make a new coat color or draw a marking | [Animal traits](#animal-traits) and [animal drawing guide](Creator%20Kit/Animals.md) |
+| Check breeding and request chances | [Chances](Creator%20Kit/Animals.md#chances) |
 | Draw my first piece | [Make a pack](#make-a-pack) or follow the [Creator Kit guide](Creator%20Kit/README.md) |
 | Fit an outfit | [Layers](#layers) and [animation](#animation) |
 | Give a townsperson a seasonal outfit | [NPC outfits](#npc-outfits) |
 | Sell a piece or set a reward | [Shops and unlocks](#shops-and-unlocks) |
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
-| Edit the JSON myself | [Manifest](#manifest), [field reference](docs/Reference.md) and [advanced layers](docs/Layers.md) |
-| Write a plugin | [Plugin API](docs/PluginAPI.md), [C# registration](#optional-c-registration-for-plugin-authors) and [build instructions](#building-wardrobe-api-itself) |
+| Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
+| Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
 ## Install
 
 1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) for the Windows Steam version of Wish Upon A Llama. The full Modding Essentials download includes the x64 Mono version. Run the game once, then exit.
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
-3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. For a pack that comes as a folder of PNGs and a manifest, put that folder inside `BepInEx/plugins/WardrobePacks`.
+3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own clothes?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and the packs they want to wear.
+**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later.
 
 ```text
 Wish Upon A Llama/
@@ -35,15 +37,32 @@ Wish Upon A Llama/
       Wardrobe-example.summer/
         manifest.json
         sunhat.png
+      Animals-sniccup.jackalope/
+        animals.json
+        antlers.png
 ```
 
-Keep one copy of each pack. Each pack folder should contain its own `manifest.json`, one level below `WardrobePacks`.
+Keep one copy of each pack, one folder below `WardrobePacks`. The examples above are separate downloads. Close the game before updating. Replace the old DLLs and keep your packs and saves.
+
+## Animal traits
+
+Animal packs can add new colors, markings and animated layers to the game's 16 animal species. I used antlers for the [Jackalope example](Creator%20Kit/Jackalope). The rabbit is still a rabbit. It can pass the trait to its offspring, and townsfolk can ask for it even if you haven't found one yet.
+
+![Jackalope antlers fitted to the rabbit's front idle pose](docs/15-Antlers.png)
+
+- **Find an animal.** Check the pack's description for where its traits appear. They can turn up in shops, in the wild or through breeding. Installing a pack doesn't reroll your herd.
+- **Search your herd.** Open the breed filter and select **Find trait**. Search by species, trait or pack name. Results follow your current animal list and species filter.
+- **Check the price.** A new color replaces the value of that part. An extra marking adds to the price before the breed multiplier. Open **Trait Analysis** for the breakdown. With more than two custom traits, use the arrows or controller shoulder buttons for the individual values.
+
+![Juniper's antlers add $100 before the breed multiplier](docs/16-Trait-analysis.png)
+
+**Removing an animal pack?** Back up your save first. Leave Wardrobe API installed and select your save. If the game warns you about a missing pack, cancel and reinstall it to keep those traits. Continuing removes missing markings and replaces missing colors with a close vanilla match by rarity and shade. Your animals stay in the save. Saving again makes those changes permanent.
 
 ## Make a pack
 
-Select **Wardrobe Editor** on the title screen. Choose **Create a pack** to start from scratch or **Open a pack** to select an existing `manifest.json`. **Resume** reopens your last work folder.
+Select **Wardrobe Editor** on the title screen. Choose **Create clothing pack** for the hat below or **Create animal pack** for the [rabbit walkthrough](Creator%20Kit/Animals.md). **Open a pack** accepts `manifest.json` for clothes and `animals.json` for animals. **Resume** reopens your last work folder.
 
-![Wardrobe Editor welcome screen with Create a pack and Open a pack](docs/04-Welcome.png)
+![Wardrobe Editor with clothing packs, animal packs and animal guides](docs/04-Welcome.png)
 
 ### Draw your first hat
 
@@ -136,7 +155,7 @@ The seasons apply to both pieces. Changing seasons keeps each piece's fit and cu
 
 ### Fit one side of an NPC outfit
 
-In Wardrobe API 2.1.0, you can move and resize a piece for one character and one direction. The player's fit stays the same.
+You can move and resize a piece for one character and one direction. The player's fit stays the same.
 
 For Aliyah's Meadow Wreath, I used the arrows under her portrait to turn her to the right. You can also use **Q** and **E**. With **Right only** selected, I moved the wreath one pixel to the right and set **Size** to 90%.
 
@@ -170,6 +189,8 @@ Select **Apply**, then **Save pack**. Free rewards unlock when the player opens 
 
 ## Check and export
 
+For animal packs, follow [Save and share](Creator%20Kit/Animals.md#save-and-share). For clothing packs, use these steps.
+
 1. Save any changes. An asterisk beside the piece name means you still have unsaved edits.
 2. Select **Check pack**. Fix errors and check any warnings. **Show** takes you to the first blank frame. **Artwork** lets you relink a missing PNG.
 3. Select **File > Export ZIP**, then **Open folder**. The editor puts the ZIP beside your manifest. If you've exported before, use the filename shown in the editor.
@@ -180,7 +201,7 @@ Select **Apply**, then **Save pack**. Free rewards unlock when the player opens 
 
 ## Manifest
 
-Wardrobe Editor writes this file for you. If you want to make a pack by hand, put this example in `manifest.json` beside `sunhat.png`. Choose your own pack ID before sharing it.
+Clothing packs use `manifest.json`. Animal packs have a separate [animals.json reference](docs/AnimalTraits.md). Wardrobe Editor writes both formats for you. If you want to make a pack by hand, put this example in `manifest.json` beside `sunhat.png`. Choose your own pack ID before sharing it.
 
 ```json
 {
@@ -240,11 +261,13 @@ To sell the sun hat for $175 with the same unlock requirements as the ribbon bow
 - **My PNG looks stretched or the wrong frame shows.** Check the size of one frame and the layout under **File > Artwork**. Keep transparent padding when exporting from Aseprite.
 - **Export fails.** Save your changes and select **Check pack**. A completely blank sheet or a blank first frame on a shop item blocks export. Select **Show** to jump to a blank frame. Use **Artwork** to reconnect a missing PNG and **Shop** to fix an unavailable seller.
 - **I changed the PNG and nothing happened.** Use **File > Open folder** and check the filename shown in the editor. Press Ctrl+R to reload. If the JSON changed too, check your unsaved edits first.
-- **I need to move my save.** Copy the Wardrobe folder with your saves from `%USERPROFILE%\AppData\LocalLow\Millionhare Studios\Wish Upon A Llama`. See [wardrobe backups](docs/Reference.md#wardrobe-backups) for recovery details.
+- **I need to move my save.** Copy the Wardrobe folder with your saves from `%USERPROFILE%\AppData\LocalLow\Millionhare Studios\Wish Upon A Llama`. Animal traits travel with the game save. See [wardrobe backups](docs/Reference.md#wardrobe-backups) for recovery details.
 
 When reporting a problem, include the game build, API version, pack ID, item ID and relevant lines from `BepInEx/LogOutput.log`. For animation issues, include the direction, pose and cell number.
 
 ## Optional C# registration for plugin authors
+
+For animal traits, see the [animal plugin guide](docs/AnimalAPI.md) and [Bluebell Rabbits source](Examples/BluebellRabbits/BluebellRabbits.cs).
 
 If your plugin gives clothing as a reward, changes outfits or listens for purchases, start with the [plugin API](docs/PluginAPI.md).
 

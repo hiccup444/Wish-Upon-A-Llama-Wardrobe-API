@@ -52,6 +52,8 @@ namespace Sniccup.Wardrobe
                 }
                 catch (Exception e) { Warn("NPC clothing unavailable. " + e.Message); }
                 StartCoroutine(Trim());
+                TraitOdds.Configure(Config);
+                AnimalHooks.Start(Logger);
                 StartCoroutine(Ready());
                 Logger.LogInfo("Registered cosmetics: " + Wardrobe.Count);
             }

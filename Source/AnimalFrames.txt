@@ -1,0 +1,835 @@
+Axolotl|Idle|Front|567|Axolotl_18|Axolotl Legs_18|Axolotl Tail_18|Axolotl Back_18|Axolotl Face_18|Axolotl Ears_18|Axolotl Eyes_18
+Axolotl|Idle|Front|233|Axolotl_19|Axolotl Legs_19|Axolotl Tail_19|Axolotl Back_19|Axolotl Face_19|Axolotl Ears_19|Axolotl Eyes_19
+Axolotl|Idle|Front|567|Axolotl_20|Axolotl Legs_20|Axolotl Tail_20|Axolotl Back_20|Axolotl Face_20|Axolotl Ears_20|Axolotl Eyes_20
+Axolotl|Idle|Front|17|Axolotl_21|Axolotl Legs_21|Axolotl Tail_21|Axolotl Back_21|Axolotl Face_21|Axolotl Ears_21|Axolotl Eyes_21
+Axolotl|Idle|Left|617|Axolotl_0|Axolotl Legs_0|Axolotl Tail_0|Axolotl Back_0|Axolotl Face_0|Axolotl Ears_0|Axolotl Eyes_0
+Axolotl|Idle|Left|150|Axolotl_1|Axolotl Legs_1|Axolotl Tail_1|Axolotl Back_1|Axolotl Face_1|Axolotl Ears_1|Axolotl Eyes_1
+Axolotl|Idle|Left|600|Axolotl_2|Axolotl Legs_2|Axolotl Tail_2|Axolotl Back_2|Axolotl Face_2|Axolotl Ears_2|Axolotl Eyes_2
+Axolotl|Idle|Left|17|Axolotl_3|Axolotl Legs_3|Axolotl Tail_3|Axolotl Back_3|Axolotl Face_3|Axolotl Ears_3|Axolotl Eyes_3
+Axolotl|Idle|Right|617|Axolotl_9|Axolotl Legs_9|Axolotl Tail_9|Axolotl Back_9|Axolotl Face_9|Axolotl Ears_9|Axolotl Eyes_9
+Axolotl|Idle|Right|150|Axolotl_10|Axolotl Legs_10|Axolotl Tail_10|Axolotl Back_10|Axolotl Face_10|Axolotl Ears_10|Axolotl Eyes_10
+Axolotl|Idle|Right|600|Axolotl_11|Axolotl Legs_11|Axolotl Tail_11|Axolotl Back_11|Axolotl Face_11|Axolotl Ears_11|Axolotl Eyes_11
+Axolotl|Idle|Right|17|Axolotl_12|Axolotl Legs_12|Axolotl Tail_12|Axolotl Back_12|Axolotl Face_12|Axolotl Ears_12|Axolotl Eyes_12
+Axolotl|Idle|Back|617|Axolotl_27|Axolotl Legs_27|Axolotl Tail_27|Axolotl Back_27|Axolotl Face_27|Axolotl Ears_27|Axolotl Eyes_27
+Axolotl|Idle|Back|150|Axolotl_28|Axolotl Legs_28|Axolotl Tail_28|Axolotl Back_28|Axolotl Face_28|Axolotl Ears_28|Axolotl Eyes_28
+Axolotl|Idle|Back|600|Axolotl_29|Axolotl Legs_29|Axolotl Tail_29|Axolotl Back_29|Axolotl Face_29|Axolotl Ears_29|Axolotl Eyes_29
+Axolotl|Idle|Back|17|Axolotl_30|Axolotl Legs_30|Axolotl Tail_30|Axolotl Back_30|Axolotl Face_30|Axolotl Ears_30|Axolotl Eyes_30
+Capybara|Idle|Front|750|Capybara (2)_17|CapyLegs_16|Rabbit Face_20|Rabbit Face_20|CapyFace_17|CapyEars_17|CapyEyes_17
+Capybara|Idle|Front|750|Capybara (2)_18|CapyLegs_16|Rabbit Face_20|Rabbit Face_20|CapyFace_17|CapyEars_17|CapyEyes_17
+Capybara|Idle|Front|17|Capybara (2)_17|CapyLegs_16|Rabbit Face_20|Rabbit Face_20|CapyFace_17|CapyEars_17|CapyEyes_17
+Capybara|Idle|Left|700|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|783|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|1100|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|917|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|1533|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|783|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|1100|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|917|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|917|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|683|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|617|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|683|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|683|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|617|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|683|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|550|Capy Special_15|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|633|Capy Special_16|Capy Special Legs_8|Rabbit Face_20|Capy Special Back_15|Capy Special Face_16|Capy Special Ears_14|Capy Special Eyes_16
+Capybara|Idle|Left|700|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|783|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|750|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|1100|Capybara (2)_12|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|900|Capybara (2)_13|Capy Special Legs_10|Rabbit Face_20|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|600|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|633|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|600|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|600|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|633|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|550|Capy Special_4|Capy Special Legs_4|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_19|Capy Special Eyes_4
+Capybara|Idle|Left|17|Capy Special_5|Capy Special Legs_5|Rabbit Face_20|Capy Special Back_4|Capy Special Face_4|Clear Boxes_20|Capy Special Eyes_4
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|817|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|767|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|733|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|733|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|683|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|617|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|683|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|683|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|617|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|683|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|550|2Capy Special (2)_2|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|633|2Capy Special (2)_3|2Capy Special Legs_2|Rabbit Face_20|2Capy Special Back_2|2Capy Special Face_2|2Capy Special Ears_0|2Capy Special Eyes_2
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|700|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|783|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|750|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|733|Capybara (2)_11|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|517|Capybara (2)_10|Capy Special Legs_9|Rabbit Face_20|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|600|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|633|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|600|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|600|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|633|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|550|2Capy Special (2)_0|2Capy Special Legs_0|Rabbit Face_20|2Capy Special Back_1|2Capy Special Face_1|Clear Boxes_19|2Capy Special Eyes_1
+Capybara|Idle|Right|17|2Capy Special (2)_1|2Capy Special Legs_1|Rabbit Face_20|2Capy Special Back_0|2Capy Special Face_1|Clear Boxes_22|2Capy Special Eyes_1
+Capybara|Idle|Back|750|Capybara (2)_19|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Rabbit Face_20|
+Capybara|Idle|Back|750|Capybara (2)_20|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Rabbit Face_20|
+Capybara|Idle|Back|17|Capybara (2)_19|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Rabbit Face_20|
+Capybara|Rest|Front|1150|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1317|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1233|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|2333|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1317|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1267|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1150|Capybara (2)_1|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1100|Capybara (2)_0|CapybaraSleepLegs_0|Llama - Face_9|CapybaraSleepBack_0|CapybaraSleepFace_0|CapybaraSleepEars_0|CapybaraSleepEyes_0
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1167|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1200|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1383|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1167|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1200|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|1017|Capy Special_2|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|967|Capy Special_3|Capy Special Legs_2|Llama - Face_9|Capy Special Back_2|Capy Special Face_2|Capy Special Ears_2|Capy Special Eyes_2
+Capybara|Rest|Front|917|Capy Special_6|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_5|Capy Special Eyes_6
+Capybara|Rest|Front|983|Capy Special_7|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_6|Capy Special Eyes_6
+Capybara|Rest|Front|1083|Capy Special_8|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_5|Capy Special Eyes_6
+Capybara|Rest|Front|917|Capy Special_6|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_6|Capy Special Eyes_6
+Capybara|Rest|Front|983|Capy Special_7|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_5|Capy Special Eyes_6
+Capybara|Rest|Front|1067|Capy Special_8|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_6|Capy Special Eyes_6
+Capybara|Rest|Front|917|Capy Special_6|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_5|Capy Special Eyes_6
+Capybara|Rest|Front|983|Capy Special_7|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_6|Capy Special Eyes_6
+Capybara|Rest|Front|933|Capy Special_8|Clear Boxes_18|Llama - Face_9|Capy Special Back_7|Capy Special Face_7|Capy Special Ears_5|Capy Special Eyes_6
+Capybara|Rest|Front|50|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_6
+Capybara|Rest|Front|817|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|983|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|867|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|933|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|867|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|950|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|867|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|983|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|867|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|933|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|867|Capy Special_12|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|933|Capy Special_13|Clear Boxes_18|Llama - Face_9|Capy Special Back_12|Capy Special Face_12|Capy Special Ears_10|Capy Special Eyes_12
+Capybara|Rest|Front|3350|Capy Special_18|Capy Special Legs_10|Llama - Face_9|Capy Special Back_18|Capy Special Face_18|Capy Special Ears_16|Capy Special Eyes_18
+Capybara|Rest|Front|1517|Capy Special_17|Capy Special Legs_9|Llama - Face_9|Capy Special Back_17|Capy Special Face_17|Capy Special Ears_15|Capy Special Eyes_17
+Capybara|Walk|Front|117|Capybara (2)_14|CapyLegs_12|Rabbit Face_20|CapyBack_12|CapyFace_14|CapyEars_13|CapyEyes_12
+Capybara|Walk|Front|17|Capybara (2)_15|CapyLegs_13|Rabbit Face_20|CapyBack_13|CapyFace_14|CapyEars_14|CapyEyes_13
+Capybara|Walk|Front|117|Capybara (2)_15|CapyLegs_13|Rabbit Face_20|CapyBack_13|CapyFace_15|CapyEars_14|CapyEyes_13
+Capybara|Walk|Front|117|Capybara (2)_14|CapyLegs_12|Rabbit Face_20|CapyBack_12|CapyFace_14|CapyEars_13|CapyEyes_12
+Capybara|Walk|Front|17|Capybara (2)_14|CapyLegs_12|Rabbit Face_20|CapyBack_12|CapyFace_15|CapyEars_13|CapyEyes_12
+Capybara|Walk|Front|117|Capybara (2)_16|CapyLegs_15|Rabbit Face_20|CapyBack_15|CapyFace_15|CapyEars_14|CapyEyes_13
+Capybara|Walk|Front|17|Capybara (2)_14|CapyLegs_12|Rabbit Face_20|CapyBack_12|CapyFace_14|CapyEars_13|CapyEyes_12
+Capybara|Walk|Left|117|Capybara (2)_6|CapyLegs_4|Rabbit Face_20|CapyBack_4|CapyFace_4|CapyEars_4|CapyEyes_4
+Capybara|Walk|Left|133|Capybara (2)_7|CapyLegs_5|Rabbit Face_20|CapyBack_5|CapyFace_5|CapyEars_5|CapyEyes_5
+Capybara|Walk|Left|133|Capybara (2)_6|CapyLegs_4|Rabbit Face_20|CapyBack_4|CapyFace_4|CapyEars_4|CapyEyes_4
+Capybara|Walk|Left|117|Capybara (2)_9|CapyLegs_7|Rabbit Face_20|CapyBack_7|CapyFace_5|CapyEars_5|CapyEyes_5
+Capybara|Walk|Left|17|Capybara (2)_6|CapyLegs_4|Rabbit Face_20|CapyBack_4|CapyFace_4|CapyEars_4|CapyEyes_4
+Capybara|Walk|Right|117|Capybara (2)_4|CapyLegs_0|Rabbit Face_20|CapyBack_0|CapyFace_0|CapyEars_0|CapyEyes_0
+Capybara|Walk|Right|133|Capybara (2)_3|CapyLegs_1|Rabbit Face_20|CapyBack_1|CapyFace_1|CapyEars_1|CapyEyes_1
+Capybara|Walk|Right|133|Capybara (2)_4|CapyLegs_0|Rabbit Face_20|CapyBack_0|CapyFace_0|CapyEars_0|CapyEyes_0
+Capybara|Walk|Right|117|Capybara (2)_5|CapyLegs_3|Rabbit Face_20|CapyBack_3|CapyFace_1|CapyEars_1|CapyEyes_1
+Capybara|Walk|Right|17|Capybara (2)_4|CapyLegs_0|Rabbit Face_20|CapyBack_0|CapyFace_0|CapyEars_0|CapyEyes_0
+Capybara|Walk|Back|117|Capybara (2)_20|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Llama - Legs_13|
+Capybara|Walk|Back|133|Capybara (2)_21|CapyLegs_19|Rabbit Face_20|CapyBack_17|Rabbit Face_20|Llama - Legs_13|
+Capybara|Walk|Back|133|Capybara (2)_20|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Llama - Legs_13|
+Capybara|Walk|Back|117|Capybara (2)_22|CapyLegs_21|Rabbit Face_20|CapyBack_19|Rabbit Face_20|Llama - Legs_13|
+Capybara|Walk|Back|17|Capybara (2)_20|CapyLegs_20|Rabbit Face_20|CapyBack_16|Rabbit Face_20|Llama - Legs_13|
+Cow|Idle|Front|1500|Cow (3)_18|Cow Legs (1)_18|Cow Tail (1)_18|Cow Back (1)_18|Cow Face (1)_18|Cow Ear_18|Cow Eyes (1)_18
+Cow|Idle|Front|150|Cow (3)_19|Cow Legs (1)_19|Cow Tail (1)_19|Cow Back (1)_19|Cow Face (1)_19|Cow Ear_19|Cow Eyes (1)_19
+Cow|Idle|Front|133|Cow (3)_20|Cow Legs (1)_20|Cow Tail (1)_20|Cow Back (1)_20|Cow Face (1)_20|Cow Ear_20|Cow Eyes (1)_20
+Cow|Idle|Front|133|Cow (3)_21|Cow Legs (1)_21|Cow Tail (1)_21|Cow Back (1)_21|Cow Face (1)_21|Cow Ear_21|Cow Eyes (1)_21
+Cow|Idle|Front|17|Cow (3)_22|Cow Legs (1)_22|Cow Tail (1)_22|Cow Back (1)_22|Cow Face (1)_22|Cow Ear_22|Cow Eyes (1)_22
+Cow|Idle|Left|650|Cow (3)_9|Cow Legs (1)_9|Cow Tail (1)_9|Cow Back (1)_9|Cow Face (1)_9|Cow Ear_9|Cow Eyes (1)_9
+Cow|Idle|Left|83|Cow (3)_10|Cow Legs (1)_10|Cow Tail (1)_10|Cow Back (1)_10|Cow Face (1)_10|Cow Ear_10|Cow Eyes (1)_10
+Cow|Idle|Left|633|Cow (3)_11|Cow Legs (1)_11|Cow Tail (1)_11|Cow Back (1)_11|Cow Face (1)_11|Cow Ear_11|Cow Eyes (1)_11
+Cow|Idle|Left|17|Cow (3)_12|Cow Legs (1)_12|Cow Tail (1)_12|Cow Back (1)_12|Cow Face (1)_12|Cow Ear_12|Cow Eyes (1)_12
+Cow|Idle|Right|650|Cow (3)_0|Cow Legs (1)_0|Cow Tail (1)_0|Cow Back (1)_0|Cow Face (1)_0|Cow Ear_0|Cow Eyes (1)_0
+Cow|Idle|Right|83|Cow (3)_1|Cow Legs (1)_1|Cow Tail (1)_1|Cow Back (1)_1|Cow Face (1)_1|Cow Ear_1|Cow Eyes (1)_1
+Cow|Idle|Right|633|Cow (3)_2|Cow Legs (1)_2|Cow Tail (1)_2|Cow Back (1)_2|Cow Face (1)_2|Cow Ear_2|Cow Eyes (1)_2
+Cow|Idle|Right|17|Cow (3)_3|Cow Legs (1)_3|Cow Tail (1)_3|Cow Back (1)_3|Cow Face (1)_3|Cow Ear_3|Cow Eyes (1)_3
+Cow|Idle|Back|1500|Cow (3)_28|Cow Legs (1)_28|Cow Tail (1)_28|Cow Back (1)_28|Cow Face (1)_28|Cow Ear_28|Cow Eyes (1)_28
+Cow|Idle|Back|133|Cow (3)_29|Cow Legs (1)_29|Cow Tail (1)_29|Cow Back (1)_29|Cow Face (1)_29|Cow Ear_29|Cow Eyes (1)_29
+Cow|Idle|Back|350|Cow (3)_30|Cow Legs (1)_30|Cow Tail (1)_30|Cow Back (1)_30|Cow Face (1)_30|Cow Ear_30|Cow Eyes (1)_30
+Cow|Idle|Back|117|Cow (3)_31|Cow Legs (1)_31|Cow Tail (1)_31|Cow Back (1)_31|Cow Face (1)_31|Cow Ear_31|Cow Eyes (1)_31
+Cow|Idle|Back|17|Cow (3)_32|Cow Legs (1)_32|Cow Tail (1)_32|Cow Back (1)_32|Cow Face (1)_32|Cow Ear_32|Cow Eyes (1)_32
+Cow|Rest|Front|1033|Cow sleep (1)_0|Cow legs sleep-1.png_0|Cow tail sleep-1.png_0|Cow back sleep-1.png_0|Cow face sleep-1.png_0|Cow ear sleep-1.png_0|Cow eyes sleep-1.png_0
+Cow|Rest|Front|1000|Cow sleep (1)_1|Cow legs sleep-1.png_0|Cow tail sleep-1.png_0|Cow back sleep-1.png_0|Cow face sleep-1.png_0|Cow ear sleep-1.png_0|Cow eyes sleep-1.png_0
+Cow|Rest|Front|17|Cow sleep (1)_0|Cow legs sleep-1.png_0|Cow tail sleep-1.png_0|Cow back sleep-1.png_0|Cow face sleep-1.png_0|Cow ear sleep-1.png_0|Cow eyes sleep-1.png_0
+Cow|Walk|Front|150|Cow (3)_23|Cow Legs (1)_23|Cow Tail (1)_23|Cow Back (1)_23|Cow Face (1)_23|Cow Ear_23|Cow Eyes (1)_23
+Cow|Walk|Front|150|Cow (3)_24|Cow Legs (1)_24|Cow Tail (1)_24|Cow Back (1)_24|Cow Face (1)_24|Cow Ear_24|Cow Eyes (1)_24
+Cow|Walk|Front|167|Cow (3)_25|Cow Legs (1)_25|Cow Tail (1)_25|Cow Back (1)_25|Cow Face (1)_25|Cow Ear_25|Cow Eyes (1)_25
+Cow|Walk|Front|150|Cow (3)_26|Cow Legs (1)_26|Cow Tail (1)_26|Cow Back (1)_26|Cow Face (1)_26|Cow Ear_26|Cow Eyes (1)_26
+Cow|Walk|Front|17|Cow (3)_27|Cow Legs (1)_27|Cow Tail (1)_27|Cow Back (1)_27|Cow Face (1)_27|Cow Ear_27|Cow Eyes (1)_27
+Cow|Walk|Left|150|Cow (3)_13|Cow Legs (1)_13|Cow Tail (1)_13|Cow Back (1)_13|Cow Face (1)_13|Cow Ear_13|Cow Eyes (1)_13
+Cow|Walk|Left|183|Cow (3)_14|Cow Legs (1)_14|Cow Tail (1)_14|Cow Back (1)_14|Cow Face (1)_14|Cow Ear_14|Cow Eyes (1)_14
+Cow|Walk|Left|150|Cow (3)_15|Cow Legs (1)_15|Cow Tail (1)_15|Cow Back (1)_15|Cow Face (1)_15|Cow Ear_15|Cow Eyes (1)_15
+Cow|Walk|Left|133|Cow (3)_16|Cow Legs (1)_16|Cow Tail (1)_16|Cow Back (1)_16|Cow Face (1)_16|Cow Ear_16|Cow Eyes (1)_16
+Cow|Walk|Left|17|Cow (3)_17|Cow Legs (1)_17|Cow Tail (1)_17|Cow Back (1)_17|Cow Face (1)_17|Cow Ear_17|Cow Eyes (1)_17
+Cow|Walk|Right|150|Cow (3)_4|Cow Legs (1)_4|Cow Tail (1)_4|Cow Back (1)_4|Cow Face (1)_4|Cow Ear_4|Cow Eyes (1)_4
+Cow|Walk|Right|183|Cow (3)_5|Cow Legs (1)_5|Cow Tail (1)_5|Cow Back (1)_5|Cow Face (1)_5|Cow Ear_5|Cow Eyes (1)_5
+Cow|Walk|Right|150|Cow (3)_6|Cow Legs (1)_6|Cow Tail (1)_6|Cow Back (1)_6|Cow Face (1)_6|Cow Ear_6|Cow Eyes (1)_6
+Cow|Walk|Right|133|Cow (3)_7|Cow Legs (1)_7|Cow Tail (1)_7|Cow Back (1)_7|Cow Face (1)_7|Cow Ear_7|Cow Eyes (1)_7
+Cow|Walk|Right|17|Cow (3)_8|Cow Legs (1)_8|Cow Tail (1)_8|Cow Back (1)_8|Cow Face (1)_8|Cow Ear_8|Cow Eyes (1)_8
+Cow|Walk|Back|150|Cow (3)_33|Cow Legs (1)_33|Cow Tail (1)_33|Cow Back (1)_33|Cow Face (1)_33|Cow Ear_33|Cow Eyes (1)_33
+Cow|Walk|Back|150|Cow (3)_34|Cow Legs (1)_34|Cow Tail (1)_34|Cow Back (1)_34|Cow Face (1)_34|Cow Ear_34|Cow Eyes (1)_34
+Cow|Walk|Back|167|Cow (3)_35|Cow Legs (1)_35|Cow Tail (1)_35|Cow Back (1)_35|Cow Face (1)_35|Cow Ear_35|Cow Eyes (1)_35
+Cow|Walk|Back|150|Cow (3)_36|Cow Legs (1)_36|Cow Tail (1)_36|Cow Back (1)_36|Cow Face (1)_36|Cow Ear_36|Cow Eyes (1)_36
+Cow|Walk|Back|17|Cow (3)_37|Cow Legs (1)_37|Cow Tail (1)_37|Cow Back (1)_37|Cow Face (1)_37|Cow Ear_37|Cow Eyes (1)_37
+Deer|Idle|Front|4583|Deer_0|Deer Legs_0|Deer Tail_0|Deer Back_0|Deer Face_0|Deer Ears_0|Deer Eyes_0
+Deer|Idle|Front|717|Deer_1|Deer Legs_1|Deer Tail_1|Deer Back_1|Deer Face_1|Deer Ears_1|Deer Eyes_1
+Deer|Idle|Front|633|Deer_2|Deer Legs_2|Deer Tail_2|Deer Back_2|Deer Face_2|Deer Ears_2|Deer Eyes_2
+Deer|Idle|Front|2867|Deer_3|Deer Legs_3|Deer Tail_3|Deer Back_3|Deer Face_3|Deer Ears_3|Deer Eyes_3
+Deer|Idle|Front|17|Deer_4|Deer Legs_4|Deer Tail_4|Deer Back_4|Deer Face_4|Deer Ears_4|Deer Eyes_4
+Deer|Idle|Left|1500|Deer_5|Deer Legs_5|Deer Tail_5|Deer Back_5|Deer Face_5|Deer Ears_5|Deer Eyes_5
+Deer|Idle|Left|517|Deer_6|Deer Legs_6|Deer Tail_6|Deer Back_6|Deer Face_6|Deer Ears_6|Deer Eyes_6
+Deer|Idle|Left|1450|Deer_7|Deer Legs_7|Deer Tail_7|Deer Back_7|Deer Face_7|Deer Ears_7|Deer Eyes_7
+Deer|Idle|Left|533|Deer_8|Deer Legs_8|Deer Tail_8|Deer Back_8|Deer Face_8|Deer Ears_8|Deer Eyes_8
+Deer|Idle|Left|17|Deer_9|Deer Legs_9|Deer Tail_9|Deer Back_9|Deer Face_9|Deer Ears_9|Deer Eyes_9
+Deer|Idle|Right|1500|Deer_10|Deer Legs_10|Deer Tail_10|Deer Back_10|Deer Face_10|Deer Ears_10|Deer Eyes_10
+Deer|Idle|Right|517|Deer_11|Deer Legs_11|Deer Tail_11|Deer Back_11|Deer Face_11|Deer Ears_11|Deer Eyes_11
+Deer|Idle|Right|1450|Deer_12|Deer Legs_12|Deer Tail_12|Deer Back_12|Deer Face_12|Deer Ears_12|Deer Eyes_12
+Deer|Idle|Right|533|Deer_13|Deer Legs_13|Deer Tail_13|Deer Back_13|Deer Face_13|Deer Ears_13|Deer Eyes_13
+Deer|Idle|Right|17|Deer_14|Deer Legs_14|Deer Tail_14|Deer Back_14|Deer Face_14|Deer Ears_14|Deer Eyes_14
+Deer|Idle|Back|1500|Deer_15|Deer Legs_15|Deer Tail_15|Deer Back_15|Deer Face_15|Deer Ears_15|Deer Eyes_15
+Deer|Idle|Back|517|Deer_16|Deer Legs_16|Deer Tail_16|Deer Back_16|Deer Face_16|Deer Ears_16|Deer Eyes_16
+Deer|Idle|Back|1450|Deer_17|Deer Legs_17|Deer Tail_17|Deer Back_17|Deer Face_17|Deer Ears_17|Deer Eyes_17
+Deer|Idle|Back|533|Deer_18|Deer Legs_18|Deer Tail_18|Deer Back_18|Deer Face_18|Deer Ears_18|Deer Eyes_18
+Deer|Idle|Back|17|Deer_19|Deer Legs_19|Deer Tail_19|Deer Back_19|Deer Face_19|Deer Ears_19|Deer Eyes_19
+Deer|Rest|Front|4600|Deer_20|Deer Legs_20|Deer Tail_20|Deer Back_20|Deer Face_20|Deer Ears_20|Deer Eyes_20
+Deer|Rest|Front|600|Deer_21|Deer Legs_21|Deer Tail_21|Deer Back_21|Deer Face_21|Deer Ears_21|Deer Eyes_21
+Deer|Rest|Front|17|Deer_22|Deer Legs_22|Deer Tail_22|Deer Back_22|Deer Face_22|Deer Ears_22|Deer Eyes_22
+Deer|Walk|Front|133|Deer_23|Deer Legs_23|Deer Tail_23|Deer Back_23|Deer Face_23|Deer Ears_23|Deer Eyes_23
+Deer|Walk|Front|150|Deer_24|Deer Legs_24|Deer Tail_24|Deer Back_24|Deer Face_24|Deer Ears_24|Deer Eyes_24
+Deer|Walk|Front|167|Deer_25|Deer Legs_25|Deer Tail_25|Deer Back_25|Deer Face_25|Deer Ears_25|Deer Eyes_25
+Deer|Walk|Front|150|Deer_26|Deer Legs_26|Deer Tail_26|Deer Back_26|Deer Face_26|Deer Ears_26|Deer Eyes_26
+Deer|Walk|Front|17|Deer_27|Deer Legs_27|Deer Tail_27|Deer Back_27|Deer Face_27|Deer Ears_27|Deer Eyes_27
+Deer|Walk|Left|150|Deer_28|Deer Legs_28|Deer Tail_28|Deer Back_28|Deer Face_28|Deer Ears_28|Deer Eyes_28
+Deer|Walk|Left|183|Deer_29|Deer Legs_29|Deer Tail_29|Deer Back_29|Deer Face_29|Deer Ears_29|Deer Eyes_29
+Deer|Walk|Left|183|Deer_30|Deer Legs_30|Deer Tail_30|Deer Back_30|Deer Face_30|Deer Ears_30|Deer Eyes_30
+Deer|Walk|Left|183|Deer_31|Deer Legs_31|Deer Tail_31|Deer Back_31|Deer Face_31|Deer Ears_31|Deer Eyes_31
+Deer|Walk|Left|17|Deer_32|Deer Legs_32|Deer Tail_32|Deer Back_32|Deer Face_32|Deer Ears_32|Deer Eyes_32
+Deer|Walk|Right|150|Deer_33|Deer Legs_33|Deer Tail_33|Deer Back_33|Deer Face_33|Deer Ears_33|Deer Eyes_33
+Deer|Walk|Right|183|Deer_34|Deer Legs_34|Deer Tail_34|Deer Back_34|Deer Face_34|Deer Ears_34|Deer Eyes_34
+Deer|Walk|Right|183|Deer_35|Deer Legs_35|Deer Tail_35|Deer Back_35|Deer Face_35|Deer Ears_35|Deer Eyes_35
+Deer|Walk|Right|183|Deer_36|Deer Legs_36|Deer Tail_36|Deer Back_36|Deer Face_36|Deer Ears_36|Deer Eyes_36
+Deer|Walk|Right|17|Deer_37|Deer Legs_37|Deer Tail_37|Deer Back_37|Deer Face_37|Deer Ears_37|Deer Eyes_37
+Deer|Walk|Back|150|Deer_38|Deer Legs_38|Deer Tail_38|Deer Back_38|Deer Face_38|Deer Ears_38|Deer Eyes_38
+Deer|Walk|Back|167|Deer_39|Deer Legs_39|Deer Tail_39|Deer Back_39|Deer Face_39|Deer Ears_39|Deer Eyes_39
+Deer|Walk|Back|167|Deer_40|Deer Legs_40|Deer Tail_40|Deer Back_40|Deer Face_40|Deer Ears_40|Deer Eyes_40
+Deer|Walk|Back|167|Deer_41|Deer Legs_41|Deer Tail_41|Deer Back_41|Deer Face_41|Deer Ears_41|Deer Eyes_41
+Deer|Walk|Back|17|Deer_42|Deer Legs_42|Deer Tail_42|Deer Back_42|Deer Face_42|Deer Ears_42|Deer Eyes_42
+Duck|Idle|Front|517|Duck _16|Duck Legs_16|Duck Tail_16|Duck Back_16|Duck Face_16|Duck Tail_19|Duck Eyes_16
+Duck|Idle|Front|917|Duck _17|Duck Legs_17|Duck Tail_17|Duck Back_17|Duck Face_17|Duck Tail_19|Duck Eyes_17
+Duck|Idle|Front|17|Duck _18|Duck Legs_18|Duck Tail_18|Duck Back_18|Duck Face_18|Duck Tail_19|Duck Eyes_18
+Duck|Idle|Left|517|Duck _0|Duck Legs_0|Duck Tail_0|Duck Back_0|Duck Face_0|Duck Tail_19|Duck Eyes_0
+Duck|Idle|Left|917|Duck _1|Duck Legs_1|Duck Tail_1|Duck Back_1|Duck Face_1|Duck Tail_19|Duck Eyes_1
+Duck|Idle|Left|17|Duck _2|Duck Legs_2|Duck Tail_2|Duck Back_2|Duck Face_2|Duck Tail_19|Duck Eyes_2
+Duck|Idle|Right|517|Duck _8|Duck Legs_8|Duck Tail_8|Duck Back_8|Duck Face_8|Duck Tail_19|Duck Eyes_8
+Duck|Idle|Right|917|Duck _9|Duck Legs_9|Duck Tail_9|Duck Back_9|Duck Face_9|Duck Tail_19|Duck Eyes_9
+Duck|Idle|Right|17|Duck _10|Duck Legs_10|Duck Tail_10|Duck Back_10|Duck Face_10|Duck Tail_19|Duck Eyes_10
+Duck|Idle|Back|517|Duck _24|Duck Legs_24|Duck Tail_24|Duck Back_24|Duck Face_24|Duck Tail_19|Duck Eyes_24
+Duck|Idle|Back|917|Duck _25|Duck Legs_25|Duck Tail_25|Duck Back_25|Duck Face_25|Duck Tail_19|Duck Eyes_25
+Duck|Idle|Back|17|Duck _26|Duck Legs_26|Duck Tail_26|Duck Back_26|Duck Face_26|Duck Tail_19|Duck Eyes_26
+Duck|Rest|Front|1033|Duck sleep (1)_0|Cow Eyes (1)_34|Duck tail sleep_0|Duck back sleep_0|Duck face sleep_0|Cow Eyes (1)_34|Duck eyes sleep_0
+Duck|Rest|Front|1000|Duck sleep (1)_1|Cow Eyes (1)_34|Duck tail sleep_0|Duck back sleep_0|Duck face sleep_0|Cow Eyes (1)_34|Duck eyes sleep_0
+Duck|Rest|Front|17|Duck sleep (1)_0|Cow Eyes (1)_34|Duck tail sleep_0|Duck back sleep_0|Duck face sleep_0|Cow Eyes (1)_34|Duck eyes sleep_0
+Duck|Walk|Front|117|Duck _19|Duck Legs_19|Duck Tail_19|Duck Back_19|Duck Face_19|Duck Tail_19|Duck Eyes_19
+Duck|Walk|Front|133|Duck _20|Duck Legs_20|Duck Tail_20|Duck Back_20|Duck Face_20|Duck Tail_19|Duck Eyes_20
+Duck|Walk|Front|133|Duck _21|Duck Legs_21|Duck Tail_21|Duck Back_21|Duck Face_21|Duck Tail_19|Duck Eyes_21
+Duck|Walk|Front|133|Duck _22|Duck Legs_22|Duck Tail_22|Duck Back_22|Duck Face_22|Duck Tail_19|Duck Eyes_22
+Duck|Walk|Front|17|Duck _23|Duck Legs_23|Duck Tail_23|Duck Back_23|Duck Face_23|Duck Tail_19|Duck Eyes_23
+Duck|Walk|Left|117|Duck _3|Duck Legs_3|Duck Tail_3|Duck Back_3|Duck Face_3|Duck Tail_19|Duck Eyes_3
+Duck|Walk|Left|133|Duck _4|Duck Legs_4|Duck Tail_4|Duck Back_4|Duck Face_4|Duck Tail_19|Duck Eyes_4
+Duck|Walk|Left|133|Duck _5|Duck Legs_5|Duck Tail_5|Duck Back_5|Duck Face_5|Duck Tail_19|Duck Eyes_5
+Duck|Walk|Left|133|Duck _6|Duck Legs_6|Duck Tail_6|Duck Back_6|Duck Face_6|Duck Tail_19|Duck Eyes_6
+Duck|Walk|Left|17|Duck _7|Duck Legs_7|Duck Tail_7|Duck Back_7|Duck Face_7|Duck Tail_19|Duck Eyes_7
+Duck|Walk|Right|117|Duck _11|Duck Legs_11|Duck Tail_11|Duck Back_11|Duck Face_11|Duck Tail_19|Duck Eyes_11
+Duck|Walk|Right|133|Duck _12|Duck Legs_12|Duck Tail_12|Duck Back_12|Duck Face_12|Duck Tail_19|Duck Eyes_12
+Duck|Walk|Right|133|Duck _13|Duck Legs_13|Duck Tail_13|Duck Back_13|Duck Face_13|Duck Tail_19|Duck Eyes_13
+Duck|Walk|Right|133|Duck _14|Duck Legs_14|Duck Tail_14|Duck Back_14|Duck Face_14|Duck Tail_19|Duck Eyes_14
+Duck|Walk|Right|17|Duck _15|Duck Legs_15|Duck Tail_15|Duck Back_15|Duck Face_15|Duck Tail_19|Duck Eyes_15
+Duck|Walk|Back|117|Duck _27|Duck Legs_27|Duck Tail_27|Duck Back_27|Duck Face_27|Duck Tail_19|Duck Eyes_27
+Duck|Walk|Back|133|Duck _28|Duck Legs_28|Duck Tail_28|Duck Back_28|Duck Face_28|Duck Tail_19|Duck Eyes_28
+Duck|Walk|Back|133|Duck _29|Duck Legs_29|Duck Tail_29|Duck Back_29|Duck Face_29|Duck Tail_19|Duck Eyes_29
+Duck|Walk|Back|133|Duck _30|Duck Legs_30|Duck Tail_30|Duck Back_30|Duck Face_30|Duck Tail_19|Duck Eyes_30
+Duck|Walk|Back|17|Duck _31|Duck Legs_31|Duck Tail_31|Duck Back_31|Duck Face_31|Duck Tail_19|Duck Eyes_31
+Fish|Idle|Front|17|Fish Shadow (2)_6|FishForwardLegs_0|FishForwardTail_0|FishForwardBack_0|FishForwardFace_0||FishForwardEyes_0
+Fish|Idle|Left|17|Fish Shadow (2)_0|FishLegs_0|FishTail_0|FishBack_0|FishFace_0||FishEyes_0
+Fish|Idle|Right|17|Fish Shadow (2)_3|FishLegs_3|FishTail_3|FishBack_3|FishFace_3||FishEyes_3
+Fish|Idle|Back|17|Fish Shadow (2)_10|FishForwardLegs_4|FishForwardTail_4|FishForwardBack_4|FishForwardFace_4||FishForwardEyes_4
+Fish|Swim|Front|133|Fish Shadow (2)_6|FishForwardLegs_0|FishForwardTail_0|FishForwardBack_0|FishForwardFace_0||FishForwardEyes_0
+Fish|Swim|Front|17|Fish Shadow (2)_6|FishForwardLegs_1|FishForwardTail_1|FishForwardBack_1|FishForwardFace_1||FishForwardEyes_1
+Fish|Swim|Front|133|Fish Shadow (2)_7|FishForwardLegs_1|FishForwardTail_1|FishForwardBack_1|FishForwardFace_1||FishForwardEyes_1
+Fish|Swim|Front|133|Fish Shadow (2)_8|FishForwardLegs_2|FishForwardTail_2|FishForwardBack_2|FishForwardFace_2||FishForwardEyes_2
+Fish|Swim|Front|17|Fish Shadow (2)_8|FishForwardLegs_3|FishForwardTail_3|FishForwardBack_3|FishForwardFace_3||FishForwardEyes_3
+Fish|Swim|Front|117|Fish Shadow (2)_9|FishForwardLegs_3|FishForwardTail_3|FishForwardBack_3|FishForwardFace_3||FishForwardEyes_3
+Fish|Swim|Left|200|Fish Shadow (2)_0|FishLegs_0|FishTail_0|FishBack_0|FishFace_0||FishEyes_0
+Fish|Swim|Left|183|Fish Shadow (2)_1|FishLegs_1|FishTail_1|FishBack_1|FishFace_1||FishEyes_1
+Fish|Swim|Left|183|Fish Shadow (2)_0|FishLegs_0|FishTail_0|FishBack_0|FishFace_0||FishEyes_0
+Fish|Swim|Left|183|Fish Shadow (2)_2|FishLegs_2|FishTail_2|FishBack_2|FishFace_2||FishEyes_2
+Fish|Swim|Right|200|Fish Shadow (2)_3|FishLegs_3|FishTail_3|FishBack_3|FishFace_3||FishEyes_3
+Fish|Swim|Right|183|Fish Shadow (2)_4|FishLegs_4|FishTail_4|FishBack_4|FishFace_4||FishEyes_4
+Fish|Swim|Right|183|Fish Shadow (2)_3|FishLegs_3|FishTail_3|FishBack_3|FishFace_3||FishEyes_3
+Fish|Swim|Right|200|Fish Shadow (2)_5|FishLegs_5|FishTail_5|FishBack_5|FishFace_5||FishEyes_5
+Fish|Swim|Back|133|Fish Shadow (2)_10|FishForwardLegs_4|FishForwardTail_4|FishForwardBack_4|FishForwardFace_4||FishForwardEyes_4
+Fish|Swim|Back|150|Fish Shadow (2)_11|FishForwardLegs_5|FishTail_11|FishForwardBack_5|FishForwardFace_5||FishForwardEyes_5
+Fish|Swim|Back|133|Fish Shadow (2)_12|FishForwardLegs_6|FishTail_12|FishForwardBack_6|FishForwardFace_6||FishForwardEyes_6
+Fish|Swim|Back|133|Fish Shadow (2)_13|FishForwardLegs_7|FishTail_13|FishForwardBack_7|FishForwardFace_7||FishForwardEyes_7
+Frog|Idle|Front|517|Frog (1)_0|Frog Mask (1)_0|Frog Star_0|Frog Belly_0|Frog Mask_0|Frog Mask_35|Frog Eyes_0
+Frog|Idle|Front|917|Frog (1)_1|Frog Mask (1)_1|Frog Star_0|Frog Belly_1|Frog Mask_1|Frog Mask_35|Frog Eyes_1
+Frog|Idle|Front|17|Frog (1)_2|Frog Mask (1)_2|Frog Star_0|Frog Belly_2|Frog Mask_2|Frog Mask_35|Frog Eyes_2
+Frog|Idle|Left|517|Frog (1)_17|Frog Mask (1)_17|Frog Star_0|Frog Belly_17|Frog Mask_17|Frog Mask_35|Frog Eyes_17
+Frog|Idle|Left|917|Frog (1)_18|Frog Mask (1)_18|Frog Star_0|Frog Belly_18|Frog Mask_18|Frog Mask_35|Frog Eyes_18
+Frog|Idle|Left|17|Frog (1)_19|Frog Mask (1)_19|Frog Star_0|Frog Belly_19|Frog Mask_19|Frog Mask_35|Frog Eyes_19
+Frog|Idle|Right|517|Frog (1)_8|Frog Mask (1)_8|Frog Star_0|Frog Belly_8|Frog Mask_8|Frog Mask_35|Frog Eyes_8
+Frog|Idle|Right|917|Frog (1)_9|Frog Mask (1)_9|Frog Star_0|Frog Belly_9|Frog Mask_9|Frog Mask_35|Frog Eyes_9
+Frog|Idle|Right|17|Frog (1)_10|Frog Mask (1)_10|Frog Star_0|Frog Belly_10|Frog Mask_10|Frog Mask_35|Frog Eyes_10
+Frog|Idle|Back|517|Frog (1)_26|Frog Mask (1)_26|Frog Star_0|Frog Belly_26|Frog Mask_26|Frog Mask_35|Frog Eyes_26
+Frog|Idle|Back|917|Frog (1)_27|Frog Mask (1)_27|Frog Star_0|Frog Belly_27|Frog Mask_27|Frog Mask_35|Frog Eyes_27
+Frog|Idle|Back|17|Frog (1)_28|Frog Mask (1)_28|Frog Star_0|Frog Belly_28|Frog Mask_28|Frog Mask_35|Frog Eyes_28
+Frog|Rest|Front|1033|Frog sleep (1)_0|Frog legs sleep-2.png_0|Cow Eyes (1)_41|Frog belly sleep-2.png_0|Frog mask sleep-2.png_0|Cow Eyes (1)_41|Frog eyes sleep_0
+Frog|Rest|Front|1000|Frog sleep (1)_1|Frog legs sleep-2.png_0|Cow Eyes (1)_41|Frog belly sleep-2.png_0|Frog mask sleep-2.png_0|Cow Eyes (1)_41|Frog eyes sleep_0
+Frog|Rest|Front|17|Frog sleep (1)_0|Frog legs sleep-2.png_0|Cow Eyes (1)_41|Frog belly sleep-2.png_0|Frog mask sleep-2.png_0|Cow Eyes (1)_41|Frog eyes sleep_0
+Frog|Walk|Front|133|Frog (1)_3|Frog Mask (1)_3|Frog Star_0|Frog Belly_3|Frog Mask_3|Frog Mask_35|Frog Eyes_3
+Frog|Walk|Front|117|Frog (1)_4|Frog Mask (1)_4|Frog Star_0|Frog Belly_4|Frog Mask_4|Frog Mask_35|Frog Eyes_4
+Frog|Walk|Front|183|Frog (1)_5|Frog Mask (1)_5|Frog Star_0|Frog Belly_5|Frog Mask_5|Frog Mask_35|Frog Eyes_5
+Frog|Walk|Front|133|Frog (1)_6|Frog Mask (1)_6|Frog Star_0|Frog Belly_6|Frog Mask_6|Frog Mask_35|Frog Eyes_6
+Frog|Walk|Front|17|Frog (1)_7|Frog Mask (1)_7|Frog Star_0|Frog Belly_7|Frog Mask_7|Frog Mask_35|Frog Eyes_7
+Frog|Walk|Left|117|Frog (1)_20|Frog Mask (1)_20|Frog Star_0|Frog Belly_20|Frog Mask_20|Frog Mask_35|Frog Eyes_20
+Frog|Walk|Left|117|Frog (1)_21|Frog Mask (1)_21|Frog Star_0|Frog Belly_21|Frog Mask_21|Frog Mask_35|Frog Eyes_21
+Frog|Walk|Left|117|Frog (1)_22|Frog Mask (1)_22|Frog Star_0|Frog Belly_22|Frog Mask_22|Frog Mask_35|Frog Eyes_22
+Frog|Walk|Left|233|Frog (1)_23|Frog Mask (1)_23|Frog Star_0|Frog Belly_23|Frog Mask_23|Frog Mask_35|Frog Eyes_23
+Frog|Walk|Left|117|Frog (1)_24|Frog Mask (1)_24|Frog Star_0|Frog Belly_24|Frog Mask_24|Frog Mask_35|Frog Eyes_24
+Frog|Walk|Left|17|Frog (1)_25|Frog Mask (1)_25|Frog Star_0|Frog Belly_25|Frog Mask_25|Frog Mask_35|Frog Eyes_25
+Frog|Walk|Right|117|Frog (1)_11|Frog Mask (1)_11|Frog Star_0|Frog Belly_11|Frog Mask_11|Frog Mask_35|Frog Eyes_11
+Frog|Walk|Right|117|Frog (1)_12|Frog Mask (1)_12|Frog Star_0|Frog Belly_12|Frog Mask_12|Frog Mask_35|Frog Eyes_12
+Frog|Walk|Right|117|Frog (1)_13|Frog Mask (1)_13|Frog Star_0|Frog Belly_13|Frog Mask_13|Frog Mask_35|Frog Eyes_13
+Frog|Walk|Right|233|Frog (1)_14|Frog Mask (1)_14|Frog Star_0|Frog Belly_14|Frog Mask_14|Frog Mask_35|Frog Eyes_14
+Frog|Walk|Right|117|Frog (1)_15|Frog Mask (1)_15|Frog Star_0|Frog Belly_15|Frog Mask_15|Frog Mask_35|Frog Eyes_15
+Frog|Walk|Right|17|Frog (1)_16|Frog Mask (1)_16|Frog Star_0|Frog Belly_16|Frog Mask_16|Frog Mask_35|Frog Eyes_16
+Frog|Walk|Back|117|Frog (1)_29|Frog Mask (1)_29|Frog Star_0|Frog Belly_29|Frog Mask_29|Frog Mask_35|Frog Eyes_29
+Frog|Walk|Back|117|Frog (1)_30|Frog Mask (1)_30|Frog Star_0|Frog Belly_30|Frog Mask_30|Frog Mask_35|Frog Eyes_30
+Frog|Walk|Back|117|Frog (1)_31|Frog Mask (1)_31|Frog Star_0|Frog Belly_31|Frog Mask_31|Frog Mask_35|Frog Eyes_31
+Frog|Walk|Back|233|Frog (1)_32|Frog Mask (1)_32|Frog Star_0|Frog Belly_32|Frog Mask_32|Frog Mask_35|Frog Eyes_32
+Frog|Walk|Back|117|Frog (1)_33|Frog Mask (1)_33|Frog Star_0|Frog Belly_33|Frog Mask_33|Frog Mask_35|Frog Eyes_33
+Frog|Walk|Back|17|Frog (1)_34|Frog Mask (1)_34|Frog Star_0|Frog Belly_34|Frog Mask_34|Frog Mask_35|Frog Eyes_34
+Sheep|Idle|Front|600|Sheep Body_18|Sheep Legs_18|Sheep Tail_18|Sheep Back_18|SheepFace_18|Sheep Ears_18|Sheep Eyes_18
+Sheep|Idle|Front|167|Sheep Body_19|Sheep Legs_19|Sheep Tail_19|Sheep Back_19|SheepFace_19|Sheep Ears_19|Sheep Eyes_19
+Sheep|Idle|Front|600|Sheep Body_20|Sheep Legs_20|Sheep Tail_20|Sheep Back_20|SheepFace_20|Sheep Ears_20|Sheep Eyes_20
+Sheep|Idle|Front|17|Sheep Body_21|Sheep Legs_21|Sheep Tail_21|Sheep Back_21|SheepFace_21|Sheep Ears_21|Sheep Eyes_21
+Sheep|Idle|Left|600|Sheep Body_0|Sheep Legs_0|Sheep Tail_0|Sheep Back_0|SheepFace_0|Sheep Ears_0|Sheep Eyes_0
+Sheep|Idle|Left|167|Sheep Body_1|Sheep Legs_1|Sheep Tail_1|Sheep Back_1|SheepFace_1|Sheep Ears_1|Sheep Eyes_1
+Sheep|Idle|Left|600|Sheep Body_2|Sheep Legs_2|Sheep Tail_2|Sheep Back_2|SheepFace_2|Sheep Ears_2|Sheep Eyes_2
+Sheep|Idle|Left|17|Sheep Body_0|Sheep Legs_3|Sheep Tail_3|Sheep Back_3|SheepFace_3|Sheep Ears_3|Sheep Eyes_3
+Sheep|Idle|Right|600|Sheep Body_9|Sheep Legs_9|Sheep Tail_9|Sheep Back_9|SheepFace_9|Sheep Ears_9|Sheep Eyes_9
+Sheep|Idle|Right|167|Sheep Body_10|Sheep Legs_10|Sheep Tail_10|Sheep Back_10|SheepFace_10|Sheep Ears_10|Sheep Eyes_10
+Sheep|Idle|Right|600|Sheep Body_11|Sheep Legs_11|Sheep Tail_11|Sheep Back_11|SheepFace_11|Sheep Ears_11|Sheep Eyes_11
+Sheep|Idle|Right|17|Sheep Body_12|Sheep Legs_12|Sheep Tail_12|Sheep Back_12|SheepFace_12|Sheep Ears_12|Sheep Eyes_12
+Sheep|Idle|Back|600|Sheep Body_27|Sheep Legs_27|Sheep Tail_27|Sheep Back_27|SheepFace_27|Sheep Ears_27|Sheep Eyes_27
+Sheep|Idle|Back|167|Sheep Body_28|Sheep Legs_28|Sheep Tail_28|Sheep Back_28|SheepFace_28|Sheep Ears_28|Sheep Eyes_28
+Sheep|Idle|Back|600|Sheep Body_29|Sheep Legs_29|Sheep Tail_29|Sheep Back_29|SheepFace_29|Sheep Ears_29|Sheep Eyes_29
+Sheep|Idle|Back|17|Sheep Body_30|Sheep Legs_30|Sheep Tail_30|Sheep Back_30|SheepFace_30|Sheep Ears_30|Sheep Eyes_30
+Sheep|Rest|Front|17|Sheep sleep_0|Cow Eyes (1)_41|Sheep  tail clone-2.png_0|Sheep  back clone_0|Sheep  face clone_0|Sheep  ears clone-2.png_0|Sheep  eyes clone-2.png_0
+Sheep|Rest|Front|1000|Sheep  clone_0|Cow Eyes (1)_41|Sheep  tail clone-2.png_0|Sheep  back clone_0|Sheep  face clone_0|Sheep  ears clone-2.png_0|Sheep  eyes clone-2.png_0
+Sheep|Rest|Front|1017|Sheep sleep_1|Cow Eyes (1)_41|Sheep  tail clone-2.png_0|Sheep  back clone_0|Sheep  face clone_0|Sheep  ears clone-2.png_0|Sheep  eyes clone-2.png_0
+Sheep|Rest|Front|17|Sheep sleep_0|Cow Eyes (1)_41|Sheep  tail clone-2.png_0|Sheep  back clone_0|Sheep  face clone_0|Sheep  ears clone-2.png_0|Sheep  eyes clone-2.png_0
+Sheep|Walk|Front|150|Sheep Body_22|Sheep Legs_22|Sheep Tail_22|Sheep Back_22|SheepFace_22|Sheep Ears_22|Sheep Eyes_22
+Sheep|Walk|Front|150|Sheep Body_23|Sheep Legs_23|Sheep Tail_23|Sheep Back_23|SheepFace_23|Sheep Ears_23|Sheep Eyes_23
+Sheep|Walk|Front|150|Sheep Body_24|Sheep Legs_24|Sheep Tail_24|Sheep Back_24|SheepFace_24|Sheep Ears_24|Sheep Eyes_24
+Sheep|Walk|Front|167|Sheep Body_25|Sheep Legs_25|Sheep Tail_25|Sheep Back_25|SheepFace_25|Sheep Ears_25|Sheep Eyes_25
+Sheep|Walk|Front|17|Sheep Body_26|Sheep Legs_26|Sheep Tail_26|Sheep Back_26|SheepFace_26|Sheep Ears_26|Sheep Eyes_26
+Sheep|Walk|Left|150|Sheep Body_4|Sheep Legs_4|Sheep Tail_4|Sheep Back_4|SheepFace_4|Sheep Ears_4|Sheep Eyes_4
+Sheep|Walk|Left|150|Sheep Body_5|Sheep Legs_5|Sheep Tail_5|Sheep Back_5|SheepFace_5|Sheep Ears_5|Sheep Eyes_5
+Sheep|Walk|Left|150|Sheep Body_6|Sheep Legs_6|Sheep Tail_6|Sheep Back_6|SheepFace_6|Sheep Ears_6|Sheep Eyes_6
+Sheep|Walk|Left|167|Sheep Body_7|Sheep Legs_7|Sheep Tail_7|Sheep Back_7|SheepFace_7|Sheep Ears_7|Sheep Eyes_7
+Sheep|Walk|Left|17|Sheep Body_8|Sheep Legs_8|Sheep Tail_8|Sheep Back_8|SheepFace_8|Sheep Ears_8|Sheep Eyes_8
+Sheep|Walk|Right|150|Sheep Body_13|Sheep Legs_13|Sheep Tail_13|Sheep Back_13|SheepFace_13|Sheep Ears_13|Sheep Eyes_13
+Sheep|Walk|Right|150|Sheep Body_14|Sheep Legs_14|Sheep Tail_14|Sheep Back_14|SheepFace_14|Sheep Ears_14|Sheep Eyes_14
+Sheep|Walk|Right|150|Sheep Body_15|Sheep Legs_15|Sheep Tail_15|Sheep Back_15|SheepFace_15|Sheep Ears_15|Sheep Eyes_15
+Sheep|Walk|Right|167|Sheep Body_16|Sheep Legs_16|Sheep Tail_16|Sheep Back_16|SheepFace_16|Sheep Ears_16|Sheep Eyes_16
+Sheep|Walk|Right|17|Sheep Body_17|Sheep Legs_17|Sheep Tail_17|Sheep Back_17|SheepFace_17|Sheep Ears_17|Sheep Eyes_17
+Sheep|Walk|Back|150|Sheep Body_31|Sheep Legs_31|Sheep Tail_31|Sheep Back_31|SheepFace_31|Sheep Ears_31|Sheep Eyes_31
+Sheep|Walk|Back|150|Sheep Body_32|Sheep Legs_32|Sheep Tail_32|Sheep Back_32|SheepFace_32|Sheep Ears_32|Sheep Eyes_32
+Sheep|Walk|Back|150|Sheep Body_33|Sheep Legs_33|Sheep Tail_33|Sheep Back_33|SheepFace_33|Sheep Ears_33|Sheep Eyes_33
+Sheep|Walk|Back|167|Sheep Body_34|Sheep Legs_34|Sheep Tail_34|Sheep Back_34|SheepFace_34|Sheep Ears_34|Sheep Eyes_34
+Sheep|Walk|Back|17|Sheep Body_35|Sheep Legs_35|Sheep Tail_35|Sheep Back_35|SheepFace_35|Sheep Ears_35|Sheep Eyes_35
+Goose|Idle|Front|517|Goose_24|Goose Legs_24|Goose Tail_24|Goose Back_24|Goose Face_24||Goose Eyes_24
+Goose|Idle|Front|917|Goose_25|Goose Legs_25|Goose Tail_25|Goose Back_25|Goose Face_25||Goose Eyes_25
+Goose|Idle|Front|17|Goose_26|Goose Legs_26|Goose Tail_26|Goose Back_26|Goose Face_26||Goose Eyes_26
+Goose|Idle|Left|517|Goose_0|Goose Legs_0|Goose Tail_0|Goose Back_0|Goose Face_0||Goose Eyes_0
+Goose|Idle|Left|917|Goose_1|Goose Legs_1|Goose Tail_1|Goose Back_1|Goose Face_1||Goose Eyes_1
+Goose|Idle|Left|17|Goose_2|Goose Legs_2|Goose Tail_2|Goose Back_2|Goose Face_2||Goose Eyes_2
+Goose|Idle|Right|517|Goose_12|Goose Legs_12|Goose Tail_12|Goose Back_12|Goose Face_12||Goose Eyes_12
+Goose|Idle|Right|917|Goose_13|Goose Legs_13|Goose Tail_13|Goose Back_13|Goose Face_13||Goose Eyes_13
+Goose|Idle|Right|17|Goose_14|Goose Legs_14|Goose Tail_14|Goose Back_14|Goose Face_14||Goose Eyes_14
+Goose|Idle|Back|517|Goose_32|Goose Legs_32|Goose Tail_32|Goose Back_32|Goose Face_32||Goose Eyes_32
+Goose|Idle|Back|917|Goose_33|Goose Legs_33|Goose Tail_33|Goose Back_33|Goose Face_33||Goose Eyes_33
+Goose|Idle|Back|17|Goose_34|Goose Legs_34|Goose Tail_34|Goose Back_34|Goose Face_34||Goose Eyes_34
+Goose|Rest|Front|1017|Rest Goose Body 1_0|vet (1)_45|goose sleeping (1)_0|goose sleeping (4)_0|goose sleeping (2)_0||goose sleeping (3)_0
+Goose|Rest|Front|1017|Rest Goose Body 1_1|vet (1)_45|goose sleeping (1)_1|goose sleeping (4)_1|goose sleeping (2)_1||goose sleeping (3)_1
+Goose|Rest|Front|17|Rest Goose Body 1_0|vet (1)_45|goose sleeping (1)_0|goose sleeping (4)_0|goose sleeping (2)_0||goose sleeping (3)_0
+Goose|Walk|Front|117|Goose_27|Goose Legs_27|Goose Tail_27|Goose Back_27|Goose Face_27||Goose Eyes_27
+Goose|Walk|Front|117|Goose_28|Goose Legs_28|Goose Tail_28|Goose Back_28|Goose Face_28||Goose Eyes_28
+Goose|Walk|Front|133|Goose_29|Goose Legs_29|Goose Tail_29|Goose Back_29|Goose Face_29||Goose Eyes_29
+Goose|Walk|Front|117|Goose_30|Goose Legs_30|Goose Tail_30|Goose Back_30|Goose Face_30||Goose Eyes_30
+Goose|Walk|Front|17|Goose_31|Goose Legs_31|Goose Tail_31|Goose Back_31|Goose Face_31||Goose Eyes_31
+Goose|Walk|Left|67|Goose_3|Goose Legs_3|Goose Tail_3|Goose Back_3|Goose Face_3||Goose Eyes_3
+Goose|Walk|Left|67|Goose_4|Goose Legs_4|Goose Tail_4|Goose Back_4|Goose Face_4||Goose Eyes_4
+Goose|Walk|Left|67|Goose_5|Goose Legs_5|Goose Tail_5|Goose Back_5|Goose Face_5||Goose Eyes_5
+Goose|Walk|Left|50|Goose_6|Goose Legs_6|Goose Tail_6|Goose Back_6|Goose Face_6||Goose Eyes_6
+Goose|Walk|Left|83|Goose_7|Goose Legs_7|Goose Tail_7|Goose Back_7|Goose Face_7||Goose Eyes_7
+Goose|Walk|Left|83|Goose_8|Goose Legs_8|Goose Tail_8|Goose Back_8|Goose Face_8||Goose Eyes_8
+Goose|Walk|Left|50|Goose_9|Goose Legs_9|Goose Tail_9|Goose Back_9|Goose Face_9||Goose Eyes_9
+Goose|Walk|Left|50|Goose_10|Goose Legs_10|Goose Tail_10|Goose Back_10|Goose Face_10||Goose Eyes_10
+Goose|Walk|Left|17|Goose_11|Goose Legs_11|Goose Tail_11|Goose Back_11|Goose Face_11||Goose Eyes_11
+Goose|Walk|Right|67|Goose_15|Goose Legs_15|Goose Tail_15|Goose Back_15|Goose Face_15||Goose Eyes_15
+Goose|Walk|Right|67|Goose_16|Goose Legs_16|Goose Tail_16|Goose Back_16|Goose Face_16||Goose Eyes_16
+Goose|Walk|Right|67|Goose_17|Goose Legs_17|Goose Tail_17|Goose Back_17|Goose Face_17||Goose Eyes_17
+Goose|Walk|Right|50|Goose_18|Goose Legs_18|Goose Tail_18|Goose Back_18|Goose Face_18||Goose Eyes_18
+Goose|Walk|Right|83|Goose_19|Goose Legs_19|Goose Tail_19|Goose Back_19|Goose Face_19||Goose Eyes_19
+Goose|Walk|Right|83|Goose_20|Goose Legs_20|Goose Tail_20|Goose Back_20|Goose Face_20||Goose Eyes_20
+Goose|Walk|Right|50|Goose_21|Goose Legs_21|Goose Tail_21|Goose Back_21|Goose Face_21||Goose Eyes_21
+Goose|Walk|Right|50|Goose_22|Goose Legs_22|Goose Tail_22|Goose Back_22|Goose Face_22||Goose Eyes_22
+Goose|Walk|Right|17|Goose_23|Goose Legs_23|Goose Tail_23|Goose Back_23|Goose Face_23||Goose Eyes_23
+Goose|Walk|Back|117|Goose_35|Goose Legs_35|Goose Tail_35|Goose Back_35|Goose Face_35||Goose Eyes_35
+Goose|Walk|Back|117|Goose_36|Goose Legs_36|Goose Tail_36|Goose Back_36|Goose Face_36||Goose Eyes_36
+Goose|Walk|Back|133|Goose_37|Goose Legs_37|Goose Tail_37|Goose Back_37|Goose Face_37||Goose Eyes_37
+Goose|Walk|Back|117|Goose_38|Goose Legs_38|Goose Tail_38|Goose Back_38|Goose Face_38||Goose Eyes_38
+Goose|Walk|Back|17|Goose_39|Goose Legs_39|Goose Tail_39|Goose Back_39|Goose Face_39||Goose Eyes_39
+GuineaPig|Idle|Front|667|Guinea Pig_15|Guinea Legs_15|Rabbit Face_20|Guinea Back_15|Guinea Face_15|Guinea Ears_15|Guinea Eyes_15
+GuineaPig|Idle|Front|583|Guinea Pig_16|Guinea Legs_16|Rabbit Face_20|Guinea Back_16|Guinea Face_16|Guinea Ears_16|Guinea Eyes_16
+GuineaPig|Idle|Front|17|Guinea Pig_17|Guinea Legs_17|Rabbit Face_20|Guinea Back_17|Guinea Face_17|Guinea Ears_17|Guinea Eyes_17
+GuineaPig|Idle|Left|667|Guinea Pig_9|Guinea Legs_9|Rabbit Face_20|Guinea Back_9|Guinea Face_9|Guinea Ears_9|Guinea Eyes_9
+GuineaPig|Idle|Left|583|Guinea Pig_10|Guinea Legs_10|Rabbit Face_20|Guinea Back_10|Guinea Face_10|Guinea Ears_10|Guinea Eyes_10
+GuineaPig|Idle|Left|17|Guinea Pig_11|Guinea Legs_11|Rabbit Face_20|Guinea Back_11|Guinea Face_11|Guinea Ears_11|Guinea Eyes_11
+GuineaPig|Idle|Right|667|Guinea Pig_3|Guinea Legs_3|Rabbit Face_20|Guinea Back_3|Guinea Face_3|Guinea Ears_3|Guinea Eyes_3
+GuineaPig|Idle|Right|583|Guinea Pig_4|Guinea Legs_4|Rabbit Face_20|Guinea Back_4|Guinea Face_4|Guinea Ears_4|Guinea Eyes_4
+GuineaPig|Idle|Right|17|Guinea Pig_5|Guinea Legs_5|Rabbit Face_20|Guinea Back_5|Guinea Face_5|Guinea Ears_5|Guinea Eyes_5
+GuineaPig|Idle|Back|667|Guinea Pig_23|Guinea Legs_23|Rabbit Face_20|Guinea Back_23|Guinea Face_23|Guinea Ears_23|Guinea Eyes_23
+GuineaPig|Idle|Back|583|Guinea Pig_24|Guinea Legs_24|Rabbit Face_20|Guinea Back_24|Guinea Face_24|Guinea Ears_24|Guinea Eyes_24
+GuineaPig|Idle|Back|17|Guinea Pig_25|Guinea Legs_25|Rabbit Face_20|Guinea Back_25|Guinea Face_25|Guinea Ears_25|Guinea Eyes_25
+GuineaPig|Rest|Front|1033|Guinea Pig_0|Guinea Legs_0|Llama - Face_9|Guinea Back_0|Guinea Face_0|Guinea Ears_0|Guinea Eyes_0
+GuineaPig|Rest|Front|1000|Guinea Pig_1|Guinea Legs_1|Llama - Face_9|Guinea Back_1|Guinea Face_1|Guinea Ears_1|Guinea Eyes_1
+GuineaPig|Rest|Front|17|Guinea Pig_2|Guinea Legs_2|Llama - Face_9|Guinea Back_2|Guinea Face_2|Guinea Ears_2|Guinea Eyes_2
+GuineaPig|Walk|Front|117|Guinea Pig_18|Guinea Legs_18|Rabbit Face_20|Guinea Back_18|Guinea Face_18|Guinea Ears_18|Guinea Eyes_18
+GuineaPig|Walk|Front|133|Guinea Pig_19|Guinea Legs_19|Rabbit Face_20|Guinea Back_19|Guinea Face_19|Guinea Ears_19|Guinea Eyes_19
+GuineaPig|Walk|Front|133|Guinea Pig_20|Guinea Legs_20|Rabbit Face_20|Guinea Back_20|Guinea Face_20|Guinea Ears_20|Guinea Eyes_20
+GuineaPig|Walk|Front|133|Guinea Pig_21|Guinea Legs_21|Rabbit Face_20|Guinea Back_21|Guinea Face_21|Guinea Ears_21|Guinea Eyes_21
+GuineaPig|Walk|Front|17|Guinea Pig_22|Guinea Legs_22|Rabbit Face_20|Guinea Back_22|Guinea Face_22|Guinea Ears_22|Guinea Eyes_22
+GuineaPig|Walk|Left|150|Guinea Pig_12|Guinea Legs_12|Rabbit Face_20|Guinea Back_12|Guinea Face_12|Guinea Ears_12|Guinea Eyes_12
+GuineaPig|Walk|Left|150|Guinea Pig_13|Guinea Legs_13|Rabbit Face_20|Guinea Back_13|Guinea Face_13|Guinea Ears_13|Guinea Eyes_13
+GuineaPig|Walk|Left|17|Guinea Pig_12|Guinea Legs_14|Rabbit Face_20|Guinea Back_14|Guinea Face_14|Guinea Ears_14|Guinea Eyes_14
+GuineaPig|Walk|Right|150|Guinea Pig_6|Guinea Legs_6|Rabbit Face_20|Guinea Back_6|Guinea Face_6|Guinea Ears_6|Guinea Eyes_6
+GuineaPig|Walk|Right|150|Guinea Pig_7|Guinea Legs_7|Rabbit Face_20|Guinea Back_7|Guinea Face_7|Guinea Ears_7|Guinea Eyes_7
+GuineaPig|Walk|Right|17|Guinea Pig_8|Guinea Legs_8|Rabbit Face_20|Guinea Back_8|Guinea Face_8|Guinea Ears_8|Guinea Eyes_8
+GuineaPig|Walk|Back|117|Guinea Pig_26|Guinea Legs_26|Rabbit Face_20|Guinea Back_26|Guinea Face_26|Guinea Ears_26|Guinea Eyes_26
+GuineaPig|Walk|Back|133|Guinea Pig_27|Guinea Legs_27|Rabbit Face_20|Guinea Back_27|Guinea Face_27|Guinea Ears_27|Guinea Eyes_27
+GuineaPig|Walk|Back|133|Guinea Pig_28|Guinea Legs_28|Rabbit Face_20|Guinea Back_28|Guinea Face_28|Guinea Ears_28|Guinea Eyes_28
+GuineaPig|Walk|Back|133|Guinea Pig_29|Guinea Legs_29|Rabbit Face_20|Guinea Back_29|Guinea Face_29|Guinea Ears_29|Guinea Eyes_29
+GuineaPig|Walk|Back|17|Guinea Pig_30|Guinea Legs_30|Rabbit Face_20|Guinea Back_30|Guinea Face_30|Guinea Ears_30|Guinea Eyes_30
+Hedgehog|Idle|Front|1083|Hedgehog_12|Hedgehog Legs_12|Hedgehog Star_28|Hedgehog Back_12|Hedgehog Face_12|Hedgehog Ears_12|Hedgehog Eyes_12
+Hedgehog|Idle|Front|1900|Hedgehog_13|Hedgehog Legs_13|Hedgehog Star_28|Hedgehog Back_13|Hedgehog Face_13|Hedgehog Ears_13|Hedgehog Eyes_13
+Hedgehog|Idle|Front|17|Hedgehog_14|Hedgehog Legs_14|Hedgehog Star_28|Hedgehog Back_14|Hedgehog Face_14|Hedgehog Ears_14|Hedgehog Eyes_14
+Hedgehog|Idle|Left|517|Hedgehog_0|Hedgehog Legs_0|Hedgehog Star_28|Hedgehog Back_0|Hedgehog Face_0|Hedgehog Ears_0|Hedgehog Eyes_0
+Hedgehog|Idle|Left|917|Hedgehog_1|Hedgehog Legs_1|Hedgehog Star_28|Hedgehog Back_1|Hedgehog Face_1|Hedgehog Ears_1|Hedgehog Eyes_1
+Hedgehog|Idle|Left|17|Hedgehog_2|Hedgehog Legs_2|Hedgehog Star_28|Hedgehog Back_2|Hedgehog Face_2|Hedgehog Ears_2|Hedgehog Eyes_2
+Hedgehog|Idle|Right|517|Hedgehog_6|Hedgehog Legs_6|Hedgehog Star_28|Hedgehog Back_6|Hedgehog Face_6|Hedgehog Ears_6|Hedgehog Eyes_6
+Hedgehog|Idle|Right|917|Hedgehog_7|Hedgehog Legs_7|Hedgehog Star_28|Hedgehog Back_7|Hedgehog Face_7|Hedgehog Ears_7|Hedgehog Eyes_7
+Hedgehog|Idle|Right|17|Hedgehog_8|Hedgehog Legs_8|Hedgehog Star_28|Hedgehog Back_8|Hedgehog Face_8|Hedgehog Ears_8|Hedgehog Eyes_8
+Hedgehog|Idle|Back|1083|Hedgehog_20|Hedgehog Legs_20|Hedgehog Star_28|Hedgehog Back_20|Hedgehog Face_20|Hedgehog Ears_20|Hedgehog Eyes_20
+Hedgehog|Idle|Back|1900|Hedgehog_21|Hedgehog Legs_21|Hedgehog Star_28|Hedgehog Back_21|Hedgehog Face_21|Hedgehog Ears_21|Hedgehog Eyes_21
+Hedgehog|Idle|Back|17|Hedgehog_22|Hedgehog Legs_22|Hedgehog Star_28|Hedgehog Back_22|Hedgehog Face_22|Hedgehog Ears_22|Hedgehog Eyes_22
+Hedgehog|Rest|Front|1033|Hedgehog sleep (1)_0|Cow Eyes (1)_41|Llama - Face_9|Hedgehog back sleep_0|Hedgehog face sleep_0|Hedgehog eyes sleep-2.png_0|Hedgehog ear sleep_0
+Hedgehog|Rest|Front|1000|Hedgehog sleep (1)_1|Cow Eyes (1)_41|Llama - Face_9|Hedgehog back sleep_1|Hedgehog face sleep_0|Hedgehog eyes sleep-2.png_0|Hedgehog ear sleep_0
+Hedgehog|Rest|Front|17|Hedgehog sleep (1)_0|Cow Eyes (1)_41|Llama - Face_9|Hedgehog back sleep_0|Hedgehog face sleep_0|Hedgehog eyes sleep-2.png_0|Hedgehog ear sleep_0
+Hedgehog|Walk|Front|150|Hedgehog_15|Hedgehog Legs_15|Hedgehog Star_28|Hedgehog Back_15|Hedgehog Face_15|Hedgehog Ears_15|Hedgehog Eyes_15
+Hedgehog|Walk|Front|150|Hedgehog_16|Hedgehog Legs_16|Hedgehog Star_28|Hedgehog Back_16|Hedgehog Face_16|Hedgehog Ears_16|Hedgehog Eyes_16
+Hedgehog|Walk|Front|183|Hedgehog_17|Hedgehog Legs_17|Hedgehog Star_28|Hedgehog Back_17|Hedgehog Face_17|Hedgehog Ears_17|Hedgehog Eyes_17
+Hedgehog|Walk|Front|167|Hedgehog_18|Hedgehog Legs_18|Hedgehog Star_28|Hedgehog Back_18|Hedgehog Face_18|Hedgehog Ears_18|Hedgehog Eyes_18
+Hedgehog|Walk|Front|17|Hedgehog_19|Hedgehog Legs_19|Hedgehog Star_28|Hedgehog Back_19|Hedgehog Face_19|Hedgehog Ears_19|Hedgehog Eyes_19
+Hedgehog|Walk|Left|150|Hedgehog_3|Hedgehog Legs_3|Hedgehog Star_28|Hedgehog Back_3|Hedgehog Face_3|Hedgehog Ears_3|Hedgehog Eyes_3
+Hedgehog|Walk|Left|150|Hedgehog_4|Hedgehog Legs_4|Hedgehog Star_28|Hedgehog Back_4|Hedgehog Face_4|Hedgehog Ears_4|Hedgehog Eyes_4
+Hedgehog|Walk|Left|17|Hedgehog_5|Hedgehog Legs_5|Hedgehog Star_28|Hedgehog Back_5|Hedgehog Face_5|Hedgehog Ears_5|Hedgehog Eyes_5
+Hedgehog|Walk|Right|150|Hedgehog_9|Hedgehog Legs_9|Hedgehog Star_28|Hedgehog Back_9|Hedgehog Face_9|Hedgehog Ears_9|Hedgehog Eyes_9
+Hedgehog|Walk|Right|150|Hedgehog_10|Hedgehog Legs_10|Hedgehog Star_28|Hedgehog Back_10|Hedgehog Face_10|Hedgehog Ears_10|Hedgehog Eyes_10
+Hedgehog|Walk|Right|17|Hedgehog_11|Hedgehog Legs_11|Hedgehog Star_28|Hedgehog Back_11|Hedgehog Face_11|Hedgehog Ears_11|Hedgehog Eyes_11
+Hedgehog|Walk|Back|150|Hedgehog_23|Hedgehog Legs_23|Hedgehog Star_28|Hedgehog Back_23|Hedgehog Face_23|Hedgehog Ears_23|Hedgehog Eyes_23
+Hedgehog|Walk|Back|150|Hedgehog_24|Hedgehog Legs_24|Hedgehog Star_28|Hedgehog Back_24|Hedgehog Face_24|Hedgehog Ears_24|Hedgehog Eyes_24
+Hedgehog|Walk|Back|183|Hedgehog_25|Hedgehog Legs_25|Hedgehog Star_28|Hedgehog Back_25|Hedgehog Face_25|Hedgehog Ears_25|Hedgehog Eyes_25
+Hedgehog|Walk|Back|167|Hedgehog_26|Hedgehog Legs_26|Hedgehog Star_28|Hedgehog Back_26|Hedgehog Face_26|Hedgehog Ears_26|Hedgehog Eyes_26
+Hedgehog|Walk|Back|17|Hedgehog_27|Hedgehog Legs_27|Hedgehog Star_28|Hedgehog Back_27|Hedgehog Face_27|Hedgehog Ears_27|Hedgehog Eyes_27
+Horse|Eat|Front|167|Horse_3|HorseLegs_2|HorseTail_2|HorseBack_2|HorseFace_3|HorseEars_2|HorseEyes_2
+Horse|Eat|Front|167|Horse_4|HorseLegs_2|HorseTail_2|HorseBack_2|HorseFace_4|HorseEars_3|HorseEyes_2
+Horse|Eat|Front|17|Horse_3|HorseLegs_2|HorseTail_2|HorseBack_2|HorseFace_3|HorseEars_2|HorseEyes_2
+Horse|Idle|Front|1200|Horse_19|HorseLegs_19|HorseTail_19|Clear Boxes_24|HorseFace_19|HorseEars_19|HorseEyes_19
+Horse|Idle|Front|83|Horse_20|HorseLegs_19|HorseTail_20|Clear Boxes_24|HorseFace_19|HorseEars_19|HorseEyes_19
+Horse|Idle|Front|133|Horse_21|HorseLegs_19|HorseTail_21|Clear Boxes_24|HorseFace_19|HorseEars_19|HorseEyes_19
+Horse|Idle|Front|83|Horse_20|HorseLegs_19|HorseTail_20|Clear Boxes_24|HorseFace_19|HorseEars_19|HorseEyes_19
+Horse|Idle|Front|17|Horse_19|HorseLegs_19|HorseTail_19|Clear Boxes_24|HorseFace_19|HorseEars_19|HorseEyes_19
+Horse|Idle|Left|1167|Horse_12|HorseLegs_12|HorseTail_12|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|1250|Horse_14|HorseLegs_12|HorseTail_14|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|2283|Horse_12|HorseLegs_12|HorseTail_12|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|1250|Horse_14|HorseLegs_12|HorseTail_14|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|2417|Horse_12|HorseLegs_12|HorseTail_12|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|1250|Horse_14|HorseLegs_12|HorseTail_14|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|2400|Horse_12|HorseLegs_12|HorseTail_12|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|1250|Horse_14|HorseLegs_12|HorseTail_14|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|83|Horse_13|HorseLegs_12|HorseTail_13|HorseBack_14|HorseFace_12|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|750|Horse_12|HorseLegs_12|HorseTail_12|HorseBack_14|HorseFace_13|HorseEars_12|HorseEyes_12
+Horse|Idle|Left|233|HorseEatLeft_0|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_0|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_0|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_0|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_0|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_0|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_0|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_0|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|250|HorseEatLeft_0|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_0|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|233|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|200|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|217|HorseEatLeft_1|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_1|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Left|333|HorseEatLeft_2|HorseLegsEatLeft_0|HorseSpecialTail_0|HorseBackEatLeft_0|HorseFaceEatLeft_2|HorseEarsEatLeft_0|HorseEyesEatLeft_0
+Horse|Idle|Right|1167|Horse_5|HorseLegs_5|HorseTail_5|HorseBack_5|HorseFace_5|HorseEars_5|HorseEyes_5
+Horse|Idle|Right|83|Horse_6|HorseLegs_5|HorseTail_6|HorseBack_5|HorseFace_5|HorseEars_5|HorseEyes_5
+Horse|Idle|Right|1250|Horse_7|HorseLegs_5|HorseTail_7|HorseBack_5|HorseFace_5|HorseEars_5|HorseEyes_5
+Horse|Idle|Right|83|Horse_6|HorseLegs_5|HorseTail_6|HorseBack_5|HorseFace_5|HorseEars_5|HorseEyes_5
+Horse|Idle|Right|17|Horse_5|HorseLegs_5|HorseTail_5|HorseBack_5|HorseFace_5|HorseEars_5|HorseEyes_5
+Horse|Idle|Back|83|Horse_26|HorseLegs_26|HorseTail_31|HorseBack_19|Rabbit Face_20|HorseEars_26|Rabbit Face_20
+Horse|Idle|Back|1167|Horse_27|HorseLegs_27|HorseTail_27|HorseBack_19|Rabbit Face_20|HorseEars_26|Rabbit Face_20
+Horse|Idle|Back|83|Horse_26|HorseLegs_26|HorseTail_31|HorseBack_19|Rabbit Face_20|HorseEars_26|Rabbit Face_20
+Horse|Idle|Back|1067|Horse_28|HorseLegs_28|HorseTail_28|HorseBack_19|Rabbit Face_20|HorseEars_26|Rabbit Face_20
+Horse|Idle|Back|17|Horse_26|HorseLegs_26|HorseTail_31|HorseBack_19|Rabbit Face_20|HorseEars_26|Rabbit Face_20
+Horse|Rest|Front|1517|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|2967|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|3017|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|3100|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|2967|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|3017|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1483|Horse_1|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_1|HorseEyes_0
+Horse|Rest|Front|1500|Horse_0|HorseLegs_0|HorseTail_0|HorseBack_0|HorseFace_1|HorseEars_0|HorseEyes_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1650|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1483|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1783|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1650|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1483|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1633|Horse Special_0|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|1583|Horse Special_1|Horse Legs Special_0|Horse Tail Special 1_33|Horse Back Special_0|Horse Face Special_0|Horse Ears Special_0|Horse Eyes Special_0
+Horse|Rest|Front|217|Horse Special_3|Horse Legs Special_3|Horse Tail Special 1_36|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|217|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_5|Horse Legs Special_3|Horse Tail Special 1_38|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|1933|Horse Special_3|Horse Legs Special_3|Horse Tail Special 1_36|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|217|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_5|Horse Legs Special_3|Horse Tail Special 1_38|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|2200|Horse Special_3|Horse Legs Special_3|Horse Tail Special 1_36|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|217|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_5|Horse Legs Special_3|Horse Tail Special 1_38|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|200|Horse Special_4|Horse Legs Special_3|Horse Tail Special 1_37|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|1900|Horse Special_3|Horse Legs Special_3|Horse Tail Special 1_36|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Rest|Front|17|Horse Special_5|Horse Legs Special_3|Horse Tail Special 1_38|Horse Back Special_3|Horse Face Special_3|Horse Ears Special_3|Horse Eyes Special_3
+Horse|Walk|Front|117|Horse_22|HorseLegs_22|HorseTail_22|Clear Boxes_20|HorseFace_24|HorseEars_24|HorseEyes_22
+Horse|Walk|Front|133|Horse_23|HorseLegs_23|HorseTail_23|Clear Boxes_20|HorseFace_25|HorseEars_25|HorseEyes_23
+Horse|Walk|Front|133|Horse_24|HorseLegs_22|HorseTail_24|Clear Boxes_20|HorseFace_24|HorseEars_24|HorseEyes_22
+Horse|Walk|Front|117|Horse_25|HorseLegs_25|HorseTail_25|Clear Boxes_20|HorseFace_25|HorseEars_25|HorseEyes_23
+Horse|Walk|Front|17|Horse_22|HorseLegs_22|HorseTail_22|Clear Boxes_20|HorseFace_24|HorseEars_24|HorseEyes_22
+Horse|Walk|Left|133|Horse_14|HorseLegs_14|HorseTail_14|HorseBack_12|HorseFace_14|HorseEars_14|HorseEyes_14
+Horse|Walk|Left|150|Horse_15|HorseLegs_15|HorseTail_15|HorseBack_15|HorseFace_15|HorseEars_15|HorseEyes_15
+Horse|Walk|Left|150|Horse_16|HorseLegs_16|HorseTail_16|HorseBack_16|HorseFace_16|HorseEars_16|HorseEyes_16
+Horse|Walk|Left|150|Horse_17|HorseLegs_17|HorseTail_17|HorseBack_17|HorseFace_17|HorseEars_17|HorseEyes_17
+Horse|Walk|Left|150|Horse_18|HorseLegs_18|HorseTail_18|HorseBack_18|HorseFace_18|HorseEars_18|HorseEyes_18
+Horse|Walk|Left|17|Horse_14|HorseLegs_14|HorseTail_14|HorseBack_14|HorseFace_13|HorseEars_14|HorseEyes_14
+Horse|Walk|Right|133|Horse_7|HorseLegs_7|HorseTail_7|HorseBack_7|HorseFace_7|HorseEars_7|HorseEyes_7
+Horse|Walk|Right|150|Horse_8|HorseLegs_8|HorseTail_8|HorseBack_8|HorseFace_8|HorseEars_8|HorseEyes_8
+Horse|Walk|Right|150|Horse_9|HorseLegs_9|HorseTail_9|HorseBack_9|HorseFace_9|HorseEars_9|HorseEyes_9
+Horse|Walk|Right|150|Horse_10|HorseLegs_10|HorseTail_10|HorseBack_10|HorseFace_10|HorseEars_10|HorseEyes_10
+Horse|Walk|Right|150|Horse_11|HorseLegs_11|HorseTail_11|HorseBack_11|HorseFace_11|HorseEars_11|HorseEyes_11
+Horse|Walk|Right|17|Horse_7|HorseLegs_7|HorseTail_7|HorseBack_7|HorseFace_7|HorseEars_7|HorseEyes_7
+Horse|Walk|Back|117|Horse_29|HorseLegs_29|HorseTail_29|HorseBack_22|Clear Boxes_24|HorseEars_31|Clear Boxes_24
+Horse|Walk|Back|133|Horse_30|HorseLegs_30|HorseTail_30|HorseBack_23|Clear Boxes_24|HorseEars_32|Clear Boxes_24
+Horse|Walk|Back|133|Horse_29|HorseLegs_29|HorseTail_29|HorseBack_22|Clear Boxes_24|HorseEars_31|Clear Boxes_24
+Horse|Walk|Back|117|Horse_32|HorseLegs_32|HorseTail_32|HorseBack_25|Clear Boxes_24|HorseEars_32|Clear Boxes_24
+Horse|Walk|Back|17|Horse_29|HorseLegs_29|HorseTail_29|HorseBack_22|Clear Boxes_24|HorseEars_31|Clear Boxes_24
+Llama|Idle|Front|650|Llama (1)_10|LlamaLegs_18|LlamaTail_18|LlamaBack_18|LlamaFace_18|LlamaEars_18|LlamaEyes_18
+Llama|Idle|Front|83|Llama (1)_11|LlamaLegs_19|LlamaTail_19|LlamaBack_19|LlamaFace_19|LlamaEars_19|LlamaEyes_19
+Llama|Idle|Front|633|Llama (1)_12|LlamaLegs_20|LlamaTail_20|LlamaBack_20|LlamaFace_20|LlamaEars_20|LlamaEyes_20
+Llama|Idle|Front|17|Llama (1)_10|LlamaLegs_21|LlamaTail_21|LlamaBack_21|LlamaFace_21|LlamaEars_21|LlamaEyes_21
+Llama|Idle|Left|650|Llama (1)_0|LlamaLegs_0|LlamaTail_0|LlamaBack_0|LlamaFace_0|LlamaEars_0|LlamaEyes_0
+Llama|Idle|Left|83|Llama (1)_1|LlamaLegs_1|LlamaTail_1|LlamaBack_1|LlamaFace_1|LlamaEars_1|LlamaEyes_1
+Llama|Idle|Left|633|Llama (1)_2|LlamaLegs_2|LlamaTail_2|LlamaBack_2|LlamaFace_2|LlamaEars_2|LlamaEyes_2
+Llama|Idle|Left|17|Llama (1)_0|LlamaLegs_3|LlamaTail_3|LlamaBack_3|LlamaFace_3|LlamaEars_3|LlamaEyes_3
+Llama|Idle|Right|650|Llama-6.png_0|LlamaLegs_9|LlamaTail_9|LlamaBack_9|LlamaFace_9|LlamaEars_9|LlamaEyes_9
+Llama|Idle|Right|83|Llama (1)_6|LlamaLegs_10|LlamaTail_10|LlamaBack_10|LlamaFace_10|LlamaEars_10|LlamaEyes_10
+Llama|Idle|Right|633|Llama (1)_7|LlamaLegs_11|LlamaTail_11|LlamaBack_11|LlamaFace_11|LlamaEars_11|LlamaEyes_11
+Llama|Idle|Right|17|Llama-6.png_0|LlamaLegs_12|LlamaTail_12|LlamaBack_12|LlamaFace_12|LlamaEars_12|LlamaEyes_12
+Llama|Idle|Back|650|Llama (1)_15|LlamaLegs_27|LlamaTail_27|LlamaBack_27|LlamaFace_27|LlamaEars_27|LlamaEyes_27
+Llama|Idle|Back|83|Llama (1)_16|LlamaLegs_28|LlamaTail_28|LlamaBack_28|LlamaFace_28|LlamaEars_28|LlamaEyes_28
+Llama|Idle|Back|633|Llama (1)_17|LlamaLegs_29|LlamaTail_29|LlamaBack_29|LlamaFace_29|LlamaEars_29|LlamaEyes_29
+Llama|Idle|Back|17|Llama (1)_15|LlamaLegs_30|LlamaTail_30|LlamaBack_30|LlamaFace_30|LlamaEars_30|LlamaEyes_30
+Llama|Rest|Front|1033|Llama sleep (1)_0|Llama legs sleep (2)_0|Llama tail sleep_0|Llama back sleep_0|Llama face sleep_0|Llama ears sleep_0|Llama eyes sleep_0
+Llama|Rest|Front|1000|Llama sleep (1)_1|Llama legs sleep (2)_0|Llama tail sleep_0|Llama back sleep_1|Llama face sleep_0|Llama ears sleep_1|Llama eyes sleep_0
+Llama|Rest|Front|17|Llama sleep (1)_0|Llama legs sleep (2)_0|Llama tail sleep_0|Llama back sleep_0|Llama face sleep_0|Llama ears sleep_0|Llama eyes sleep_0
+Llama|Walk|Front|117|Llama (1)_10|LlamaLegs_22|LlamaTail_22|LlamaBack_22|LlamaFace_22|LlamaEars_22|LlamaEyes_22
+Llama|Walk|Front|133|Llama (1)_13|LlamaLegs_23|LlamaTail_23|LlamaBack_23|LlamaFace_23|LlamaEars_23|LlamaEyes_23
+Llama|Walk|Front|133|Llama (1)_10|LlamaLegs_24|LlamaTail_24|LlamaBack_24|LlamaFace_24|LlamaEars_24|LlamaEyes_24
+Llama|Walk|Front|133|Llama (1)_14|LlamaLegs_25|LlamaTail_25|LlamaBack_25|LlamaFace_25|LlamaEars_25|LlamaEyes_25
+Llama|Walk|Front|17|Llama (1)_10|LlamaLegs_26|LlamaTail_26|LlamaBack_26|LlamaFace_26|LlamaEars_26|LlamaEyes_26
+Llama|Walk|Left|117|Llama (1)_0|LlamaLegs_4|LlamaTail_4|LlamaBack_4|LlamaFace_4|LlamaEars_4|LlamaEyes_4
+Llama|Walk|Left|133|Llama (1)_3|LlamaLegs_5|LlamaTail_5|LlamaBack_5|LlamaFace_5|LlamaEars_5|LlamaEyes_5
+Llama|Walk|Left|133|Llama (1)_0|LlamaLegs_6|LlamaTail_6|LlamaBack_6|LlamaFace_6|LlamaEars_6|LlamaEyes_6
+Llama|Walk|Left|133|Llama (1)_4|LlamaLegs_7|LlamaTail_7|LlamaBack_7|LlamaFace_7|LlamaEars_7|LlamaEyes_7
+Llama|Walk|Left|17|Llama (1)_0|LlamaLegs_8|LlamaTail_8|LlamaBack_8|LlamaFace_8|LlamaEars_8|LlamaEyes_8
+Llama|Walk|Right|117|Llama-6.png_0|LlamaLegs_13|LlamaTail_13|LlamaBack_13|LlamaFace_13|LlamaEars_13|LlamaEyes_13
+Llama|Walk|Right|133|Llama (1)_8|LlamaLegs_14|LlamaTail_14|LlamaBack_14|LlamaFace_14|LlamaEars_14|LlamaEyes_14
+Llama|Walk|Right|133|Llama-6.png_0|LlamaLegs_15|LlamaTail_15|LlamaBack_15|LlamaFace_15|LlamaEars_15|LlamaEyes_15
+Llama|Walk|Right|133|Llama (1)_9|LlamaLegs_16|LlamaTail_16|LlamaBack_16|LlamaFace_16|LlamaEars_16|LlamaEyes_16
+Llama|Walk|Right|17|Llama-6.png_0|LlamaLegs_17|LlamaTail_17|LlamaBack_17|LlamaFace_17|LlamaEars_17|LlamaEyes_17
+Llama|Walk|Back|117|Llama (1)_15|LlamaLegs_31|LlamaTail_31|LlamaBack_31|LlamaFace_31|LlamaEars_31|LlamaEyes_31
+Llama|Walk|Back|133|Llama (1)_18|LlamaLegs_32|LlamaTail_32|LlamaBack_32|LlamaFace_32|LlamaEars_32|LlamaEyes_32
+Llama|Walk|Back|133|Llama (1)_15|LlamaLegs_33|LlamaTail_33|LlamaBack_33|LlamaFace_33|LlamaEars_33|LlamaEyes_33
+Llama|Walk|Back|133|Llama (1)_19|LlamaLegs_34|LlamaTail_34|LlamaBack_34|LlamaFace_34|LlamaEars_34|LlamaEyes_34
+Llama|Walk|Back|17|Llama (1)_15|LlamaLegs_35|LlamaTail_35|LlamaBack_35|LlamaFace_35|LlamaEars_35|LlamaEyes_35
+Pig|Idle|Front|617|Pig_18|Pig Legs_18|Rabbit Face_20|Pig Back_18|Pig Face_18|Pig Ears_18|Pig Eyes_18
+Pig|Idle|Front|150|Pig_19|Pig Legs_19|Rabbit Face_20|Pig Back_19|Pig Face_19|Pig Ears_19|Pig Eyes_19
+Pig|Idle|Front|600|Pig_20|Pig Legs_20|Rabbit Face_20|Pig Back_20|Pig Face_20|Pig Ears_20|Pig Eyes_20
+Pig|Idle|Front|17|Pig_21|Pig Legs_21|Rabbit Face_20|Pig Back_21|Pig Face_21|Pig Ears_21|Pig Eyes_21
+Pig|Idle|Left|617|Pig_0|Pig Legs_0|Rabbit Face_20|Pig Back_0|Pig Face_0|Pig Ears_0|Pig Eyes_0
+Pig|Idle|Left|150|Pig_1|Pig Legs_1|Rabbit Face_20|Pig Back_1|Pig Face_1|Pig Ears_1|Pig Eyes_1
+Pig|Idle|Left|600|Pig_2|Pig Legs_2|Rabbit Face_20|Pig Back_2|Pig Face_2|Pig Ears_2|Pig Eyes_2
+Pig|Idle|Left|17|Pig_3|Pig Legs_3|Rabbit Face_20|Pig Back_3|Pig Face_3|Pig Ears_3|Pig Eyes_3
+Pig|Idle|Right|617|Pig_9|Pig Legs_9|Rabbit Face_20|Pig Back_9|Pig Face_9|Pig Ears_9|Pig Eyes_9
+Pig|Idle|Right|150|Pig_10|Pig Legs_10|Rabbit Face_20|Pig Back_10|Pig Face_10|Pig Ears_10|Pig Eyes_10
+Pig|Idle|Right|600|Pig_11|Pig Legs_11|Rabbit Face_20|Pig Back_11|Pig Face_11|Pig Ears_11|Pig Eyes_11
+Pig|Idle|Right|17|Pig_12|Pig Legs_12|Rabbit Face_20|Pig Back_12|Pig Face_12|Pig Ears_12|Pig Eyes_12
+Pig|Idle|Back|617|Pig_27|Pig Legs_27|Rabbit Face_20|Pig Back_27|Pig Face_27|Pig Ears_27|Pig Eyes_27
+Pig|Idle|Back|150|Pig_28|Pig Legs_28|Rabbit Face_20|Pig Back_28|Pig Face_28|Pig Ears_28|Pig Eyes_28
+Pig|Idle|Back|600|Pig_29|Pig Legs_29|Rabbit Face_20|Pig Back_29|Pig Face_29|Pig Ears_29|Pig Eyes_29
+Pig|Idle|Back|17|Pig_30|Pig Legs_30|Rabbit Face_20|Pig Back_30|Pig Face_30|Pig Ears_30|Pig Eyes_30
+Pig|Rest|Front|1033|Pig sleep _0|Pig legs sleep _0|Llama - Face_9|Pig back sleep _0|Pig face sleep _0|Pig ears sleep  (1)_0|Pig eyes sleep _0
+Pig|Rest|Front|1000|Pig sleep _1|Pig legs sleep _0|Llama - Face_9|Pig back sleep _0|Pig face sleep _0|Pig ears sleep  (1)_0|Pig eyes sleep _0
+Pig|Rest|Front|17|Pig sleep _0|Pig legs sleep _0|Llama - Face_9|Pig back sleep _0|Pig face sleep _0|Pig ears sleep  (1)_0|Pig eyes sleep _0
+Pig|Walk|Front|117|Pig_22|Pig Legs_22|Rabbit Face_20|Pig Back_22|Pig Face_22|Pig Ears_22|Pig Eyes_22
+Pig|Walk|Front|133|Pig_23|Pig Legs_23|Rabbit Face_20|Pig Back_23|Pig Face_23|Pig Ears_23|Pig Eyes_23
+Pig|Walk|Front|133|Pig_24|Pig Legs_24|Rabbit Face_20|Pig Back_24|Pig Face_24|Pig Ears_24|Pig Eyes_24
+Pig|Walk|Front|133|Pig_25|Pig Legs_25|Rabbit Face_20|Pig Back_25|Pig Face_25|Pig Ears_25|Pig Eyes_25
+Pig|Walk|Front|17|Pig_26|Pig Legs_26|Rabbit Face_20|Pig Back_26|Pig Face_26|Pig Ears_26|Pig Eyes_26
+Pig|Walk|Left|117|Pig_4|Pig Legs_4|Rabbit Face_20|Pig Back_4|Pig Face_4|Pig Ears_4|Pig Eyes_4
+Pig|Walk|Left|133|Pig_5|Pig Legs_5|Rabbit Face_20|Pig Back_5|Pig Face_5|Pig Ears_5|Pig Eyes_5
+Pig|Walk|Left|133|Pig_6|Pig Legs_6|Rabbit Face_20|Pig Back_6|Pig Face_6|Pig Ears_6|Pig Eyes_6
+Pig|Walk|Left|133|Pig_7|Pig Legs_7|Rabbit Face_20|Pig Back_7|Pig Face_7|Pig Ears_7|Pig Eyes_7
+Pig|Walk|Left|17|Pig_8|Pig Legs_8|Rabbit Face_20|Pig Back_8|Pig Face_8|Pig Ears_8|Pig Eyes_8
+Pig|Walk|Right|117|Pig_13|Pig Legs_13|Rabbit Face_20|Pig Back_13|Pig Face_13|Pig Ears_13|Pig Eyes_13
+Pig|Walk|Right|133|Pig_14|Pig Legs_14|Rabbit Face_20|Pig Back_14|Pig Face_14|Pig Ears_14|Pig Eyes_14
+Pig|Walk|Right|133|Pig_15|Pig Legs_15|Rabbit Face_20|Pig Back_15|Pig Face_15|Pig Ears_15|Pig Eyes_15
+Pig|Walk|Right|133|Pig_16|Pig Legs_16|Rabbit Face_20|Pig Back_16|Pig Face_16|Pig Ears_16|Pig Eyes_16
+Pig|Walk|Right|17|Pig_17|Pig Legs_17|Rabbit Face_20|Pig Back_17|Pig Face_17|Pig Ears_17|Pig Eyes_17
+Pig|Walk|Back|117|Pig_31|Pig Legs_31|Rabbit Face_20|Pig Back_31|Pig Face_31|Pig Ears_31|Pig Eyes_31
+Pig|Walk|Back|133|Pig_32|Pig Legs_32|Rabbit Face_20|Pig Back_32|Pig Face_32|Pig Ears_32|Pig Eyes_32
+Pig|Walk|Back|133|Pig_33|Pig Legs_33|Rabbit Face_20|Pig Back_33|Pig Face_33|Pig Ears_33|Pig Eyes_33
+Pig|Walk|Back|133|Pig_34|Pig Legs_34|Rabbit Face_20|Pig Back_34|Pig Face_34|Pig Ears_34|Pig Eyes_34
+Pig|Walk|Back|17|Pig_35|Pig Legs_35|Rabbit Face_20|Pig Back_35|Pig Face_35|Pig Ears_35|Pig Eyes_35
+Rabbit|Idle|Front|1000|Body_19|Legs_15|Llama - Legs_13|Llama - Legs_13|Face_12|Ears_19|Eyes_12
+Rabbit|Idle|Front|1000|Body_23|Legs_19|Llama - Legs_13|Llama - Legs_13|Face_16|Ears_23|Eyes_16
+Rabbit|Idle|Front|17|Body_19|Legs_15|Llama - Legs_13|Llama - Legs_13|Face_12|Ears_19|Eyes_12
+Rabbit|Idle|Left|1000|Body_0|Legs_0|Tail_0|Rabbit Back_0|Face_0|Ears_0|Eyes_0
+Rabbit|Idle|Left|1000|Body_1|Legs_1|Tail_1|Rabbit Back_1|Face_1|Ears_1|Eyes_1
+Rabbit|Idle|Left|17|Body_0|Legs_0|Tail_0|Rabbit Back_0|Face_0|Ears_0|Eyes_0
+Rabbit|Idle|Right|1000|Body_6|Legs_6|Tail_6|Rabbit Back_6|Face_6|Ears_6|Eyes_6
+Rabbit|Idle|Right|1000|Body_7|Legs_7|Tail_7|Rabbit Back_7|Face_7|Ears_7|Eyes_7
+Rabbit|Idle|Right|17|Body_6|Legs_6|Tail_6|Rabbit Back_6|Face_6|Ears_6|Eyes_6
+Rabbit|Idle|Back|1000|Body_12|Llama - Legs_13|Tail_12|Rabbit Back_18|Llama - Legs_13|Ears_12|Llama - Legs_13
+Rabbit|Idle|Back|1000|Body_17|Llama - Legs_13|Tail_13|Rabbit Back_17|Llama - Legs_13|Ears_17|Llama - Legs_13
+Rabbit|Idle|Back|17|Body_12|Llama - Legs_13|Tail_12|Rabbit Back_18|Llama - Legs_13|Ears_12|Llama - Legs_13
+Rabbit|Rest|Front|1467|Rabbit Sleep (3)_0|Clear Boxes_23|Rabbit Tail Sleep_0|Rabbit Sleep Back_0|Rabbit Face Sleep_0|Rabbit Ears Sleep_0|Rabbit Eyes Sleep_0
+Rabbit|Rest|Front|1483|Rabbit Sleep (3)_1|Clear Boxes_23|Rabbit Tail Sleep_0|Rabbit Sleep Back_1|Rabbit Face Sleep_0|Rabbit Ears Sleep_0|Rabbit Eyes Sleep_0
+Rabbit|Rest|Front|17|Rabbit Sleep (3)_0|Clear Boxes_23|Rabbit Tail Sleep_0|Rabbit Sleep Back_0|Rabbit Face Sleep_0|Rabbit Ears Sleep_0|Rabbit Eyes Sleep_0
+Rabbit|Walk|Front|133|Body_19|Legs_15|Llama - Legs_13|Llama - Legs_13|Face_12|Ears_19|Eyes_12
+Rabbit|Walk|Front|133|Body_20|Legs_16|Llama - Legs_13|Llama - Legs_13|Face_13|Ears_20|Eyes_13
+Rabbit|Walk|Front|133|Body_21|Legs_17|Llama - Legs_13|Llama - Legs_13|Face_14|Ears_21|Eyes_14
+Rabbit|Walk|Front|133|Body_22|Legs_18|Llama - Legs_13|Llama - Legs_13|Face_15|Ears_22|Eyes_15
+Rabbit|Walk|Front|150|Body_23|Legs_19|Llama - Legs_13|Llama - Legs_13|Face_16|Ears_23|Eyes_16
+Rabbit|Walk|Left|83|Body_0|Legs_0|Tail_0|Rabbit Back_0|Face_0|Ears_0|Eyes_0
+Rabbit|Walk|Left|83|Body_1|Legs_1|Tail_1|Rabbit Back_1|Face_1|Ears_1|Eyes_1
+Rabbit|Walk|Left|83|Body_2|Legs_2|Tail_2|Rabbit Back_2|Face_2|Ears_2|Eyes_2
+Rabbit|Walk|Left|83|Body_3|Legs_3|Tail_3|Rabbit Back_3|Face_3|Ears_3|Eyes_3
+Rabbit|Walk|Left|83|Body_4|Legs_4|Tail_4|Rabbit Back_4|Face_4|Ears_4|Eyes_4
+Rabbit|Walk|Left|17|Body_5|Legs_5|Tail_5|Rabbit Back_5|Face_5|Ears_5|Eyes_5
+Rabbit|Walk|Right|83|Body_6|Legs_6|Tail_6|Rabbit Back_6|Face_6|Ears_6|Eyes_6
+Rabbit|Walk|Right|83|Body_7|Legs_7|Tail_7|Rabbit Back_7|Face_7|Ears_7|Eyes_7
+Rabbit|Walk|Right|83|Body_8|Legs_8|Tail_8|Rabbit Back_8|Face_8|Ears_8|Eyes_8
+Rabbit|Walk|Right|83|Body_9|Legs_9|Tail_9|Rabbit Back_9|Face_9|Ears_9|Eyes_9
+Rabbit|Walk|Right|83|Body_10|Legs_10|Tail_10|Rabbit Back_10|Face_10|Ears_10|Eyes_10
+Rabbit|Walk|Right|17|Body_11|Legs_11|Tail_11|Rabbit Back_11|Face_11|Ears_11|Eyes_11
+Rabbit|Walk|Back|83|Body_12|Llama - Legs_13|Tail_12|Rabbit Back_12|Llama - Legs_13|Ears_12|Llama - Legs_13
+Rabbit|Walk|Back|83|Body_18|Llama - Legs_13|Tail_13|Rabbit Back_12|Llama - Legs_13|Ears_18|Llama - Legs_13
+Rabbit|Walk|Back|83|Body_14|Llama - Legs_13|Tail_14|Rabbit Back_14|Llama - Legs_13|Ears_14|Llama - Legs_13
+Rabbit|Walk|Back|83|Body_15|Llama - Legs_13|Tail_15|Rabbit Back_15|Llama - Legs_13|Ears_15|Llama - Legs_13
+Rabbit|Walk|Back|83|Body_16|Llama - Legs_13|Tail_16|Rabbit Back_16|Llama - Legs_13|Ears_16|Llama - Legs_13
+Rabbit|Walk|Back|83|Body_17|Llama - Legs_13|Tail_17|Rabbit Back_17|Llama - Legs_13|Ears_17|Llama - Legs_13
+Rabbit|Walk|Back|17|Body_18|Llama - Legs_13|Tail_18|Rabbit Back_18|Llama - Legs_13|Ears_18|Llama - Legs_13
+Squirrel|Idle|Front|1250|Squirrel (2)_23|Squirrel Legs_23|Squirrel Tail_23|Squirrel Back_23|Squirrel Face_23|Squirrel Ears_23|Squirrel Eyes_23
+Squirrel|Idle|Front|150|Squirrel (2)_24|Squirrel Legs_24|Squirrel Tail_24|Squirrel Back_24|Squirrel Face_24|Squirrel Ears_24|Squirrel Eyes_24
+Squirrel|Idle|Front|167|Squirrel (2)_25|Squirrel Legs_25|Squirrel Tail_25|Squirrel Back_25|Squirrel Face_25|Squirrel Ears_25|Squirrel Eyes_25
+Squirrel|Idle|Front|167|Squirrel (2)_26|Squirrel Legs_26|Squirrel Tail_26|Squirrel Back_26|Squirrel Face_26|Squirrel Ears_26|Squirrel Eyes_26
+Squirrel|Idle|Front|150|Squirrel (2)_27|Squirrel Legs_27|Squirrel Tail_27|Squirrel Back_27|Squirrel Face_27|Squirrel Ears_27|Squirrel Eyes_27
+Squirrel|Idle|Front|167|Squirrel (2)_28|Squirrel Legs_28|Squirrel Tail_28|Squirrel Back_28|Squirrel Face_28|Squirrel Ears_28|Squirrel Eyes_28
+Squirrel|Idle|Front|17|Squirrel (2)_29|Squirrel Legs_29|Squirrel Tail_29|Squirrel Back_29|Squirrel Face_29|Squirrel Ears_29|Squirrel Eyes_29
+Squirrel|Idle|Left|1417|Squirrel (2)_0|Squirrel Legs_0|Squirrel Tail_0|Squirrel Back_0|Squirrel Face_0|Squirrel Ears_0|Squirrel Eyes_0
+Squirrel|Idle|Left|83|Squirrel (2)_1|Squirrel Legs_1|Squirrel Tail_1|Squirrel Back_1|Squirrel Face_1|Squirrel Ears_1|Squirrel Eyes_1
+Squirrel|Idle|Left|100|Squirrel (2)_2|Squirrel Legs_2|Squirrel Tail_2|Squirrel Back_2|Squirrel Face_2|Squirrel Ears_2|Squirrel Eyes_2
+Squirrel|Idle|Left|100|Squirrel (2)_3|Squirrel Legs_3|Squirrel Tail_3|Squirrel Back_3|Squirrel Face_3|Squirrel Ears_3|Squirrel Eyes_3
+Squirrel|Idle|Left|83|Squirrel (2)_4|Squirrel Legs_4|Squirrel Tail_4|Squirrel Back_4|Squirrel Face_4|Squirrel Ears_4|Squirrel Eyes_4
+Squirrel|Idle|Left|100|Squirrel (2)_5|Squirrel Legs_5|Squirrel Tail_5|Squirrel Back_5|Squirrel Face_5|Squirrel Ears_5|Squirrel Eyes_5
+Squirrel|Idle|Left|17|Squirrel (2)_6|Squirrel Legs_6|Squirrel Tail_6|Squirrel Back_6|Squirrel Face_6|Squirrel Ears_6|Squirrel Eyes_6
+Squirrel|Idle|Right|1483|Squirrel (2)_12|Squirrel Legs_12|Squirrel Tail_12|Squirrel Back_12|Squirrel Face_12|Squirrel Ears_12|Squirrel Eyes_12
+Squirrel|Idle|Right|117|Squirrel (2)_13|Squirrel Legs_13|Squirrel Tail_13|Squirrel Back_13|Squirrel Face_13|Squirrel Ears_13|Squirrel Eyes_13
+Squirrel|Idle|Right|133|Squirrel (2)_14|Squirrel Legs_14|Squirrel Tail_14|Squirrel Back_14|Squirrel Face_14|Squirrel Ears_14|Squirrel Eyes_14
+Squirrel|Idle|Right|117|Squirrel (2)_15|Squirrel Legs_15|Squirrel Tail_15|Squirrel Back_15|Squirrel Face_15|Squirrel Ears_15|Squirrel Eyes_15
+Squirrel|Idle|Right|117|Squirrel (2)_16|Squirrel Legs_16|Squirrel Tail_16|Squirrel Back_16|Squirrel Face_16|Squirrel Ears_16|Squirrel Eyes_16
+Squirrel|Idle|Right|17|Squirrel (2)_17|Squirrel Legs_17|Squirrel Tail_17|Squirrel Back_17|Squirrel Face_17|Squirrel Ears_17|Squirrel Eyes_17
+Squirrel|Idle|Back|1417|Squirrel (2)_37|Squirrel Legs_37|Squirrel Tail_37|Squirrel Back_37|Squirrel Face_37|Squirrel Ears_37|Squirrel Eyes_37
+Squirrel|Idle|Back|117|Squirrel (2)_38|Squirrel Legs_38|Squirrel Tail_38|Squirrel Back_38|Squirrel Face_38|Squirrel Ears_38|Squirrel Eyes_38
+Squirrel|Idle|Back|117|Squirrel (2)_39|Squirrel Legs_39|Squirrel Tail_39|Squirrel Back_39|Squirrel Face_39|Squirrel Ears_39|Squirrel Eyes_39
+Squirrel|Idle|Back|100|Squirrel (2)_40|Squirrel Legs_40|Squirrel Tail_40|Squirrel Back_40|Squirrel Face_40|Squirrel Ears_40|Squirrel Eyes_40
+Squirrel|Idle|Back|117|Squirrel (2)_41|Squirrel Legs_41|Squirrel Tail_41|Squirrel Back_41|Squirrel Face_41|Squirrel Ears_41|Squirrel Eyes_41
+Squirrel|Idle|Back|117|Squirrel (2)_42|Squirrel Legs_42|Squirrel Tail_42|Squirrel Back_42|Squirrel Face_42|Squirrel Ears_42|Squirrel Eyes_42
+Squirrel|Idle|Back|17|Squirrel (2)_43|Squirrel Legs_43|Squirrel Tail_43|Squirrel Back_43|Squirrel Face_43|Squirrel Ears_43|Squirrel Eyes_43
+Squirrel|Rest|Front|1033|Squirrel sleep (1)_0|Cow Eyes (1)_41|Squirrel tail sleep-2.png_0|Squirrel back sleep_0|Squirrel face sleep-2.png_0|Squirrel ears sleep-2.png_0|Squirrel eyes sleep-2.png_0
+Squirrel|Rest|Front|1000|Squirrel sleep (1)_1|Cow Eyes (1)_41|Squirrel tail sleep-2.png_0|Squirrel back sleep_1|Squirrel face sleep-2.png_0|Squirrel ears sleep-2.png_0|Squirrel eyes sleep-2.png_0
+Squirrel|Rest|Front|17|Squirrel sleep (1)_0|Cow Eyes (1)_41|Squirrel tail sleep-2.png_0|Squirrel back sleep_0|Squirrel face sleep-2.png_0|Squirrel ears sleep-2.png_0|Squirrel eyes sleep-2.png_0
+Squirrel|Walk|Front|117|Squirrel (2)_30|Squirrel Legs_30|Squirrel Tail_30|Squirrel Back_30|Squirrel Face_30|Squirrel Ears_30|Squirrel Eyes_30
+Squirrel|Walk|Front|117|Squirrel (2)_31|Squirrel Legs_31|Squirrel Tail_31|Squirrel Back_31|Squirrel Face_31|Squirrel Ears_31|Squirrel Eyes_31
+Squirrel|Walk|Front|100|Squirrel (2)_32|Squirrel Legs_32|Squirrel Tail_32|Squirrel Back_32|Squirrel Face_32|Squirrel Ears_32|Squirrel Eyes_32
+Squirrel|Walk|Front|100|Squirrel (2)_33|Squirrel Legs_33|Squirrel Tail_33|Squirrel Back_33|Squirrel Face_33|Squirrel Ears_33|Squirrel Eyes_33
+Squirrel|Walk|Front|117|Squirrel (2)_34|Squirrel Legs_34|Squirrel Tail_34|Squirrel Back_34|Squirrel Face_34|Squirrel Ears_34|Squirrel Eyes_34
+Squirrel|Walk|Front|117|Squirrel (2)_35|Squirrel Legs_35|Squirrel Tail_35|Squirrel Back_35|Squirrel Face_35|Squirrel Ears_35|Squirrel Eyes_35
+Squirrel|Walk|Front|17|Squirrel (2)_36|Squirrel Legs_36|Squirrel Tail_36|Squirrel Back_36|Squirrel Face_36|Squirrel Ears_36|Squirrel Eyes_36
+Squirrel|Walk|Left|117|Squirrel (2)_7|Squirrel Legs_7|Squirrel Tail_7|Squirrel Back_7|Squirrel Face_7|Squirrel Ears_7|Squirrel Eyes_7
+Squirrel|Walk|Left|117|Squirrel (2)_8|Squirrel Legs_8|Squirrel Tail_8|Squirrel Back_8|Squirrel Face_8|Squirrel Ears_8|Squirrel Eyes_8
+Squirrel|Walk|Left|133|Squirrel (2)_9|Squirrel Legs_9|Squirrel Tail_9|Squirrel Back_9|Squirrel Face_9|Squirrel Ears_9|Squirrel Eyes_9
+Squirrel|Walk|Left|117|Squirrel (2)_10|Squirrel Legs_10|Squirrel Tail_10|Squirrel Back_10|Squirrel Face_10|Squirrel Ears_10|Squirrel Eyes_10
+Squirrel|Walk|Left|17|Squirrel (2)_11|Squirrel Legs_11|Squirrel Tail_11|Squirrel Back_11|Squirrel Face_11|Squirrel Ears_11|Squirrel Eyes_11
+Squirrel|Walk|Right|117|Squirrel (2)_18|Squirrel Legs_18|Squirrel Tail_18|Squirrel Back_18|Squirrel Face_18|Squirrel Ears_18|Squirrel Eyes_18
+Squirrel|Walk|Right|117|Squirrel (2)_19|Squirrel Legs_19|Squirrel Tail_19|Squirrel Back_19|Squirrel Face_19|Squirrel Ears_19|Squirrel Eyes_19
+Squirrel|Walk|Right|133|Squirrel (2)_20|Squirrel Legs_20|Squirrel Tail_20|Squirrel Back_20|Squirrel Face_20|Squirrel Ears_20|Squirrel Eyes_20
+Squirrel|Walk|Right|117|Squirrel (2)_21|Squirrel Legs_21|Squirrel Tail_21|Squirrel Back_21|Squirrel Face_21|Squirrel Ears_21|Squirrel Eyes_21
+Squirrel|Walk|Right|17|Squirrel (2)_22|Squirrel Legs_22|Squirrel Tail_22|Squirrel Back_22|Squirrel Face_22|Squirrel Ears_22|Squirrel Eyes_22
+Squirrel|Walk|Back|100|Squirrel (2)_44|Squirrel Legs_44|Squirrel Tail_44|Squirrel Back_44|Squirrel Face_44|Squirrel Ears_44|Squirrel Eyes_44
+Squirrel|Walk|Back|100|Squirrel (2)_45|Squirrel Legs_45|Squirrel Tail_45|Squirrel Back_45|Squirrel Face_45|Squirrel Ears_45|Squirrel Eyes_45
+Squirrel|Walk|Back|100|Squirrel (2)_46|Squirrel Legs_46|Squirrel Tail_46|Squirrel Back_46|Squirrel Face_46|Squirrel Ears_46|Squirrel Eyes_46
+Squirrel|Walk|Back|83|Squirrel (2)_47|Squirrel Legs_47|Squirrel Tail_47|Squirrel Back_47|Squirrel Face_47|Squirrel Ears_47|Squirrel Eyes_47
+Squirrel|Walk|Back|100|Squirrel (2)_48|Squirrel Legs_48|Squirrel Tail_48|Squirrel Back_48|Squirrel Face_48|Squirrel Ears_48|Squirrel Eyes_48
+Squirrel|Walk|Back|100|Squirrel (2)_49|Squirrel Legs_49|Squirrel Tail_49|Squirrel Back_49|Squirrel Face_49|Squirrel Ears_49|Squirrel Eyes_49
+Squirrel|Walk|Back|17|Squirrel (2)_50|Squirrel Legs_50|Squirrel Tail_50|Squirrel Back_50|Squirrel Face_50|Squirrel Ears_50|Squirrel Eyes_50
