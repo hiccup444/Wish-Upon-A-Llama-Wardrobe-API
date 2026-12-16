@@ -221,12 +221,12 @@ namespace Sniccup.Maps
                 if (!ForSale(offer, item)) continue;
                 offers.Add(offer);
                 icons.Add(item.ItemSprite);
-                labels.Add(text + "\nBuy " + item.DisplayName + " for $" + offer.price + "?");
+                labels.Add("Buy " + item.DisplayName + " for $" + offer.price + "?");
             }
             if (offers.Count == 0) ui.initiateNotification(text + "\nNothing for sale today.");
             else if (offers.Count == 1)
-                ui.InitiateConfirmation(labels[0], true, null, () => Buy(stop, offers[0]));
-            else ChoicePrompt.Open(ui, labels.ToArray(), index => Buy(stop, offers[index-1]), icons.ToArray());
+                ui.InitiateConfirmation(text + "\n" + labels[0], true, null, () => Buy(stop, offers[0]));
+            else ChoicePrompt.Open(ui, labels.ToArray(), index => Buy(stop, offers[index-1]), icons.ToArray(), text + "\n");
         }
 
         Item Find(Offer offer)

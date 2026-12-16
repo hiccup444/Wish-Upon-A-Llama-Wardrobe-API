@@ -15,8 +15,8 @@ To make your own pack, copy Starling, change its folder name and give it a new `
 
 1. Open [Map Preview.html](../Creator%20Kit/Map%20Preview.html) from your downloaded copy in Chrome or Edge. It runs locally. If the browser asks to upload a folder, choose only your map folder. The preview reads those files on your computer.
 2. Select **Open map folder** and choose the folder containing `map.json`. Try [Starling](../Examples/Starling) first.
-3. Select a tile or use the arrow keys. **Copy position** gives you a pair like `"x": 19, "y": 9` to paste into a stop.
-4. Turn on **Grid** and **Solid tiles** to check the floor. Look below the map for blocked entrances and unreachable stops.
+3. Select a tile or use the arrow keys. Clicking a sprite selects its foot tile. Use the arrow keys to reach a tile behind it. **Copy position** gives you a pair like `"x": 19, "y": 9` to paste into a stop.
+4. Turn on **Grid** and **Solid tiles** to check the floor. Look below the map for blocked entrances, unreachable stops and rooms with no route from the entry.
 5. Select **Piper's shop**, then **View shop**. Select **Piper** to see her default greeting and all the items she can sell.
 
 ![Starling Key with the shop door selected in Map Preview](Map-preview.png)
@@ -111,7 +111,7 @@ Give the NPC a stop in the area where they live. A character sprite is a single 
 }
 ```
 
-Piper uses `dialogue` the first time you speak to her. Cancel the purchase and talk to her again. She'll ask if you're back for another look. Buy something and you'll get the first greeting next time.
+Piper uses `dialogue` on the first visit. After a purchase, both rules match, so put `purchases` first.
 
 ### Change what an NPC says
 
@@ -129,7 +129,7 @@ The [shared save](Saves.md) keeps a separate count for each character, map, area
 
 ### Sell items
 
-Leave out `stock` for a conversation. For a shopkeeper, list up to 32 different items in the order you want players to see them. Keep the greeting short so there's room for a price.
+Leave out `stock` for a conversation. For a shopkeeper, list up to 32 different items in the order you want players to see them. Keep names to 42 characters. Use one line of up to 160 characters for `dialogue` and each greeting. Map items allow 48 characters for the name and 420 for the description. Leave out rich text tags.
 
 For a seasonal offer, change the shell entry to `{ "item": "shell", "price": 22, "unlock": { "seasons": ["Summer"] } }`. Piper still sells Sea Glass all year. If the item has [its own requirements](Items.md#seasonal-stock-and-unlocks), those have to pass too. When there's nothing for sale, you can still talk to Piper.
 

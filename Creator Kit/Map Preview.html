@@ -108,9 +108,88 @@ const canvas = document.querySelector("canvas"), view = el("viewport");
 const ctx = canvas.getContext("2d");
 let map, sheet, area, size, columns, cursor, sprites, grid;
 let generation = 0, mark;
+const maxMapBytes = 1024 * 1024, maxPngBytes = 8 * 1024 * 1024;
 const background = document.createElement("canvas");
 const coord = (x,y) => x + ", " + y;
 const check = (ok, message) => { if (!ok) throw Error(message); };
+
+const valid = id => typeof id === "string" && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(id);
+const plain = (text,limit) => typeof text === "string" && text.trim() && !/[<\r\n]/.test(text) && text.length <= limit;
+const whole = (n,min=0,max=2147483647) => Number.isInteger(n) && n >= min && n <= max;
+
+function fields(row, names, where) {
+    check(row && typeof row === "object" && !Array.isArray(row), where + " needs an object.");
+    const allowed = names.split(" ");
+    for (const key of Object.keys(row)) check(allowed.includes(key), where + ": unknown field " + key);
+}
+
+function unlock(rule,where) {
+    if (rule == null) return;
+    fields(rule,"condition year day adoptions earned hearts characterId seasons status value",where);
+    if (rule.condition != null) check(valid(rule.condition) && rule.condition === rule.condition.toLowerCase(),where + ": use a lowercase condition ID.");
+    for (const key of ["year","adoptions","earned","day"])
+        check(whole(rule[key] ?? 0,0,key === "day" ? 20 : 2147483647),where + ": check " + key);
+    const id = rule.characterId ?? -1, hearts = rule.hearts ?? 0;
+    check(whole(id,-1,40) && whole(hearts,0,10) && (id >= 0) === (hearts > 0),where + ": use characterId with hearts.");
+    if (rule.seasons != null)
+        check(Array.isArray(rule.seasons) && rule.seasons.length && rule.seasons.every(s => ["Spring","Summer","Fall","Winter"].includes(s)),where + ": check seasons.");
+    check(rule.status == null ? !rule.value : typeof rule.status === "string" && rule.status.trim(),where + ": check status.");
+    check(typeof (rule.value ?? false) === "boolean", where + ": use true or false for value.");
+}
+
+function checkStop(stop,where,items) {
+    fields(stop,"id name x y arrivalX to sprite dialogue item price stock greetings",where);
+    check(plain(stop.name,42),where + ": use a plain name up to 42 characters.");
+    if (stop.to != null) {
+        check(valid(stop.to) && stop.dialogue == null && stop.item == null && stop.stock == null &&
+            stop.greetings == null && (stop.price ?? 0) === 0,where + ": use a door target without dialogue or stock.");
+        return;
+    }
+    check(plain(stop.dialogue,160), where + ": use one line of dialogue up to 160 characters.");
+    if (stop.greetings != null) {
+        check(Array.isArray(stop.greetings) && whole(stop.greetings.length,1,32), where + ": use 1 to 32 greetings.");
+        for (const row of stop.greetings) {
+            fields(row,"text talks purchases unlock",where);
+            check(plain(row.text,160) && whole(row.talks ?? 0) && whole(row.purchases ?? 0) &&
+                (row.talks > 0 || row.purchases > 0 || row.unlock != null),where + ": each greeting needs up to 160 characters and a requirement.");
+            unlock(row.unlock,where);
+        }
+    }
+    if (stop.stock != null)
+        check(stop.item == null && (stop.price ?? 0) === 0 && Array.isArray(stop.stock) && whole(stop.stock.length,1,32),where + ": use 1 to 32 offers without item or price on the NPC.");
+    else if (stop.item == null) check((stop.price ?? 0) === 0,where + ": price needs an item.");
+    const listed = new Set();
+    for (const offer of stop.stock ?? (stop.item != null ? [stop] : [])) {
+        if (offer !== stop) fields(offer,"item price unlock",where);
+        const key = typeof offer.item === "string" ? offer.item.split("/") : [];
+        check(items.has(offer.item) || key.length === 3 && key[0] === "item" && valid(key[1]) && valid(key[2]),where + ": unknown item " + offer.item);
+        check(!listed.has(offer.item.toLowerCase()),where + ": repeated item " + offer.item);
+        listed.add(offer.item.toLowerCase());
+        check(whole(offer.price,1,999999),where + ": use a price from 1 to 999999 for " + offer.item);
+        unlock(offer.unlock,where);
+    }
+}
+
+function routes(data) {
+    const rooms = new Map(data.areas.map(room => [room.id,room]));
+    const linked = new Set([data.entry]), issues = [];
+    for (const id of linked) {
+        for (const door of rooms.get(id).stops)
+            if (rooms.has(door.to)) linked.add(door.to);
+    }
+    for (const room of data.areas) {
+        if (!linked.has(room.id)) issues.push(room.id + ": no route from " + data.entry);
+        if (room.stops.filter(s => s.to === "town").length !== (data.entry === room.id ? 1 : 0))
+            issues.push(room.id + ": only the entry area needs one return to town.");
+        for (const door of room.stops) {
+            if (!door.to || door.to === "town") continue;
+            const next = rooms.get(door.to);
+            if (!next || next === room || next.stops.filter(back => back.to === room.id).length !== 1)
+                issues.push(room.id + ": check the door to " + door.to + " and the way back.");
+        }
+    }
+    return issues;
+}
 
 async function load(files) {
     const turn = ++generation;
@@ -127,20 +206,28 @@ async function load(files) {
         }
         const json = root.get("map.json");
         check(json,"Choose the folder containing map.json, not its parent.");
-        check(json.size <= 1048576, "map.json exceeds 1 MiB.");
+        check(json.size <= maxMapBytes, "map.json exceeds 1 MiB.");
         const data = JSON.parse(await json.text());
+        fields(data,"id name transport tileset entry fare adoptions tileSize tiles solid items areas","map.json");
+        check(valid(data.id) && plain(data.name,42),"Check the map ID and name (up to 42 characters).");
+        check(typeof data.transport === "string" && /^(train|ferry|llamaboat)$/i.test(data.transport),"Use Train, Ferry or Llamaboat.");
+        check(whole(data.fare ?? 0,0,999999) && whole(data.adoptions ?? 0),"Check fare and adoptions.");
         const tile = data.tileSize ?? 16;
         check(Number.isInteger(tile) && tile >= 8 && tile <= 64, "Use a tileSize from 8 to 64.");
         check(Array.isArray(data.areas) && data.areas.length && data.areas.length <= 64, "Expected 1 to 64 areas.");
-        check(data.tiles && typeof data.tiles === "object", "Missing tiles.");
-        data.solid ??= "";
+        check(data.tiles && typeof data.tiles === "object" && !Array.isArray(data.tiles) && whole(Object.keys(data.tiles).length,1,256), "Missing tiles.");
+        if (data.solid === undefined) data.solid = "";
         check(typeof data.solid === "string","List solid tiles in a string.");
         async function image(name, limit) {
-            check(typeof name === "string" && /^[a-z0-9][a-z0-9._-]*\.png$/i.test(name), "Check PNG filename " + name);
-            if (images.has(name)) return images.get(name);
+            check(valid(name) && /^[a-z0-9][a-z0-9._-]*\.png$/i.test(name), "Check PNG filename " + name);
+            if (images.has(name)) {
+                const img = images.get(name);
+                check(img.width <= limit && img.height <= limit, "Check PNG dimensions for " + name);
+                return img;
+            }
             const file = root.get(name.toLowerCase());
             check(file, "Missing " + name + " beside map.json.");
-            check(file.size <= 8388608 && file.size >= 33, "Check the size of " + name);
+            check(file.size <= maxPngBytes && file.size >= 57, "Check the size of " + name);
             const bytes = new DataView(await file.slice(0,24).arrayBuffer());
             check(bytes.getUint32(0) === 0x89504e47 && bytes.getUint32(4) === 0x0d0a1a0a &&
                 bytes.getUint32(16) <= limit && bytes.getUint32(20) <= limit, "Check PNG dimensions for " + name);
@@ -150,7 +237,19 @@ async function load(files) {
         }
         const atlas = await image(data.tileset, 2048);
         check(atlas.width % tile === 0 && atlas.height % tile === 0, "Tileset doesn't divide evenly.");
-        check(data.items == null || Array.isArray(data.items), "Put items in a list.");
+        const items = new Set(), names = new Set();
+        check(data.items === undefined || Array.isArray(data.items) && data.items.length <= 256, "Use up to 256 items.");
+        for (const item of data.items ?? []) {
+            fields(item,"id name description sell icon","items[" + items.size + "]");
+            check(valid(item.id) && !names.has(item.id.toLowerCase()),"Invalid or duplicate item ID " + item.id);
+            check(plain(item.name,48),item.id + ": use a plain name up to 48 characters.");
+            check(whole(item.sell ?? 0,0,999999),item.id + ": use sell from 0 to 999999.");
+            check(item.description == null || typeof item.description === "string" && item.description.length <= 420 &&
+                !item.description.includes("<"),item.id + ": use a plain description up to 420 characters.");
+            items.add(item.id);
+            names.add(item.id.toLowerCase());
+            await image(item.icon,256);
+        }
         for (const key of data.solid)
             check(Object.hasOwn(data.tiles,key), "Unknown solid tile " + key);
         const n = atlas.width * atlas.height / (tile*tile);
@@ -159,26 +258,27 @@ async function load(files) {
         const ids = new Set();
         for (const room of data.areas) {
             if (turn !== generation) return;
-            check(room.id && !ids.has(room.id), "Missing or duplicate area ID " + room.id);
+            fields(room,"id rows indoor stops","areas[" + ids.size + "]");
+            check(valid(room.id) && room.id !== "town" && !ids.has(room.id), "Missing or duplicate area ID " + room.id);
             ids.add(room.id);
             const rows = room.rows, prefix = room.id + ": ";
             check(Array.isArray(rows) && rows.length >= 5 && rows.length <= 160, prefix + "Check the height.");
-            const width = rows[0].length;
+            const width = rows[0]?.length;
             check(width >= 5 && width <= 160, prefix + "Check the width.");
             rows.forEach((row,y) => {
-                check(typeof row === "string" && row.length === width, prefix + "Row " + y + " needs " + width + " tiles.");
+                check(typeof row === "string" && row.length === width, prefix + "Row " + y + " needs " + width + " tiles. Found " + (row?.length ?? 0));
                 for (let x=0; x<width; x++)
                     check(Object.hasOwn(data.tiles,row[x]), prefix + "Unknown tile " + row[x] + " at " + coord(x,y));
             });
             check(Array.isArray(room.stops) && room.stops.length && room.stops.length <= 128, prefix + "Check stops.");
+            const stops = new Set();
             for (const stop of room.stops) {
+                check(valid(stop?.id) && !stops.has(stop.id),prefix + "Missing or duplicate stop ID at index " + stops.size);
+                stops.add(stop.id);
+                checkStop(stop,room.id + "/" + stop.id,items);
                 check(Number.isInteger(stop.x) && Number.isInteger(stop.y) && stop.x >= 0 && stop.y >= 0 &&
                     stop.x < width && stop.y < rows.length, prefix + "Check coordinates for " + stop.id);
-                check(stop.stock == null || Array.isArray(stop.stock) && stop.stock.every(row => row && row.item),
-                    prefix + "Check stock for " + stop.id);
-                check(stop.greetings == null || Array.isArray(stop.greetings) && stop.greetings.every(row => row && row.text),
-                    prefix + "Check greetings for " + stop.id);
-                if (stop.sprite || !stop.to) await image(stop.sprite,256);
+                if (stop.sprite != null || !stop.to) await image(stop.sprite,256);
             }
         }
         check(ids.has(data.entry), "Choose an existing area for entry.");
@@ -211,7 +311,7 @@ function show(id) {
     el("route").textContent = map.transport + " / $" + (map.fare ?? 0) + " / " + area.rows[0].length + " x " + area.rows.length + " tiles";
     const cols = area.rows[0].length, rows = area.rows.length;
     grid = area.rows.map(line => line.split("").map(c => map.solid.includes(c)));
-    const issues = [], buttons = [];
+    const issues = routes(map), buttons = [];
     for (const stop of area.stops) {
         if (grid[stop.y][stop.x]) issues.push(stop.id + " overlaps a solid tile or another stop.");
         grid[stop.y][stop.x] = true;
@@ -240,14 +340,7 @@ function show(id) {
         if (!Number.isInteger(dx) || Math.abs(dx)>1 || !free(s.x+dx,s.y+1) || !free(s.x,s.y+1))
             issues.push("Blocked approach to " + s.id + " at " + coord(s.x,s.y+1));
         else if (!paths.has((s.y+1)*cols+s.x)) issues.push("No path from " + first.id + " to " + s.id);
-        if (s.to && s.to !== "town") {
-            const next = map.areas.find(a => a.id === s.to);
-            if (!next || next === area || next.stops.filter(back => back.to === id).length !== 1)
-                issues.push("Check the door to " + s.to + " and the way back.");
-        }
     }
-    if (area.stops.filter(s => s.to === "town").length !== (map.entry === id ? 1 : 0))
-        issues.push("Only the entry area needs one return to town.");
     el("issues").textContent = issues.join("\n");
     el("stops").replaceChildren(...buttons);
     // keep large rooms within the browser's drawing limit
@@ -312,6 +405,24 @@ function outline() {
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#fffca7";
     ctx.strokeRect(x,y,unit,unit);
+}
+
+function spriteAt(x,y) {
+    const foot = area.stops.find(s => s.x === Math.floor(x) && s.y === Math.floor(y));
+    if (foot) return foot;
+    let nearest, distance = Infinity;
+    for (const stop of area.stops) {
+        if (!stop.sprite) continue;
+        const img = sprites.get(stop.sprite);
+        const dx = x - stop.x - .5, above = stop.y + 1 - y;
+        const half = img.width / (2 * size);
+        if (dx < -half || dx >= half || above < 0 || above * size >= img.height) continue;
+        const d = dx*dx + above*above;
+        if (d >= distance) continue;
+        nearest = stop;
+        distance = d;
+    }
+    return nearest;
 }
 
 function pick(x,y,focus) {
@@ -381,9 +492,10 @@ el("copy").onclick = async () => {
 new ResizeObserver(fit).observe(view);
 canvas.onclick = e => {
     const rect = canvas.getBoundingClientRect();
-    const x = Math.floor((e.clientX-rect.left)/rect.width*area.rows[0].length);
-    const y = Math.floor((e.clientY-rect.top)/rect.height*area.rows.length);
-    pick(x,y,false);
+    const x = (e.clientX-rect.left)/rect.width*area.rows[0].length;
+    const y = (e.clientY-rect.top)/rect.height*area.rows.length;
+    const stop = spriteAt(x,y);
+    pick(stop?.x ?? Math.floor(x),stop?.y ?? Math.floor(y),false);
 };
 canvas.onkeydown = e => {
     const move = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[e.key];

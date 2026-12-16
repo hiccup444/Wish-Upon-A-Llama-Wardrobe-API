@@ -23,7 +23,8 @@ namespace Sniccup.Maps
 
     internal static class Packs
     {
-        const int maxPng = 8 * 1024 * 1024;
+        const int maxMapBytes = 1024 * 1024;
+        const int maxPngBytes = 8 * 1024 * 1024;
         static readonly Regex valid = new Regex(@"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z");
 
         internal static string Key(string pack, string item) { return "map/" + pack + "/" + item; }
@@ -40,9 +41,12 @@ namespace Sniccup.Maps
                 var route = new Route { folder = dir };
                 try
                 {
-                    Check(new FileInfo(file).Length <= 1024 * 1024, "map.json exceeds 1 MB");
+                    Check(new FileInfo(file).Length <= maxMapBytes, "map.json exceeds 1 MiB");
                     var data = route.data = JsonConvert.DeserializeObject<Destination>(File.ReadAllText(file),
-                        new JsonSerializerSettings { MaxDepth = 16, MissingMemberHandling = MissingMemberHandling.Error });
+                        new JsonSerializerSettings {
+                            MaxDepth = 16, CheckAdditionalContent = true,
+                            MetadataPropertyHandling = MetadataPropertyHandling.Ignore,
+                            MissingMemberHandling = MissingMemberHandling.Error });
                     Check(data != null && Valid(data.id) && !ids.Contains(data.id), "Invalid or duplicate map ID");
                     Check(Text(data.name) && data.name.Length <= 42, "Check the destination name");
                     switch ((data.transport ?? "").ToLowerInvariant())
@@ -62,7 +66,14 @@ namespace Sniccup.Maps
                     var items = new Dictionary<string, Goods>(StringComparer.OrdinalIgnoreCase);
                     foreach (var item in data.items)
                     {
-                        Check(item != null && Valid(item.id) && Text(item.name) && item.sell >= 0 && item.sell <= 999999, "Invalid item");
+                        Check(item != null && Valid(item.id), "items[" + items.Count + "] needs an ID up to 64 characters");
+                        Check(!items.ContainsKey(item.id), "Duplicate item ID " + item.id);
+                        Check(Text(item.name) && item.name.Length <= 48, item.id + ": use a plain name up to 48 characters");
+                        Check(item.sell >= 0 && item.sell <= 999999, item.id + ": use sell from 0 to 999999");
+                        Check(item.description == null || item.description.Length <= 420 && !item.description.Contains("<"),
+                            item.id + ": use a plain description up to 420 characters");
+                        Check(Valid(item.icon) && item.icon.EndsWith(".png", StringComparison.OrdinalIgnoreCase),
+                            item.id + ": choose a PNG for icon");
                         items.Add(item.id, item);
                     }
                     foreach (var area in data.areas) Validate(route, area, items);
@@ -88,61 +99,91 @@ namespace Sniccup.Maps
         static bool Text(string s) { return !string.IsNullOrWhiteSpace(s) && !s.Contains("<") && !s.Contains("\n") && !s.Contains("\r"); }
         static void Check(bool ok, string error) { if (!ok) throw new InvalidDataException(error); }
 
-        static void Validate(Route route, Area a, Dictionary<string, Goods> items)
+        static void Validate(Route route, Area area, Dictionary<string, Goods> items)
         {
-            var d = route.data;
-            Check(a != null && Valid(a.id) && a.id != "town", "Invalid area ID");
-            route.rooms.Add(a.id, a);
-            Check(a.rows != null && a.rows.Length >= 5 && a.rows.Length <= 160 && a.rows.All(row => row != null), a.id + ": invalid height");
-            int width = a.rows[0].Length;
-            Check(width >= 5 && width <= 160 && a.rows.All(row => row.Length == width), a.id + ": check row widths");
-            foreach (char c in a.rows.SelectMany(row => row).Distinct())
-                Check(d.tiles.ContainsKey(c.ToString()), a.id + ": unknown tile " + c);
-            var occupied = new HashSet<Vector2Int>();
-            Check(a.stops != null && a.stops.Length > 0 && a.stops.Length <= 128, a.id + ": missing or too many stops");
-            var names = new HashSet<string>();
-            foreach (var s in a.stops)
+            var map = route.data;
+            Check(area != null && Valid(area.id) && area.id != "town", "Invalid area ID");
+            Check(!route.rooms.ContainsKey(area.id), "Duplicate area ID " + area.id);
+            route.rooms.Add(area.id, area);
+            Check(area.rows != null && area.rows.Length >= 5 && area.rows.Length <= 160, area.id + ": use 5 to 160 rows");
+            int width = area.rows[0] == null ? 0 : area.rows[0].Length;
+            Check(width >= 5 && width <= 160, area.id + ": use 5 to 160 tiles per row");
+            var tiles = new HashSet<char>(map.tiles.Keys.Where(key => key.Length == 1).Select(key => key[0]));
+            for (int y = 0; y < area.rows.Length; y++)
             {
-                Check(s != null && Valid(s.id) && names.Add(s.id) && Text(s.name), a.id + ": check stop names and IDs");
-                Check(s.x > 0 && s.y > 0 && s.x < width-1 && s.y < a.rows.Length-1 &&
-                    occupied.Add(new Vector2Int(s.x, s.y)) && !d.solid.Contains(a.rows[s.y][s.x]), a.id + ": invalid stop " + s.id);
-                Check(s.to != null ? s.dialogue == null && s.item == null : Text(s.dialogue) && s.sprite != null,
-                    a.id + ": " + s.id + " needs a door target or NPC art and dialogue");
-                if (s.greetings != null)
+                string row = area.rows[y];
+                if (row == null || row.Length != width)
+                    throw new InvalidDataException(area.id + ": Row " + y + " needs " + width + " tiles. Found " + (row == null ? 0 : row.Length));
+                for (int x = 0; x < width; x++)
+                    if (!tiles.Contains(row[x]))
+                        throw new InvalidDataException(area.id + ": Unknown tile " + row[x] + " at " + x + ", " + y);
+            }
+            var occupied = new HashSet<Vector2Int>();
+            Check(area.stops != null && area.stops.Length > 0 && area.stops.Length <= 128, area.id + ": missing or too many stops");
+            var names = new HashSet<string>();
+            foreach (var stop in area.stops)
+            {
+                Check(stop != null && Valid(stop.id) && names.Add(stop.id), area.id + ": missing or duplicate stop ID at index " + names.Count);
+                string where = area.id + "/" + stop.id;
+                Check(Text(stop.name) && stop.name.Length <= 42, where + ": use a plain name up to 42 characters");
+                string position = where + " at " + stop.x + ", " + stop.y;
+                Check(stop.x > 0 && stop.y > 0 && stop.x < width-1 && stop.y < area.rows.Length-1, position + " needs a tile on each side");
+                Check(occupied.Add(new Vector2Int(stop.x, stop.y)), position + " overlaps another stop");
+                Check(!map.solid.Contains(area.rows[stop.y][stop.x]), position + " is on a solid tile");
+                if (stop.to != null)
+                    Check(stop.dialogue == null && stop.item == null, where + ": remove dialogue and item from this door");
+                else
                 {
-                    Check(s.to == null && s.greetings.Length > 0 && s.greetings.Length <= 32,
-                        a.id + "/" + s.id + ": use 1 to 32 greetings on an NPC");
-                    foreach (var line in s.greetings)
+                    Check(Valid(stop.sprite), where + ": choose a PNG for sprite");
+                    Check(Text(stop.dialogue) && stop.dialogue.Length <= 160, where + ": use one line of dialogue up to 160 characters");
+                }
+                if (stop.greetings != null)
+                {
+                    Check(stop.to == null && stop.greetings.Length > 0 && stop.greetings.Length <= 32,
+                        where + ": use 1 to 32 greetings on an NPC");
+                    foreach (var line in stop.greetings)
                     {
-                        Check(line != null && Text(line.text) && line.talks >= 0 && line.purchases >= 0 &&
+                        Check(line != null && Text(line.text) && line.text.Length <= 160 && line.talks >= 0 && line.purchases >= 0 &&
                             (line.talks > 0 || line.purchases > 0 || line.unlock != null),
-                            a.id + "/" + s.id + ": each greeting needs text and a requirement");
-                        Wardrobe.Unlock.Validate(line.unlock);
+                            where + ": each greeting needs up to 160 characters and a requirement");
+                        CheckRule(line.unlock, where + " greeting");
                     }
                 }
-                CheckStock(s, items, a.id + "/" + s.id);
+                CheckStock(stop, items, where);
             }
-            // Leave a full tile below each door for arrivals.
-            foreach (var s in a.stops)
-                Check(s.arrivalX >= -1 && s.arrivalX <= 1 &&
-                    !occupied.Contains(new Vector2Int(s.x+s.arrivalX, s.y+1)) && !d.solid.Contains(a.rows[s.y+1][s.x+s.arrivalX]) &&
-                    !occupied.Contains(new Vector2Int(s.x, s.y+1)) && !d.solid.Contains(a.rows[s.y+1][s.x]),
-                    a.id + ": blocked approach to " + s.id);
+            // doors and NPCs both need the tile below them
+            foreach (var stop in area.stops)
+                Check(stop.arrivalX >= -1 && stop.arrivalX <= 1 &&
+                    !occupied.Contains(new Vector2Int(stop.x+stop.arrivalX, stop.y+1)) && !map.solid.Contains(area.rows[stop.y+1][stop.x+stop.arrivalX]) &&
+                    !occupied.Contains(new Vector2Int(stop.x, stop.y+1)) && !map.solid.Contains(area.rows[stop.y+1][stop.x]),
+                    area.id + ": blocked approach to " + stop.id);
+            CheckPaths(area, occupied, map.solid);
+        }
+
+        static void CheckPaths(Area area, HashSet<Vector2Int> occupied, string solid)
+        {
+            int width = area.rows[0].Length;
             var seen = new HashSet<Vector2Int>();
             var open = new Queue<Vector2Int>();
-            open.Enqueue(new Vector2Int(a.stops[0].x, a.stops[0].y+1));
+            open.Enqueue(new Vector2Int(area.stops[0].x, area.stops[0].y+1));
             while (open.Count != 0)
             {
                 var p = open.Dequeue();
-                if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= a.rows.Length || occupied.Contains(p) ||
-                    d.solid.Contains(a.rows[p.y][p.x]) || !seen.Add(p)) continue;
+                if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= area.rows.Length || occupied.Contains(p) ||
+                    solid.Contains(area.rows[p.y][p.x]) || !seen.Add(p)) continue;
                 open.Enqueue(p + Vector2Int.up);
                 open.Enqueue(p + Vector2Int.down);
                 open.Enqueue(p + Vector2Int.left);
                 open.Enqueue(p + Vector2Int.right);
             }
-            foreach (var s in a.stops)
-                Check(seen.Contains(new Vector2Int(s.x, s.y+1)), a.id + ": no path to " + s.id);
+            foreach (var stop in area.stops)
+                Check(seen.Contains(new Vector2Int(stop.x, stop.y+1)), area.id + ": no path to " + stop.id);
+        }
+
+        static void CheckRule(Wardrobe.Unlock rule, string where)
+        {
+            try { Wardrobe.Unlock.Validate(rule); }
+            catch (InvalidDataException e) { throw new InvalidDataException(where + ": " + e.Message, e); }
         }
 
         static void CheckStock(Stop stop, Dictionary<string, Goods> items, string where)
@@ -163,7 +204,7 @@ namespace Sniccup.Maps
             foreach (var offer in stop.stock)
             {
                 Check(offer != null && !string.IsNullOrEmpty(offer.item), where + ": missing item");
-                Wardrobe.Unlock.Validate(offer.unlock);
+                CheckRule(offer.unlock, where + " " + offer.item);
                 Goods goods;
                 Check(items.TryGetValue(offer.item, out goods) && goods.id == offer.item || ItemCatalog.IsKey(offer.item),
                     where + ": unknown item " + offer.item);
@@ -172,33 +213,33 @@ namespace Sniccup.Maps
             }
         }
 
-        static void CheckRoutes(Route r)
+        static void CheckRoutes(Route route)
         {
-            foreach (var a in r.rooms.Values)
-                foreach (var s in a.stops)
+            foreach (var area in route.rooms.Values)
+                foreach (var stop in area.stops)
                 {
-                    if (s.to == null) continue;
-                    if (s.to == "town")
+                    if (stop.to == null) continue;
+                    if (stop.to == "town")
                     {
-                        Check(a.id == r.data.entry, "Only the entry can return to town");
+                        Check(area.id == route.data.entry, "Only the entry can return to town");
                         continue;
                     }
-                    Check(r.rooms.ContainsKey(s.to) && a.id != s.to, a.id + ": unknown room " + s.to);
-                    Check(r.rooms[s.to].stops.Count(other => other.to == a.id) == 1, "Need one door back from " + s.to);
+                    Check(route.rooms.ContainsKey(stop.to) && area.id != stop.to, area.id + ": unknown room " + stop.to);
+                    Check(route.rooms[stop.to].stops.Count(other => other.to == area.id) == 1, "Need one door back from " + stop.to);
                 }
-            var linked = new HashSet<string> { r.data.entry };
+            var linked = new HashSet<string> { route.data.entry };
             var pending = new Queue<string>();
-            pending.Enqueue(r.data.entry);
+            pending.Enqueue(route.data.entry);
             while (pending.Count != 0)
-                foreach (var door in r.rooms[pending.Dequeue()].stops)
+                foreach (var door in route.rooms[pending.Dequeue()].stops)
                     if (door.to != null && door.to != "town" && linked.Add(door.to)) pending.Enqueue(door.to);
-            Check(linked.Count == r.rooms.Count, "An area is disconnected");
+            foreach (string id in route.rooms.Keys) Check(linked.Contains(id), id + ": no route from " + route.data.entry);
         }
 
         static PngFile Image(Route route, string file, int limit)
         {
             Check(Valid(file) && file.EndsWith(".png", StringComparison.OrdinalIgnoreCase), "Expected a PNG filename");
-            var png = new PngFile(Path.Combine(route.folder, file), maxPng);
+            var png = new PngFile(Path.Combine(route.folder, file), maxPngBytes);
             Check(png.width <= limit && png.height <= limit, "Check PNG dimensions for " + file);
             return png;
         }

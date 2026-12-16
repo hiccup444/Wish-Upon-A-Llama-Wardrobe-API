@@ -9,6 +9,7 @@ namespace Sniccup
     {
         static QuantityConfirmation picker;
         static string[] labels;
+        static string greeting;
         static Sprite[] icons;
         static Image preview;
 
@@ -20,10 +21,10 @@ namespace Sniccup
                 postfix: new HarmonyMethod(typeof(ChoicePrompt), "Closed"));
         }
 
-        internal static void Open(CanvasController ui, string[] choices, Action<int> select, Sprite[] pictures = null)
+        internal static void Open(CanvasController ui, string[] choices, Action<int> select, Sprite[] pictures = null, string intro = null)
         {
             // the game starts at 1
-            ui.InitiateQuantityConfirmation(choices[0], choices.Length, 0, index =>
+            ui.InitiateQuantityConfirmation(intro + choices[0], choices.Length, 0, index =>
             {
                 var call = select;
                 select = null;
@@ -31,6 +32,7 @@ namespace Sniccup
             }, () => select = null, null, false, false, false);
             picker = ui.confirmation.GetComponent<QuantityConfirmation>();
             if (!picker) return;
+            greeting = intro;
             labels = choices;
             icons = pictures;
             if (icons != null)
@@ -48,7 +50,7 @@ namespace Sniccup
             if (picker != __instance || labels == null) return;
             int i = picker.quantity;
             if (i < 1 || i > labels.Length) return;
-            picker.question.text = labels[i-1];
+            picker.question.text = greeting + labels[i-1];
             var text = picker.quantityText;
             text.text = icons == null ? i + " / " + labels.Length : "Item " + i + "/" + labels.Length;
             if (!preview) return;
@@ -65,6 +67,7 @@ namespace Sniccup
             preview = null;
             icons = null;
             picker = null;
+            greeting = null;
             labels = null;
         }
     }

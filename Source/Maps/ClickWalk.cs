@@ -60,17 +60,29 @@ namespace Sniccup.Maps
 
         Vector2 Approach(Vector2 target)
         {
-            // aim for the tile in front, even on a head click
-            int x = Mathf.FloorToInt(target.x - origin.x);
+            var point = target - origin;
+            Stop nearest = null;
+            float distance = float.MaxValue;
             foreach (var stop in room.stops)
             {
-                if (stop.x != x) continue;
-                float above = target.y - (origin.y - stop.y - 1);
-                if (above < 0 || above >= 2) continue;
-                if (above < 1 || stop.sprite != null && above * route.data.tileSize < route.pictures[stop.sprite].height)
-                    return origin + new Vector2(stop.x+.5f, -stop.y-1.5f);
+                float dx = point.x - (stop.x + .5f);
+                float above = point.y + stop.y + 1;
+                // feet win if two sprites overlap
+                if (dx >= -.5f && dx < .5f && above >= 0 && above < 1)
+                {
+                    nearest = stop;
+                    break;
+                }
+                if (stop.sprite == null || above < 0) continue;
+                var picture = route.pictures[stop.sprite];
+                float half = picture.width * .5f / route.data.tileSize;
+                if (dx < -half || dx >= half || above * route.data.tileSize >= picture.height) continue;
+                float d = dx * dx + above * above;
+                if (d >= distance) continue;
+                distance = d;
+                nearest = stop;
             }
-            return target;
+            return nearest == null ? target : origin + new Vector2(nearest.x + .5f, -nearest.y - 1.5f);
         }
 
         void FixedUpdate()
