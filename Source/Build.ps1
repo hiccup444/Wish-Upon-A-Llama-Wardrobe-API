@@ -14,8 +14,8 @@ $runtime = @(
     'Catalog','Changes','PlayerWardrobe','Offers','MatchingSets'
     'ClothingLayers','ArtworkLayers','OutfitRenderer','PortraitLayers'
     'Plugin','Layer','Shop','Jewelry','Extras','TownWardrobe'
-    'AnimalTraits','AnimalHooks','TraitSaves','TraitArt','TraitWarning','TraitRules','LegendaryStar','TraitOdds','TraitPicker','TraitPages'
-    'TraitCatalog','TraitEvents'
+    'AnimalTraits','AnimalHooks','TraitSaves','TraitArt','CoatColors','TraitWarning','TraitRules','LegendaryStar','TraitOdds','TraitPicker','TraitPages'
+    'TraitCatalog','TraitEvents','TraitAppearance'
 ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
 & $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames"

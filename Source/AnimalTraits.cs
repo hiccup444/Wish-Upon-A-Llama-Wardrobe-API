@@ -35,6 +35,12 @@ namespace Sniccup.Wardrobe
     {
         public string id = "", species = "", name = "", slot = "", rarity = "Common";
         public string texture = null, color = null, part = null, benchmark = null;
+        public string[] colors;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool wholeCoat, varyColors;
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public int loop, fps;
+        internal int Cells { get { return columns * (rows / Math.Max(1,loop)); } }
         public int width = 32, height = 32, columns = 1, rows = 1;
         public Dictionary<string, int> frames = null;
         public int x, y;
@@ -47,6 +53,39 @@ namespace Sniccup.Wardrobe
         internal int matchId;
         internal Rarity rank;
         internal Color tint;
+        internal int Variants { get { return !varyColors || colors == null ? 1 : colors.Length == 2 ? 2 : 2 * colors.Length; } }
+
+        internal string[] OrderedColors(int index)
+        {
+            if (colors == null) return new[] { color };
+            if (index == 0 || !varyColors) return (string[])colors.Clone();
+            int count = colors.Length;
+            int step = index < count ? 1 : count - 1;
+            var ordered = new string[count];
+            for (int i=0; i<count; i++) ordered[i] = colors[(index + step*i) % count];
+            return ordered;
+        }
+
+        internal string Palette(int index)
+        {
+            if (colors == null) return null;
+            return string.Concat(index == 0 || !varyColors ? colors : OrderedColors(index));
+        }
+
+        internal int Variation(int animalId)
+        {
+            return (int)(unchecked((uint)animalId) % (uint)Variants);
+        }
+
+        internal string Coat(int animalId) { return Palette(Variation(animalId)); }
+
+        internal int Phase(int animalId, double seconds)
+        {
+            if (loop == 0) return 0;
+            return ((int)(Math.Floor(seconds * fps) % loop) + (animalId & 255)) % loop;
+        }
+
+        internal string Fallback { get { return colors == null ? color : colors[colors.Length / 2]; } }
         internal SheetFile sheet;
         internal int Price { get { return benchmark == null ? value : LegendaryStar.Price; } }
 
@@ -54,6 +93,7 @@ namespace Sniccup.Wardrobe
         {
             var copy = (Trait)MemberwiseClone();
             copy.sheet = null;
+            if (colors != null) copy.colors = (string[])colors.Clone();
             if (frames != null) copy.frames = new Dictionary<string, int>(frames, StringComparer.Ordinal);
             if (offsets != null)
             {
@@ -79,7 +119,15 @@ namespace Sniccup.Wardrobe
             return frames.TryGetValue(body, out cell) || frames.TryGetValue("*", out cell) ? cell : -1;
         }
 
-        internal void Setup(AnimalPack pack, string folder, bool preview = false)
+        internal static Color Hex(string s)
+        {
+            Color result;
+            if (s == null || s.Length != 7 || s[0] != '#' || !ColorUtility.TryParseHtmlString(s, out result))
+                throw new InvalidDataException("Enter a six digit color like #83C6CD.");
+            return result;
+        }
+
+        internal void Setup(AnimalPack pack, string folder, bool preview = false, bool checkSheet = true)
         {
             Registration.CheckPackId(id);
             key = pack.id + "/" + id;
@@ -88,24 +136,35 @@ namespace Sniccup.Wardrobe
                 !Enum.TryParse(rarity == "Mystical" ? "Legendary" : rarity, out rank) || !Enum.IsDefined(typeof(Rarity), rank) ||
                 (rank.ToString() != rarity && rarity != "Mystical") ||
                 !Enum.IsDefined(typeof(Species), kind)) throw new InvalidDataException("Check species and rarity.");
-            if (benchmark != null && (benchmark != "legendaryStar" || part != null))
-                throw new InvalidDataException("Use legendaryStar on an extra marking.");
+            if (benchmark != null && benchmark != "legendaryStar")
+                throw new InvalidDataException("Unknown benchmark. Use legendaryStar or leave it out.");
             if (!Genes.Label(name) || value < 0 || value > 1000) throw new InvalidDataException("Check name and value.");
             foreach (float n in new[] { shop, wild, mutation, oneParent, bothParents, request })
                 if (!(n >= 0 && n <= 100)) throw new InvalidDataException("Use percentages from 0 to 100.");
 
+            if (varyColors && colors == null) throw new InvalidDataException("Color variations need a palette.");
+            if ((loop != 0 || fps != 0) && (part != null || loop < 2 || loop > 64 || rows % loop != 0 || fps < 1 || fps > 24))
+                throw new InvalidDataException("Stack equal grids and choose 1 to 24 frames per second.");
+            if (wholeCoat && (part != "body" || colors == null))
+                throw new InvalidDataException("Whole animal needs a body palette with at least two colors.");
             if (part != null)
             {
-                if (texture != null || (part != "body" && part != "ears" && part != "legs" && part != "back" && part != "eyes") ||
-                    color == null || color.Length != 7 || color[0] != '#' || !ColorUtility.TryParseHtmlString(color, out tint))
-                    throw new InvalidDataException("Use a coat part and #RRGGBB.");
+                if (texture != null || (part != "body" && part != "ears" && part != "legs" && part != "back" && part != "eyes"))
+                    throw new InvalidDataException("Choose a coat part without a PNG.");
+                if (colors != null)
+                {
+                    if (color != null || colors.Length < 2 || colors.Length > 8)
+                        throw new InvalidDataException("Use color for one shade or colors for 2 to 8 shades.");
+                    foreach (string s in colors) Hex(s);
+                }
+                tint = Hex(Fallback);
                 if (part == "ears" && (kind == Species.Fish || kind == Species.Frog || kind == Species.Duck || kind == Species.Goose))
                     throw new InvalidDataException(species + " doesn't use the ears layer.");
                 slot = "color." + part;
                 return;
             }
             Registration.CheckPackId(slot);
-            if (slot.StartsWith("color.", StringComparison.Ordinal) || color != null ||
+            if (slot.StartsWith("color.", StringComparison.Ordinal) || color != null || colors != null ||
                 string.IsNullOrEmpty(texture) || texture != Path.GetFileName(texture) || texture.IndexOf(':') >= 0 ||
                 !texture.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Use a slot and local PNG.");
@@ -113,13 +172,14 @@ namespace Sniccup.Wardrobe
                 width > 256 || height > 256 || width * columns > 2048 || height * rows > 2048 ||
                 frames == null || frames.Count == 0) throw new InvalidDataException("Check the sprite grid and frames.");
             foreach (int index in frames.Values)
-                if (index < 0 || index >= columns * rows) throw new InvalidDataException("Frame outside the sheet.");
+                if (index < 0 || index >= Cells) throw new InvalidDataException("Frame outside the sheet.");
             if (x < -256 || x > 256 || y < -256 || y > 256) throw new InvalidDataException("Keep offsets within 256 pixels.");
             if (offsets != null)
                 foreach (var p in offsets.Values)
                     if (p == null || p.x < -256 || p.x > 256 || p.y < -256 || p.y > 256)
                         throw new InvalidDataException("Check the frame offsets.");
-            sheet = SheetFile.Open(Path.Combine(folder, texture), new Cosmetic { width = width, height = height }, columns, rows, preview);
+            if (checkSheet)
+                sheet = SheetFile.Open(Path.Combine(folder, texture), new Cosmetic { width = width, height = height }, columns, rows, preview);
         }
     }
 

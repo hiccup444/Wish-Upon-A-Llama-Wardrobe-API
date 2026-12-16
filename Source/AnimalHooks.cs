@@ -65,6 +65,7 @@ namespace Sniccup.Wardrobe
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(CanvasController), "InitiateTutorialText"), prefix: Method("Breakdown"));
                 Post(hooks, typeof(Notification), "InitiateTutorialText", "Pages");
                 Post(hooks, typeof(Animal), "colorAnimal", "Portrait");
+                Post(hooks, typeof(FamilyTree), "SetUpMember", "Relative");
                 Post(hooks, typeof(GenericAnimal), "createAnimal", "Spawn");
                 Post(hooks, typeof(SpawnGameAnimal), "SetAnimalColour", "Game");
                 active = true;
@@ -250,6 +251,15 @@ namespace Sniccup.Wardrobe
                 int start = (i - 1) * perPage;
                 pages[i] = title + "\n\n" + string.Join("\n", lines, start, Math.Min(perPage, lines.Length - start));
             }
+        }
+
+        static void Relative(GameObject go)
+        {
+            // unknown relatives skip colorAnimal
+            var item = go.GetComponent<FamilyTreeItem>();
+            if (!item || item.animal != null) return;
+            CoatColors.Clear(go);
+            TraitArt.ClearLayers(go);
         }
 
         static void Portrait(Animal __instance, GameObject instance) { TraitArt.Portrait(instance, __instance); }

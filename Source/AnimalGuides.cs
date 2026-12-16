@@ -233,14 +233,14 @@ namespace Sniccup.Wardrobe
             notes.AppendLine();
             for (int i = 0; i < animalParts.Length; i++)
                 notes.AppendLine("#" + ColorUtility.ToHtmlStringRGB(guideColors[i]) + "  " + animalParts[i]);
-            notes.AppendLine("\nMotion frame    Sheet cell    Duration    Animation");
+            notes.AppendLine("\nMotion frame    Sheet cell    Duration    Animation    Body sprite");
             for (int i = 0; i < frames.Count; i++)
             {
                 var f = frames[i];
                 tags[i] = f.action + " " + f.direction;
                 int cell = grid.cells[f.Body];
-                notes.AppendLine(string.Format("{0,6}          {1,4}        {2,4} ms     {3}", i+1, cell+1,
-                    Mathf.RoundToInt(f.duration*1000), tags[i]));
+                notes.AppendLine(string.Format("{0,6}          {1,4}        {2,4} ms     {3}    {4}", i+1, cell+1,
+                    Mathf.RoundToInt(f.duration*1000), tags[i], f.Body));
                 if (filled[cell]) continue;
                 filled[cell] = true;
                 int start = (grid.rows-1-cell/grid.cols)*grid.height*width + cell%grid.cols*grid.width;

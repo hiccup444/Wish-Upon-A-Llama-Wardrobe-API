@@ -37,14 +37,24 @@ namespace Sniccup.Wardrobe
             {
                 foreach (var t in Genes.Get(colors))
                     wardrobeTraits.Add(new Entry { id = id, breed = breed, key = t.key, pack = t.packName,
-                        species = t.kind, part = t.part, rarity = (int)t.rank, tint = t.color });
+                        species = t.kind, part = t.part, rarity = (int)t.rank, tint = t.Fallback });
             }
         }
 
+        sealed class Repairs
+        {
+            internal WeakReference herd;
+            internal readonly HashSet<int> ids = new HashSet<int>();
+        }
+
+        static readonly List<Repairs> recheck = new List<Repairs>();
+        static readonly HashSet<string> changedBreeds = new HashSet<string>();
         static readonly FieldInfo palette = AccessTools.Field(typeof(CustomMonoBehaviour), "animalColors");
 
         internal static void Install(Harmony h)
         {
+            h.Patch(AccessTools.DeclaredMethod(typeof(BreedScript), "RefreshCosts"),
+                prefix: new HarmonyMethod(typeof(TraitSaves), "CheckBreeds"));
             var manager = typeof(GameSaveManager);
             var load = AccessTools.DeclaredMethod(manager, "LoadScriptables");
             var machine = load.GetCustomAttribute<AsyncStateMachineAttribute>();
@@ -169,10 +179,17 @@ namespace Sniccup.Wardrobe
             var board = state as AdoptionRequests;
             var book = state as AnimalBreed;
             if (!herd && !board && !book) return;
+            Repairs pending = null;
+            if (book) changedBreeds.Clear();
             // FromJsonOverwrite can reuse colors across saves
             if (herd)
+            {
+                recheck.RemoveAll(r => !r.herd.IsAlive || ReferenceEquals(r.herd.Target, herd));
+                pending = new Repairs { herd = new WeakReference(herd) };
+                recheck.Add(pending);
                 foreach (var a in herd.animalDict.Values)
                     if (a != null) Genes.Clear(a.coloring);
+            }
             if (board && board.requests != null)
                 foreach (var card in board.requests)
                     if (card != null) Genes.Clear(card.coloring);
@@ -207,6 +224,8 @@ namespace Sniccup.Wardrobe
                 if (t == null)
                 {
                     if (!string.IsNullOrEmpty(row.part)) ReplaceColor(colors, row);
+                    if (herd) pending.ids.Add(row.id);
+                    if (book) changedBreeds.Add(row.breed);
                     continue;
                 }
                 Dictionary<string,Trait> slots;
@@ -222,6 +241,37 @@ namespace Sniccup.Wardrobe
             if (book && book.breedArray != null)
                 foreach (var b in book.breedArray)
                     if (b != null && b.userCreated) b.exampleColoring = b.coloring.Clone();
+        }
+
+        // the breed book can load after the animals
+        static void CheckBreeds(BreedScript __instance)
+        {
+            var b = __instance;
+            var book = b.animalBreed;
+            if (!book || book.breedArray == null) return;
+            foreach (var pending in recheck)
+            {
+                var herd = pending.herd.Target as Animals;
+                if (!herd) continue;
+                if (pending.ids.Count == 0 && changedBreeds.Count == 0) continue;
+                foreach (var pair in herd.animalDict)
+                {
+                    var a = pair.Value;
+                    if (a == null || a.coloring == null) continue;
+                    bool lostTrait = pending.ids.Contains(pair.Key);
+                    if (!lostTrait && changedBreeds.Count == 0) continue;
+                    int index = book.isBreed(a.coloring, a.type);
+                    string name = index < 0 ? "Generic" : book.breedArray[index].breedName;
+                    // losing a marking can let other animals match a registered breed
+                    if (!lostTrait && !changedBreeds.Contains(a.breed) && !changedBreeds.Contains(name)) continue;
+                    a.breed = name;
+                    // boarded animals miss the game's price refresh
+                    a.cost = b.GetPrice(a);
+                    a.shopCost = 4 * a.cost;
+                }
+            }
+            changedBreeds.Clear();
+            recheck.Clear();
         }
 
         static void ReplaceColor(Pattern colors, Entry row)

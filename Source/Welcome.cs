@@ -43,7 +43,7 @@ namespace Sniccup.Wardrobe
             Key(fileCard, "Open a pack", 95, -25, 212, 29, cream, ChooseFile);
             Key(fileCard, "Animal guides", 95, -62, 212, 26, cream, AnimalGuides);
             packNote = Text(fileCard, "", -119, -109, 188, 14);
-            if (File.Exists(recent.Value))
+            if (File.Exists(recent.Value) && !InstalledPack(recent.Value))
                 Key(fileCard, "Resume   " + Path.GetFileName(Path.GetDirectoryName(recent.Value)), 95, -94,
                     212, 24, paper, () => OpenPath(recent.Value), 15);
         }

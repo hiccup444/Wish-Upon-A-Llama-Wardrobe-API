@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +25,7 @@ namespace Sniccup.Wardrobe
         static readonly HashSet<Trait> failed = new HashSet<Trait>();
         static readonly LinkedList<Atlas> cache = new LinkedList<Atlas>();
         static readonly List<TraitArt> pending = new List<TraitArt>();
+        static readonly ConditionalWeakTable<GameObject, List<TraitArt>> worn = new ConditionalWeakTable<GameObject, List<TraitArt>>();
         static long bytes;
         static int frameId, loads;
         static double until;
@@ -33,7 +35,7 @@ namespace Sniccup.Wardrobe
         SpriteRenderer body, art;
         Sprite last;
         Image picture;
-        int frame = -1;
+        int frame = -1, phase, animalId;
 
         static Transform Socket(Transform parent, string part)
         {
@@ -44,19 +46,34 @@ namespace Sniccup.Wardrobe
         internal static void Wear(GameObject model, Animal animal)
         {
             if (!model || animal == null) return;
-            foreach (var t in Genes.Get(animal.coloring))
+            CoatColors.Clear(model);
+            List<TraitArt> layers;
+            if (worn.TryGetValue(model, out layers))
+            {
+                foreach (var old in layers)
+                    if (old) old.Unwear();
+                layers.Clear();
+            }
+            var additions = Genes.Get(animal.coloring);
+            var whole = CoatColors.Whole(additions);
+            foreach (var t in additions)
             {
                 if (t.part != null)
                 {
+                    if (whole != null && whole != t) continue;
                     var target = Socket(model.transform, t.part);
-                    if (target) target.gameObject.AddComponent<TraitArt>().Tint(target, t);
+                    if (!target) continue;
+                    CoatColors.Apply(model, t, target, false, animal.id);
                     continue;
                 }
                 var view = new GameObject("Wardrobe " + t.name, typeof(SpriteRenderer), typeof(TraitArt));
                 view.layer = model.layer;
                 view.transform.SetParent(model.transform, false);
                 var layer = view.GetComponent<TraitArt>();
+                if (layers == null) layers = worn.GetOrCreateValue(model);
+                layers.Add(layer);
                 layer.body = model.GetComponent<SpriteRenderer>();
+                layer.animalId = animal.id;
                 layer.art = view.GetComponent<SpriteRenderer>();
                 layer.art.sharedMaterial = layer.body.sharedMaterial;
                 if (sheets.ContainsKey(t) || layer.body && layer.body.isVisible && Room())
@@ -105,22 +122,32 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        void Tint(Transform target, Trait t)
+        void Unwear()
         {
-            trait = t;
-            art = target.GetComponent<SpriteRenderer>();
+            waiting = null;
+            gameObject.SetActive(false);
+            transform.SetParent(null, false);
+            Release();
+            Destroy(gameObject);
         }
 
         internal static void Portrait(GameObject model, Animal a)
         {
+            CoatColors.Clear(model);
             var additions = Genes.Get(a.coloring);
+            var whole = CoatColors.Whole(additions);
             int used = 0;
             foreach (var t in additions)
             {
                 if (t.part != null)
                 {
+                    if (whole != null && whole != t) continue;
                     var target = Socket(model.transform, t.part);
-                    if (target) target.GetComponent<Image>().color = t.tint;
+                    if (!target) continue;
+                    var part = target.GetComponent<Image>();
+                    if (!part) continue;
+                    if (t.colors != null) CoatColors.Apply(model, t, target, true, a.id);
+                    else if (part.overrideSprite == part.sprite) part.color = t.tint;
                     continue;
                 }
                 string name = "Animal layer " + used++;
@@ -144,7 +171,10 @@ namespace Sniccup.Wardrobe
                 var image = model.GetComponent<Image>();
                 layer.picture.preserveAspect = image.preserveAspect;
                 layer.Open(t);
+                layer.animalId = a.id;
+                layer.phase = t.Phase(a.id, Time.unscaledTimeAsDouble);
                 layer.picture.sprite = layer.Frame(image.sprite);
+                layer.enabled = t.loop > 0 && layer.picture.sprite;
                 layer.picture.enabled = layer.picture.sprite != null;
                 if (layer.picture.enabled)
                 {
@@ -157,11 +187,17 @@ namespace Sniccup.Wardrobe
                     layer.picture.rectTransform.anchorMax = center + half;
                 }
             }
+            ClearLayers(model, used);
+        }
+
+        internal static void ClearLayers(GameObject model, int used = 0)
+        {
             Transform old;
             while ((old = model.transform.Find("Animal layer " + used++)))
             {
                 var layer = old.GetComponent<TraitArt>();
                 if (!layer) break;
+                layer.enabled = false;
                 layer.picture.enabled = false;
                 layer.picture.sprite = null;
                 layer.Release();
@@ -210,31 +246,38 @@ namespace Sniccup.Wardrobe
             }
             if (frame < 0) return null;
             Sprite sprite;
-            if (atlas.sprites.TryGetValue(frame, out sprite)) return sprite;
-            var rect = new Rect((frame % trait.columns) * trait.width,
-                (trait.rows - 1 - frame / trait.columns) * trait.height, trait.width, trait.height);
+            int cell = frame + (trait.loop > 0 ? phase * trait.Cells : 0);
+            if (atlas.sprites.TryGetValue(cell, out sprite)) return sprite;
+            var rect = new Rect((cell % trait.columns) * trait.width,
+                (trait.rows - 1 - cell / trait.columns) * trait.height, trait.width, trait.height);
             sprite = Sprite.Create(atlas.texture, rect, Vector2.one * .5f, 16, 0, SpriteMeshType.FullRect);
-            sprite.name = trait.key + "/" + frame;
-            atlas.sprites[frame] = sprite;
+            sprite.name = trait.key + "/" + cell;
+            atlas.sprites[cell] = sprite;
             return sprite;
         }
 
         void LateUpdate()
         {
-            if (!art || trait == null) return;
-            if (trait.part != null)
+            if (trait == null) return;
+            if (picture)
             {
-                var tint = trait.tint;
-                tint.a = art.color.a;
-                if (art.color != tint) art.color = tint;
+                int grid = trait.Phase(animalId, Time.unscaledTimeAsDouble);
+                if (last && phase != grid)
+                {
+                    phase = grid;
+                    picture.sprite = Frame(last);
+                }
                 return;
             }
-            if (!body) return;
+            if (!art || !body) return;
             var source = body.sprite;
-            if (source != last)
+            int next = trait.Phase(animalId, Time.timeAsDouble);
+            bool moved = source != last;
+            if (moved || phase != next)
             {
+                phase = next;
                 art.sprite = Frame(source);
-                if (source)
+                if (moved && source)
                 {
                     var shift = trait.Shift(source.name);
                     var pixels = new Vector2(trait.x + (shift == null ? 0 : shift.x), trait.y + (shift == null ? 0 : shift.y));
@@ -276,6 +319,7 @@ namespace Sniccup.Wardrobe
             atlas = null;
             last = null;
             frame = -1;
+            phase = 0;
         }
     }
 }

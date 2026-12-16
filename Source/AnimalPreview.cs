@@ -10,7 +10,7 @@ namespace Sniccup.Wardrobe
 {
     public sealed partial class Editor
     {
-        sealed class AnimalFrame
+        internal sealed class AnimalFrame
         {
             internal string action, direction;
             internal float duration;
@@ -28,9 +28,10 @@ namespace Sniccup.Wardrobe
         readonly Image[] animalLayers = new Image[8];
         string animalPose, facing;
         int animalFrame, animalZoom;
-        float animalTime;
+        float animalTime, artTime;
+        int artStep;
         bool animalPlaying;
-        TMP_Text animalPosition;
+        TMP_Text animalPosition, artPosition;
         Button animalPlay;
         RectTransform animalViewport;
         Vector2 animalPan, dragStart;
@@ -46,7 +47,7 @@ namespace Sniccup.Wardrobe
             PickSequence();
         }
 
-        List<AnimalFrame> ReadAnimalFrames(string species)
+        internal static List<AnimalFrame> Poses(string species)
         {
             var frames = new List<AnimalFrame>();
             using (var data = typeof(Editor).Assembly.GetManifestResourceStream("AnimalFrames"))
@@ -64,6 +65,12 @@ namespace Sniccup.Wardrobe
                 }
             }
             if (frames.Count == 0) throw new IOException("No preview for " + species);
+            return frames;
+        }
+
+        List<AnimalFrame> ReadAnimalFrames(string species)
+        {
+            var frames = Poses(species);
             if (animalSprites == null)
             {
                 animalSprites = new Dictionary<string,Sprite>();
@@ -71,7 +78,7 @@ namespace Sniccup.Wardrobe
                 {
                     string key = sprite.name;
                     // A blank socket isn't a lookup for an unnamed UI sprite.
-                    if (string.IsNullOrEmpty(key)) continue;
+                    if (string.IsNullOrEmpty(key) || sprite.texture && sprite.texture.name == "Painted coat") continue;
                     // Two frog sheets have the same names.
                     if (key.StartsWith("Frog (1)_", StringComparison.Ordinal) && sprite.rect.width != 18) continue;
                     animalSprites[key] = sprite;
@@ -137,7 +144,18 @@ namespace Sniccup.Wardrobe
             Arrow(action.transform, 53, 0, 0);
             action.interactable = poses.Length > 1;
             animalPlay = Key(fileCard, "Play", -90, -112, 151, 26, gold, PlayAnimal);
-            animalPlay.interactable = sequence.Length > 1;
+            animalPlay.interactable = sequence.Length > 1 || trait.loop > 0;
+            artPosition = null;
+            if (trait.loop > 0)
+            {
+                Key(fileCard, "<", -303, -145, 27, 24, cream, () => StepAnimal(-1)).interactable = sequence.Length > 1;
+                animalPosition = Text(fileCard, "", -242, -145, 92, 15);
+                Key(fileCard, ">", -181, -145, 27, 24, cream, () => StepAnimal(1)).interactable = sequence.Length > 1;
+                Key(fileCard, "<", -148, -145, 27, 24, cream, () => StepArt(-1));
+                artPosition = Text(fileCard, "", -87, -145, 92, 15);
+                Key(fileCard, ">", -26, -145, 27, 24, cream, () => StepArt(1));
+                return;
+            }
             Key(fileCard, "< Frame", -272, -145, 89, 23, cream, () => StepAnimal(-1), 15).interactable = sequence.Length > 1;
             animalPosition = Text(fileCard, "", -164, -145, 119, 16);
             Key(fileCard, "Frame >", -59, -145, 89, 23, cream, () => StepAnimal(1), 15).interactable = sequence.Length > 1;
@@ -179,7 +197,7 @@ namespace Sniccup.Wardrobe
 
         void PlayAnimal()
         {
-            if (sequence.Length < 2) return;
+            if (sequence.Length < 2 && trait.loop == 0) return;
             animalPlaying = !animalPlaying;
             Caption(animalPlay).text = animalPlaying ? "Pause" : "Play";
             animalTime = 0;
@@ -197,10 +215,25 @@ namespace Sniccup.Wardrobe
             DrawAnimal();
         }
 
+        void StepArt(int by)
+        {
+            PauseAnimal();
+            artStep = (artStep + by + trait.loop) % trait.loop;
+            artTime = artStep;
+            DrawAnimal();
+        }
+
         void AnimateAnimal()
         {
-            animalTime += Mathf.Min(Time.unscaledDeltaTime, .2f);
-            if (animalTime < CurrentAnimal.duration) return;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, .2f);
+            animalTime += dt;
+            int before = artStep;
+            if (trait.loop > 0)
+            {
+                artTime = (artTime + dt * trait.fps) % trait.loop;
+                artStep = (int)artTime;
+            }
+            if (animalTime < CurrentAnimal.duration && before == artStep) return;
             while (animalTime >= CurrentAnimal.duration)
             {
                 animalTime -= CurrentAnimal.duration;
@@ -214,7 +247,8 @@ namespace Sniccup.Wardrobe
             if (!animalDesk || !animalPosition) return;
             var f = CurrentAnimal;
             var body = f.layers[0];
-            animalPosition.text = (animalFrame+1) + " / " + sequence.Length;
+            animalPosition.text = (artPosition ? "Pose " : "") + (animalFrame+1) + " / " + sequence.Length;
+            if (artPosition) artPosition.text = "Art " + (artStep+1) + " / " + trait.loop;
             if (!body)
             {
                 foreach (var layer in animalLayers) layer.enabled = false;
@@ -225,7 +259,8 @@ namespace Sniccup.Wardrobe
             float unit = Mathf.Max(1, Mathf.Floor(162 * ratio / Mathf.Max(body.rect.width, body.rect.height))) * animalZoom / ratio;
             Vector2 origin = body.pivot - body.rect.size * .5f;
             Color tint;
-            if (!ColorUtility.TryParseHtmlString(trait.color ?? "", out tint)) tint = Color.white;
+            string palette = trait.Palette(colorVariant % trait.Variants);
+            if (!ColorUtility.TryParseHtmlString(trait.Fallback ?? "", out tint)) tint = Color.white;
             for (int i = 0; i < f.layers.Length; i++)
             {
                 var img = animalLayers[i];
@@ -234,6 +269,9 @@ namespace Sniccup.Wardrobe
                 if (!sprite) continue;
                 img.sprite = sprite;
                 img.color = trait.part == animalParts[i] ? tint : (Color)Colour(baseColors[i]);
+                bool linked = trait.wholeCoat && i != 0;
+                if (trait.colors != null && (trait.part == animalParts[i] || linked))
+                    CoatColors.Show(img, sprite, palette, linked ? body : null, linked ? CoatColors.Shade(char.ToUpperInvariant(animalParts[i][0]) + animalParts[i].Substring(1)) : 1f);
                 float scale = body.pixelsPerUnit / sprite.pixelsPerUnit;
                 img.rectTransform.sizeDelta = sprite.rect.size * (scale * unit);
                 img.rectTransform.anchoredPosition = animalPan + (origin + (sprite.rect.size * .5f - sprite.pivot) * scale) * unit;

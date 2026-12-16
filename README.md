@@ -20,13 +20,20 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
+## What's new in 2.3.0
+
+- [Blend up to eight colors](Creator%20Kit/Animals.md#blend-colors) on one part or the whole animal. **Vary by animal** gives the same trait different color orders.
+- [Animate a layer](Creator%20Kit/Animals.md#animate-a-layer) while the animal stands still. In the editor, **Pose** steps through the animal's movement and **Art** steps through your PNG. Press **Space** to play both.
+- [Repair missing or resized artwork](Creator%20Kit/Animals.md#fix-a-missing-or-resized-png) without editing the JSON. Export checks for blank cells and missing pose matches.
+- C# plugins can read [the colors an animal displays](docs/AnimalAPI.md#read-an-animals-colors) and [the current animation frame](docs/AnimalAPI.md#find-a-frame-on-the-png).
+
 ## Install
 
 1. Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) for the Windows Steam version of Wish Upon A Llama. The full Modding Essentials download includes the x64 Mono version. Run the game once, then exit.
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later.
+**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
 
 ```text
 Wish Upon A Llama/
@@ -50,11 +57,13 @@ Keep one copy of each pack, one folder below `WardrobePacks`. The runtime comes 
 [Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Open the folder with this README.
 
 - **Jackalope** adds antlers to rabbits. Copy the [Jackalope folder](Creator%20Kit/Jackalope) from `Creator Kit` into `BepInEx/plugins/WardrobePacks`. Check that `Jackalope/animals.json` and `Jackalope/antlers.png` are together. Restart the game. You only need the runtime to play.
-- **Developer Kit** for C# modders. Start with the [animal API guide](docs/AnimalAPI.md) and [trait reference](docs/AnimalTraits.md). The [Bluebell Rabbits example](Examples/BluebellRabbits) includes the plugin source and build script.
+- **Developer Kit** for C# modders. Start with the [animal API guide](docs/AnimalAPI.md) and [trait reference](docs/AnimalTraits.md). [Bluebell Rabbits](Examples/BluebellRabbits) pairs colors. [Sunset Sheep](Examples/SunsetSheep) pairs a varied coat with animated fireflies. Both include source and build scripts.
 
 ## Animal traits
 
 Animal packs can add new colors, markings and animated layers to the game's 16 animal species. I used antlers for the [Jackalope example](Creator%20Kit/Jackalope). The rabbit is still a rabbit. It can pass the trait to its offspring, and townsfolk can ask for it even if you haven't found one yet.
+
+A whole coat counts as one trait. If a lamb inherits it, its colors can appear in a different order from its parents. Any order satisfies a request for that coat.
 
 ![Jackalope antlers fitted to the rabbit's front idle pose](docs/15-Antlers.png)
 
@@ -275,7 +284,7 @@ When reporting a problem, include the game build, API version, pack ID, item ID 
 
 ## Optional C# registration for plugin authors
 
-For animal traits, see the [animal plugin guide](docs/AnimalAPI.md) and [Bluebell Rabbits source](Examples/BluebellRabbits/BluebellRabbits.cs).
+For animal traits, see the [animal plugin guide](docs/AnimalAPI.md), [Bluebell Rabbits](Examples/BluebellRabbits/BluebellRabbits.cs) and [Sunset Sheep](Examples/SunsetSheep/SunsetSheep.cs).
 
 If your plugin gives clothing as a reward, changes outfits or listens for purchases, start with the [plugin API](docs/PluginAPI.md).
 

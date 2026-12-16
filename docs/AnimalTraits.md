@@ -43,7 +43,30 @@ Place this file at `BepInEx/plugins/WardrobePacks/Orchard Rabbits/animals.json` 
 
 For a **color**, use `color` in `#RRGGBB` format and a `part` of `body`, `ears`, `eyes`, `legs` or `back`. Duck, Goose, Frog and Fish don't use ears. The API supplies a slot such as `color.body`. Omit `texture`.
 
-For **artwork**, omit `color` and `part`. See [Jackalope](../Creator%20Kit/Jackalope/animals.json) for a complete animated layer.
+For a **blend**, replace `color` with `colors`, an array of 2 to 8 hex colors in top-to-bottom order. This requires 2.3.0 or later.
+
+```json
+{
+  "id": "sunset",
+  "name": "Sunset",
+  "species": "Sheep",
+  "part": "body",
+  "colors": ["#F5A6C4", "#FFC875", "#A2ABF7"],
+  "wholeCoat": true,
+  "varyColors": true,
+  "rarity": "Rare",
+  "value": 75,
+  "shop": 1,
+  "wild": 1,
+  "request": 2
+}
+```
+
+- `wholeCoat` requires `part` set to `body`. The blend covers the animal's other colors without changing their saved values. It takes the body slot and replaces the body price once. Extra artwork keeps its own colors. A covered custom color still counts toward price, inheritance and requests.
+- `varyColors` changes the starting shade and direction using the animal's ID. An offspring can inherit the trait with a different order. Any order satisfies the same request.
+- Both flags default to false. If a blend is missing, the game looks for a vanilla replacement of similar rarity using the middle shade in the saved definition. With an even number of colors it uses the second of the middle two. The animal's variation doesn't change that fallback.
+
+For **artwork**, omit `color`, `colors` and `part`. See [Jackalope](../Creator%20Kit/Jackalope/animals.json) for a complete animated layer.
 
 | Field | Meaning |
 | --- | --- |
@@ -51,6 +74,7 @@ For **artwork**, omit `color` and `part`. See [Jackalope](../Creator%20Kit/Jacka
 | `texture` | PNG filename beside the JSON, no directory. Up to 2 MiB and 2048 pixels per side. |
 | `width`, `height` | Cell size in pixels, 1 to 256 each. Both default to 32. |
 | `columns`, `rows` | Grid dimensions, 1 to 64 each. Both default to 1. The PNG must match the grid. |
+| `loop`, `fps` | Optional in 2.3.0 and later. Stack 2 to 64 equal grids vertically. Set `loop` to the number of grids, `rows` to the total row count and `fps` to 1 through 24. Map cells in the first grid. Leave both fields out for ordinary sheets. |
 | `frames` | Map at least one body sprite name to a cell index. Count from zero, across each row starting at the top left. `{"*": 0}` uses cell zero for every pose. Unmapped poses hide the layer unless there's a `*` fallback. |
 | `x`, `y` | Whole layer offset in pixels. Both default to zero. |
 | `offsets` | Extra offsets by body sprite, e.g. `{"Body_19": {"x": 1, "y": 0}}`. Each offset accepts integers from -256 to 256. |
@@ -61,7 +85,7 @@ Look up sprite names in the exported `Frames.txt`. The editor numbers cells from
 
 `rarity` defaults to `Common`. Other choices are `Uncommon`, `Rare`, `Epic`, `Legendary` and `Mystical`. Mystical uses Legendary rank. Set `value` to an integer from 0 to 1000. It defaults to 0. Colors replace the original part's value and artwork adds to the total before the breed multiplier.
 
-For an extra marking like antlers, pair `"rarity": "Mystical"` with `"benchmark": "legendaryStar"` to follow the game's highest value Legendary star marking. This preset handles value, appearance, inheritance, mutation and request odds. Omit `benchmark` to use your own numbers. Rarity alone doesn't set them.
+To use the star preset, pair `"rarity": "Mystical"` with `"benchmark": "legendaryStar"` to follow the game's highest value Legendary star marking. This preset handles value, appearance, inheritance, mutation and request odds. Omit `benchmark` to use your own numbers. Rarity alone doesn't set them.
 
 ## Percentages
 

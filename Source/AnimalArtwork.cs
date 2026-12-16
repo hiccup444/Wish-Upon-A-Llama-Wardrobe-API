@@ -57,10 +57,11 @@ namespace Sniccup.Wardrobe
             {
                 int uses = poseUses[body];
                 poseLabel.text = uses > 1 ? "This pose is shared by " + uses + " frames" : "Select a cell for this pose";
-                cellLabel.text = index < 0 ? "Hidden" : "Cell " + (index + 1) + " / " + (trait.columns * trait.rows);
+                cellLabel.text = index < 0 ? "Hidden" : "Cell " + (index + 1) + " / " + (trait.Cells);
                 shiftLabel.text = "X   " + (frameOnly ? x : trait.x) + "       Y   " + (frameOnly ? y : trait.y);
             }
             if (!animalTexture || index < 0) return;
+            index += artStep * trait.Cells;
             Sprite sprite;
             if (!animalCells.TryGetValue(index, out sprite))
             {
@@ -100,7 +101,7 @@ namespace Sniccup.Wardrobe
         void AssignCell(int step)
         {
             PauseAnimal();
-            int count = trait.rows * trait.columns;
+            int count = trait.Cells;
             SetCell((trait.Cell(CurrentAnimal.Body) + 1 + step + count+1) % (count+1) - 1);
         }
 
@@ -109,13 +110,17 @@ namespace Sniccup.Wardrobe
             string body = CurrentAnimal.Body;
             if (cell < 0)
             {
+                if (!animalFrames.Any(f => f.Body != body && trait.Cell(f.Body) >= 0))
+                {
+                    packNote.text = "Keep at least one pose visible.";
+                    return;
+                }
                 if (trait.frames.ContainsKey("*"))
                 {
                     foreach (var frame in animalFrames)
                         if (!trait.frames.ContainsKey(frame.Body)) trait.frames[frame.Body] = trait.frames["*"];
                     trait.frames.Remove("*");
                 }
-                if (trait.frames.Count <= 1) { packNote.text = "Keep at least one frame visible."; return; }
                 trait.frames.Remove(body);
             }
             else trait.frames[body] = cell;
@@ -133,7 +138,7 @@ namespace Sniccup.Wardrobe
         void CellPage(int page)
         {
             int selected = trait.Cell(CurrentAnimal.Body);
-            int total = trait.columns * trait.rows;
+            int total = trait.Cells;
             AnimalCard("Choose artwork for " + facing + " / " + animalPose + " " + (animalFrame + 1), AnimalDesk);
             sheetPage = page;
             int cols = Math.Min(8, total);
@@ -150,8 +155,9 @@ namespace Sniccup.Wardrobe
                 var art = Box(cell.transform, "Cell", 0, 6, trait.width * scale, trait.height * scale)
                     .gameObject.AddComponent<RawImage>();
                 art.texture = animalTexture;
-                art.uvRect = new Rect((float)(i % trait.columns)/trait.columns,
-                    (float)(trait.rows-1-i/trait.columns)/trait.rows, 1f/trait.columns, 1f/trait.rows);
+                int index = i + artStep * trait.Cells;
+                art.uvRect = new Rect((float)(index % trait.columns)/trait.columns,
+                    (float)(trait.rows-1-index/trait.columns)/trait.rows, 1f/trait.columns, 1f/trait.rows);
                 art.raycastTarget = false;
             }
             if (page > 0) Key(fileCard, "Previous", -236, -136, 122, 26, cream, () => CellPage(page-1));
@@ -161,7 +167,8 @@ namespace Sniccup.Wardrobe
                 if (trait.Cell(CurrentAnimal.Body) < 0) AnimalDesk();
             });
             Key(fileCard, "Cancel", 82, -136, 144, 26, cream, AnimalDesk);
-            packNote.text = "Poses that share this body sprite use the same artwork and offset.";
+            packNote.text = trait.loop > 0 ? "Art " + (artStep+1) + " / " + trait.loop + "   Changes apply to every grid for this pose." :
+                "Poses that share this body sprite use the same artwork and offset.";
         }
 
         void ArtTab()
@@ -215,29 +222,45 @@ namespace Sniccup.Wardrobe
             var body = CurrentAnimal.layers[0];
             int bw = body ? (int)body.rect.width : 32, bh = body ? (int)body.rect.height : 32;
             bool same = trait.texture != null && w == trait.width * trait.columns && h == trait.height * trait.rows;
+            int steps = same ? Math.Max(1,trait.loop) : 1;
             int cols = same ? trait.columns : w % bw == 0 && h % bh == 0 ? w / bw : 1;
             int rows = same ? trait.rows : w % bw == 0 && h % bh == 0 ? h / bh : 1;
             var grid = new GuideGrid(trait.species, animalFrames);
-            if (!same && w == grid.width * grid.cols && h == grid.height * grid.rows)
+            int blockHeight = trait.height * (trait.rows / Math.Max(1, trait.loop));
+            if (!same && trait.texture != null && (trait.Cells > 1 || trait.loop > 0) &&
+                w == trait.width * trait.columns && h % blockHeight == 0)
+            {
+                cols = trait.columns;
+                rows = h / trait.height;
+                steps = h / blockHeight;
+            }
+            else if (!same && w == grid.width * grid.cols && h % (grid.height * grid.rows) == 0)
             {
                 cols = grid.cols;
-                rows = grid.rows;
+                steps = h / (grid.height * grid.rows);
+                rows = grid.rows * steps;
             }
-            var across = Field("Columns", 70, cols.ToString());
-            var down = Field("Rows", 32, rows.ToString());
-            Text(fileCard, "One image uses 1 column and 1 row. Cells start at the top left.", 0, -9, 600, 17);
-            Text(fileCard, "Four cells use front, back, right, left. Adjust individual poses on the Artwork tab.", 0, -40, 596, 16);
-            var size = Text(fileCard, "", 0, -80, 567, 16);
+            var across = Field("Columns", 78, cols.ToString());
+            var down = Field("Total rows", 43, rows.ToString());
+            var cycles = Field("Stacked grids", 8, steps.ToString());
+            var speed = Field("Frames / second", -27, (trait.fps > 0 ? trait.fps : 8).ToString());
+            Text(fileCard, "Use 1 grid for normal artwork. Stack copies vertically to animate each pose.", 0, -61, 625, 16);
+            var size = Text(fileCard, "", 0, -89, 567, 16);
+            bool resetConfirmed = false;
+            var apply = Key(fileCard, "Apply layout", 139, -129, 230, 28, gold, null);
             Action dimensions = () => {
+                resetConfirmed = false;
+                Caption(apply).text = "Apply layout";
                 int c, r;
                 size.text = int.TryParse(across.text, out c) && int.TryParse(down.text, out r) && c > 0 && r > 0 &&
                     w%c == 0 && h%r == 0 ? "Each cell is " + w/c + " x " + h/r + " pixels." : "Choose a grid that divides evenly into the image.";
             };
             across.onValueChanged.AddListener(_ => dimensions());
             down.onValueChanged.AddListener(_ => dimensions());
+            cycles.onValueChanged.AddListener(_ => dimensions());
             dimensions();
             Key(fileCard, "Cancel", -139, -129, 230, 28, rose, AnimalDesk);
-            Key(fileCard, "Apply layout", 139, -129, 230, 28, gold, () => {
+            apply.onClick.AddListener(() => {
                 try
                 {
                     int c, r;
@@ -245,12 +268,30 @@ namespace Sniccup.Wardrobe
                         c < 1 || c > 64 || r < 1 || r > 64 || w%c != 0 || h%r != 0 ||
                         w/c > 256 || h/r > 256 || w > 2048 || h > 2048 || w < c || h < r)
                         throw new IOException("Use an even grid up to 64 x 64, cells up to 256 px and a PNG up to 2048 x 2048.");
-                    string name = animals.Import(png);
+                    int blocks, fps = 0;
+                    if (!int.TryParse(cycles.text, out blocks) || blocks < 1 || r % blocks != 0)
+                        throw new IOException("Total rows must divide evenly into the stacked grids.");
+                    if (blocks > 1 && (!int.TryParse(speed.text, out fps) || fps < 1 || fps > 24))
+                        throw new IOException("Choose 1 to 24 frames per second.");
+                    int count = c*r/blocks;
+                    bool remap = trait.frames == null || trait.frames.Values.Any(cell => cell >= count);
+                    bool useDefaults = count != trait.Cells && UsesDefaultMapping();
+                    if (remap && !useDefaults && trait.frames != null && !resetConfirmed)
+                    {
+                        resetConfirmed = true;
+                        Caption(apply).text = "Reset and apply";
+                        packNote.text = "Some cells won't fit. Resetting replaces your pose assignments, including hidden poses.";
+                        return;
+                    }
                     var next = SheetFile.Open(png, new Cosmetic { width = w/c, height = h/r }, c, r, true).Decode(false);
+                    string name;
+                    try { name = animals.Import(png); }
+                    catch { Destroy(next); throw; }
                     ReleaseAnimalSheet();
                     animalTexture = next;
-                    if (trait.frames == null || c != trait.columns || r != trait.rows)
-                        trait.frames = AnimalMapping(c*r, trait.species, animalFrames);
+                    if (remap || useDefaults) trait.frames = AnimalMapping(count, trait.species, animalFrames);
+                    trait.loop = blocks == 1 ? 0 : blocks;
+                    trait.fps = fps;
                     trait.texture = name;
                     trait.width = w/c;
                     trait.height = h/r;
@@ -261,6 +302,13 @@ namespace Sniccup.Wardrobe
                 }
                 catch (Exception ex) { packNote.text = ex.Message; }
             });
+        }
+
+        bool UsesDefaultMapping()
+        {
+            if (trait.frames == null) return false;
+            var original = AnimalMapping(trait.Cells, trait.species, animalFrames);
+            return original.Count == trait.frames.Count && original.All(pair => trait.frames.Contains(pair));
         }
 
         static Dictionary<string,int> AnimalMapping(int count, string species, List<AnimalFrame> frames)
@@ -287,26 +335,97 @@ namespace Sniccup.Wardrobe
             return map;
         }
 
+        int shadeIndex, colorVariant;
+
+        string Shade
+        {
+            get { return trait.colors == null ? trait.color : trait.colors[shadeIndex]; }
+            set
+            {
+                if (trait.colors == null) trait.color = value;
+                else trait.colors[shadeIndex] = value;
+            }
+        }
+
+        void ChangePalette(bool add)
+        {
+            var shades = trait.colors == null ? new List<string> { trait.color } : trait.colors.ToList();
+            if (add)
+            {
+                if (shades.Count >= 8) return;
+                shades.Insert(shadeIndex + 1, Shade);
+                shadeIndex++;
+            }
+            else
+            {
+                if (shades.Count < 2) return;
+                shades.RemoveAt(shadeIndex);
+                shadeIndex = Math.Min(shadeIndex, shades.Count-1);
+            }
+            trait.color = shades.Count == 1 ? shades[0] : null;
+            trait.colors = shades.Count == 1 ? null : shades.ToArray();
+            colorVariant = 0;
+            if (trait.colors == null) trait.wholeCoat = trait.varyColors = false;
+            AnimalChange();
+            AnimalDesk();
+        }
+
+        void ApplyColorTo(string choice)
+        {
+            bool whole = choice == "whole animal";
+            string part = whole ? "body" : choice;
+            Action change = () => {
+                trait.wholeCoat = whole;
+                trait.part = part;
+                trait.slot = "color." + part;
+                AnimalChange();
+                AnimalDesk();
+            };
+            if (!animals.SavedPartChanged(trait, part)) { change(); return; }
+            AnimalCard("Change the body part?", AnimalDesk);
+            Text(fileCard, "Animals in existing saves will lose this color.", 0, 40, 576, 20);
+            Text(fileCard, "If you've shared this pack, add a new trait for the " + part + " instead.", 0, 1, 596, 18);
+            Key(fileCard, "Cancel", -130, -92, 232, 28, cream, AnimalDesk);
+            Key(fileCard, "Change part", 130, -92, 232, 28, rose, change);
+        }
+
         void ColorTab()
         {
             var choices = new List<string> { "body", "back", "legs", "eyes" };
             if (!new[] { "Frog", "Fish", "Duck", "Goose" }.Contains(trait.species)) choices.Add("ears");
-            Label(fileCard, "Body part", 15, 79, 97, 17);
+            if (trait.colors != null) choices.Add("whole animal");
+            Label(fileCard, "Apply to", 15, 85, 97, 17);
             var parts = choices.Select(s => char.ToUpperInvariant(s[0]) + s.Substring(1)).ToArray();
-            int selection = choices.IndexOf(trait.part);
-            var part = Key(fileCard, parts[selection], 213, 79, 199, 26, cream, () =>
-                ListAt(fileCard, 209, 79, 206, parts, selection, i => {
-                    trait.part = choices[i];
-                    trait.slot = "color." + trait.part;
-                    AnimalChange();
-                    AnimalDesk();
-                }));
+            int selection = choices.IndexOf(trait.wholeCoat ? "whole animal" : trait.part);
+            var part = Key(fileCard, parts[selection], 213, 85, 199, 26, cream, () =>
+                ListAt(fileCard, 209, 85, 206, parts, selection, i => ApplyColorTo(choices[i])));
             Arrow(part.transform, 83, 0, 0);
-            var swatch = Fill(fileCard, 54, 33, 77, 33, paper);
+            var shades = trait.colors ?? new[] { trait.color };
+            shadeIndex = Mathf.Clamp(shadeIndex, 0, shades.Length-1);
+            Image chip = null;
+            for (int i=0; i<shades.Length; i++)
+            {
+                int n = i;
+                var button = Key(fileCard, "Shade " + (i+1), 28+i*29, 47, 26, 27, i == shadeIndex ? 0x76353d : cream,
+                    () => { shadeIndex = n; AnimalDesk(); });
+                Caption(button).text = "";
+                var sample = Fill(button.transform, 0, 0, 19, 20, paper);
+                sample.color = Trait.Hex(shades[i]);
+                sample.raycastTarget = false;
+                if (i == shadeIndex) chip = sample;
+            }
+            if (shades.Length == 1)
+                Key(fileCard, "+ Add color", 181, 47, 164, 26, cream, () => ChangePalette(true));
+            else
+            {
+                Key(fileCard, "+", 263, 47, 30, 26, cream, () => ChangePalette(true)).interactable = shades.Length < 8;
+                Key(fileCard, "-", 299, 47, 30, 26, rose, () => ChangePalette(false));
+            }
+            var swatch = Fill(fileCard, 54, 10, 77, 27, paper);
             Color chosen;
-            ColorUtility.TryParseHtmlString(trait.color, out chosen);
-            swatch.color = chosen;
-            var hex = Input("Hex", trait.color, 212, 33, 198, 7);
+            ColorUtility.TryParseHtmlString(Shade, out chosen);
+            chip.color = swatch.color = chosen;
+            var hex = Input("Hex", Shade, 212, 10, 198, 7);
             var sliders = new Slider[3];
             var values = new TMP_Text[3];
             var names = new[] { "Red", "Green", "Blue" };
@@ -318,14 +437,14 @@ namespace Sniccup.Wardrobe
                     sliders[i].value = Mathf.RoundToInt(chosen[i]*255);
                     values[i].text = sliders[i].value.ToString();
                 }
-                swatch.color = chosen;
-                hex.text = trait.color;
+                chip.color = swatch.color = chosen;
+                hex.text = Shade;
                 syncing = false;
                 DrawAnimal();
             };
             for (int i = 0; i < 3; i++)
             {
-                int n = i, y = -12-i*34;
+                int n = i, y = -27-i*34;
                 Label(fileCard, names[i], 14, y, 62, 16);
                 var track = Box(fileCard, names[i], 168, y, 191, 24);
                 track.gameObject.AddComponent<Image>().color = Colour(paper);
@@ -343,9 +462,9 @@ namespace Sniccup.Wardrobe
                 slider.onValueChanged.AddListener(v => {
                     if (syncing) return;
                     chosen[n] = v / 255f;
-                    trait.color = "#" + ColorUtility.ToHtmlStringRGB(chosen);
-                    swatch.color = chosen;
-                    hex.text = trait.color;
+                    Shade = "#" + ColorUtility.ToHtmlStringRGB(chosen);
+                    chip.color = swatch.color = chosen;
+                    hex.text = Shade;
                     values[n].text = v.ToString();
                     var mouse = UnityEngine.InputSystem.Mouse.current;
                     if (mouse != null && mouse.leftButton.isPressed) pendingColor = true;
@@ -357,14 +476,39 @@ namespace Sniccup.Wardrobe
                 Color pick;
                 s = "#" + s.Trim().TrimStart('#');
                 if (s.Length != 7 || !ColorUtility.TryParseHtmlString(s, out pick))
-                { hex.text = trait.color; packNote.text = "Enter six hex digits, like #A893F1."; return; }
+                { hex.text = Shade; packNote.text = "Enter six hex digits, like #A893F1."; return; }
                 chosen = pick;
-                trait.color = s.ToUpperInvariant();
+                Shade = s.ToUpperInvariant();
                 AnimalChange();
                 sync();
             });
             sync();
-            Text(fileCard, "Drag the sliders or enter a hex color.", 161, -128, 300, 16);
+            if (shades.Length == 1)
+            {
+                Text(fileCard, "Add a color to blend two shades.", 164, -135, 303, 15);
+                return;
+            }
+            Key(fileCard, trait.varyColors ? "Vary by animal" : "Fixed order", 89, -135, 149, 25,
+                trait.varyColors ? gold : cream, () => {
+                    trait.varyColors = !trait.varyColors;
+                    colorVariant = 0;
+                    AnimalChange();
+                    AnimalDesk();
+                }, 16);
+            if (!trait.varyColors)
+                Text(fileCard, "Top to bottom", 243, -135, 139, 16);
+            else
+            {
+                Key(fileCard, "<", 193, -135, 33, 25, rose, () => NextCoat(-1));
+                Text(fileCard, (colorVariant+1) + " / " + trait.Variants, 247, -135, 66, 16);
+                Key(fileCard, ">", 299, -135, 33, 25, rose, () => NextCoat(1));
+            }
+        }
+
+        void NextCoat(int step)
+        {
+            colorVariant = (colorVariant + step + trait.Variants) % trait.Variants;
+            AnimalDesk();
         }
     }
 }

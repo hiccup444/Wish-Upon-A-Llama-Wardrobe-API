@@ -18,6 +18,8 @@ namespace Sniccup.Wardrobe
         {
             Post(h, typeof(AnimalInformation), "updateAbout", "About");
             Post(h, typeof(BreedRegistration), "StartRegistration", "Registration");
+            h.Patch(AccessTools.DeclaredMethod(typeof(BreedRegistration), "Describe"),
+                prefix: new HarmonyMethod(typeof(TraitRules), "BreedDescription"));
             h.Patch(AccessTools.DeclaredMethod(typeof(ItemDetails), "BuildAnimalPreview"),
                 prefix: new HarmonyMethod(typeof(TraitRules), "Preview"),
                 postfix: new HarmonyMethod(typeof(TraitRules), "PreviewText"));
@@ -51,6 +53,36 @@ namespace Sniccup.Wardrobe
         static void Registration(BreedRegistration __instance)
         {
             ShowTraits(__instance.coloring, __instance.body, __instance.body, __instance.eyes, __instance.legs, __instance.ears, __instance.back);
+        }
+
+        static bool BreedDescription(Pattern c, AnimalColors colors, string playerName, ref string __result)
+        {
+            var traits = Genes.Get(c);
+            if (traits.Length == 0) return true;
+            var parts = new List<string>();
+            var ids = new[] { c.body, c.eyes, c.face, c.ears, c.dots, c.back, c.legs, c.tail, c.star };
+            var names = new[] { "body", "eyes", "face", "ears", "spots", "back", "legs", "tail", "star" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                string part = names[i];
+                var trait = Array.Find(traits, t => t.part == part);
+                string name;
+                if (trait != null) name = trait.name;
+                else
+                {
+                    if (!colors.colorDictionary.ContainsKey(ids[i])) continue;
+                    string key = colors.colorDictionary[ids[i]].ColorName.Trim();
+                    if (key == "Any" || key == "Color1" || key == "Color2" || key == "Invisible" || key == "None") continue;
+                    name = Loc.Get("color." + key);
+                }
+                parts.Add(Loc.Format("ui.breed_part_" + part, name));
+            }
+            foreach (var t in traits) if (t.part == null) parts.Add(t.name);
+            string description = "";
+            foreach (string part in parts)
+                description = description == "" ? part : Loc.Format("ui.breed_desc_join", description, part);
+            __result = Loc.Format("ui.breed_desc_full", playerName, description);
+            return false;
         }
 
         internal static void ShowTraits(Pattern colors, TMP_Text title, TMP_Text body, TMP_Text eyes, TMP_Text legs,
@@ -202,7 +234,7 @@ namespace Sniccup.Wardrobe
         {
             var rank = t.rarity == "Mystical" ? t.rarity : Loc.Get("rarity." + t.rank);
             if (t.part == null) return "+ " + t.name + " (" + rank + ", $" + t.Price + ")";
-            return Loc.Format("ui.cost_part", Loc.Get(labels[t.part]), t.name, rank, t.value);
+            return Loc.Format("ui.cost_part", Loc.Get(labels[t.part]), t.name, rank, t.Price);
         }
     }
 }

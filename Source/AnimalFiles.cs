@@ -40,7 +40,8 @@ namespace Sniccup.Wardrobe
                 throw new IOException("Choose a local animals.json up to 256 KiB.");
             disk = File.ReadAllText(file.FullName);
             pack = Genes.Parse(disk);
-            Check();
+            // let artists fix a resized or missing sheet
+            Check(false);
             Mark();
             saved = current;
         }
@@ -82,7 +83,9 @@ namespace Sniccup.Wardrobe
             foreach (var pair in imports)
                 if (String.Equals(pair.Value, source, StringComparison.OrdinalIgnoreCase)) return pair.Key;
             string stem = Path.GetFileNameWithoutExtension(source);
-            for (int n = 2; imports.ContainsKey(file) || File.Exists(Path.Combine(folder, file)); n++)
+            // a missing PNG can still be in use by another trait
+            for (int n = 2; imports.ContainsKey(file) || File.Exists(Path.Combine(folder, file)) ||
+                pack.traits.Any(t => string.Equals(t.texture, file, StringComparison.OrdinalIgnoreCase)); n++)
                 file = stem + "-" + n + ".png";
             imports[file] = source;
             return file;
@@ -93,15 +96,22 @@ namespace Sniccup.Wardrobe
             return SheetFile.Open(Source(t.texture), new Cosmetic { width = t.width, height = t.height }, t.columns, t.rows, true);
         }
 
-        void Check()
+        internal bool SavedPartChanged(Trait trait, string next)
+        {
+            if (saved == null || trait.part == next) return false;
+            var old = Array.Find(Genes.Parse(saved).traits, t => t.id == trait.id);
+            return old != null && old.part != next;
+        }
+
+        internal void Check(bool checkSheet = true)
         {
             var ids = new HashSet<string>();
             if (pack.traits.Length == 0) throw new IOException("Add a trait first.");
             foreach (var t in pack.traits)
             {
                 if (t == null || !ids.Add(t.id)) throw new IOException("Each trait needs its own ID.");
-                try { t.Setup(pack, folder, true); }
-                catch (Exception ex) { throw new IOException(t.name + " - " + ex.Message); }
+                try { t.Setup(pack, folder, true, checkSheet); }
+                catch (Exception ex) { throw new IOException(t.name + " - " + ex.Message.Replace(folder + Path.DirectorySeparatorChar, "")); }
             }
         }
 
@@ -155,6 +165,40 @@ namespace Sniccup.Wardrobe
             finally { if (File.Exists(temp)) File.Delete(temp); }
         }
 
+        static void CheckArtwork(IGrouping<string,Trait> file, Dictionary<string,string[]> poses)
+        {
+            var texture = file.First().sheet.Decode(true);
+            try
+            {
+                var pixels = texture.GetPixels32();
+                foreach (var t in file)
+                {
+                    string[] names;
+                    if (!poses.TryGetValue(t.species, out names))
+                        poses[t.species] = names = Editor.Poses(t.species).Select(p => p.Body).Distinct().ToArray();
+                    var cells = names.Select(t.Cell).Where(cell => cell >= 0).Distinct().ToArray();
+                    if (cells.Length == 0)
+                        throw new IOException(t.name + " - no matching poses. Check the body names in Frames.txt.");
+                    if (!cells.Any(cell => HasArt(t, cell, pixels)))
+                        throw new IOException(t.name + " - the cells used by this trait are all blank.");
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(texture); }
+        }
+
+        static bool HasArt(Trait t, int cell, UnityEngine.Color32[] pixels)
+        {
+            int width = t.width * t.columns;
+            for (int i = cell; i < t.rows * t.columns; i += t.Cells)
+            {
+                int start = (t.rows - 1 - i / t.columns) * t.height * width + i % t.columns * t.width;
+                for (int y = 0; y < t.height; y++, start += width)
+                    for (int x = 0; x < t.width; x++)
+                        if (pixels[start + x].a != 0) return true;
+            }
+            return false;
+        }
+
         internal string Export()
         {
             CheckDisk();
@@ -169,22 +213,20 @@ namespace Sniccup.Wardrobe
                 using (var output = File.Open(temp, FileMode.CreateNew, FileAccess.Write))
                 using (var zip = new ZipArchive(output, ZipArchiveMode.Create))
                 {
-                    var files = new Dictionary<string,Trait>(StringComparer.OrdinalIgnoreCase) { { "animals.json", null } };
-                    foreach (var t in pack.traits)
-                        if (t.texture != null) files[t.texture] = t;
+                    var poses = new Dictionary<string,string[]>();
+                    using (var input = File.OpenRead(Manifest))
+                    using (var dest = zip.CreateEntry(prefix + "animals.json", CompressionLevel.Fastest).Open())
+                        input.CopyTo(dest);
+                    var files = pack.traits.Where(t => t.texture != null).GroupBy(t => t.texture, StringComparer.OrdinalIgnoreCase);
                     foreach (var file in files)
                     using (var input = File.OpenRead(Path.Combine(folder, file.Key)))
                     {
-                        // Check the pixels too. A partial export can still have a valid header.
-                        if (file.Value != null)
-                        {
-                            try { UnityEngine.Object.DestroyImmediate(file.Value.sheet.Decode(false)); }
-                            catch (Exception e) { throw new IOException(file.Value.name + " - check " + file.Key + ". " + e.Message); }
-                        }
+                        CheckArtwork(file, poses);
                         using (var dest = zip.CreateEntry(prefix + file.Key, CompressionLevel.Fastest).Open())
                             input.CopyTo(dest);
                     }
                 }
+                foreach (var t in pack.traits) if (t.texture != null) t.sheet.CheckDate();
                 CheckDisk();
                 File.Move(temp, path);
                 return Path.GetFileName(path);

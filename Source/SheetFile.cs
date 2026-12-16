@@ -70,11 +70,16 @@ namespace Sniccup.Wardrobe
                 throw new InvalidDataException(Path.GetFileName(path) + " should be a " + width + "x" + height + " PNG.");
         }
 
-        internal Texture2D Decode(bool readable)
+        internal void CheckDate()
         {
             var file = CheckFile();
             if (file.Length != size || file.LastWriteTimeUtc.Ticks != modified)
                 throw new IOException("Artwork changed. Reload the pack: " + path);
+        }
+
+        internal Texture2D Decode(bool readable)
+        {
+            CheckDate();
             var bytes = File.ReadAllBytes(path);
             CheckSize(bytes);
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);

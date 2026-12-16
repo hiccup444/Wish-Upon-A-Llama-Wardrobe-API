@@ -36,10 +36,15 @@ namespace Sniccup.Wardrobe
         BepInEx.Configuration.ConfigEntry<string> recent;
         bool installed;
 
-        void RememberPack()
+        static bool InstalledPack(string path)
         {
             var root = Path.GetFullPath(Path.Combine(BepInEx.Paths.PluginPath, "WardrobePacks")) + Path.DirectorySeparatorChar;
-            installed = Path.GetFullPath(file.path).StartsWith(root, StringComparison.OrdinalIgnoreCase);
+            return Path.GetFullPath(path).StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+
+        void RememberPack()
+        {
+            installed = InstalledPack(file.path);
             if (installed || recent.Value == file.path) return;
             try { recent.Value = file.path; }
             catch (Exception e) { Logger.LogWarning("Couldn't remember the pack. " + e.Message); }

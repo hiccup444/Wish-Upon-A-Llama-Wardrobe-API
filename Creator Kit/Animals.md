@@ -15,6 +15,15 @@ Select **Wardrobe Editor** on the title screen. Use **Open a pack** to try eithe
 
 ![Choosing a rabbit coat color](Images/Color.png)
 
+## Blend colors
+
+1. In **Color**, select **+ Add color**. The new swatch starts as a copy of the selected shade. Change it with the sliders or the hex field.
+2. Select a swatch and use **+** to insert a shade after it or **-** to remove it. You can use up to eight shades. The first one starts at the top.
+3. Under **Apply to**, choose **Whole animal** to carry the same blend across the coat, legs, ears and other parts. It counts as one body trait.
+4. Select **Fixed order** to switch to **Vary by animal**. Use the arrows beside it to preview the different orders. You don't need to save each variation.
+
+![Previewing one of 14 color orders on a llama](Images/Variations.png)
+
 ## Draw antlers
 
 I drew the [Jackalope](Jackalope/animals.json) over the rabbit guide. You can use the same steps for spots, stripes or a new tail.
@@ -36,6 +45,16 @@ I drew the [Jackalope](Jackalope/animals.json) over the rabbit guide. You can us
 
 For Jackalope I chose **Match Legendary star**. This sets the rarity to **Mystical** and uses the value and odds of the game's highest value Legendary star marking. Select **Use custom values** to set your own.
 
+## Animate a layer
+
+A single grid follows the animal's poses. To make a flame flicker or wings flap while the animal stays still, stack a copy of the entire grid below the first for each extra step. Keep each pose in the same cell in every grid. Change just the part that moves.
+
+For my pig wings I used eight grids, each 8 columns by 5 rows. The finished PNG has 8 columns and 40 rows. In **Artwork > Sheet layout**, I set **Stacked grids** to 8 and **Frames / second** to 10. Select **Apply layout**, then **Play**. Try a few directions and check the resting pose too. To keep a pose still, draw it the same way in each grid.
+
+Pause and use the arrows beside **Pose** to step through the animal's movement. Use **Art** to check each grid on that same pose. You can also press **Shift + comma** or **Shift + period** to step the artwork. A cell change or offset applies to that pose in every grid.
+
+![The layout for eight frames of a wing flap](Images/Loop.png)
+
 ## Chances
 
 **Base %** is what you save in the pack. **Now** shows the odds with your edits and other installed packs. A player with a different mix of packs can see different odds.
@@ -55,11 +74,21 @@ Shop, wild, mutations and requests have separate pools per species. By default, 
 
 Requests can ask for one custom trait. If Shop, Wild and Neither parent are all zero, random requests skip it. **Now** shows requests without a specific breed. Named breeds skip custom colors.
 
+![Checking the wing flap while the pig stands still](Images/Step.png)
+
+## Fix a missing or resized PNG
+
+Open the pack and select the affected trait. Choose **Change PNG** for a missing file or **Sheet layout** if you resized it. The editor keeps your custom cell assignments when they still fit. If you change the number of cells and haven't moved any of them, the editor assigns them again. If the new grid is too small, **Reset and apply** replaces those assignments, including hidden poses.
+
+If export reports blank artwork, check the cells used by the animal. At least one of those cells needs visible pixels in one of the grids.
+
 ## Save and share
+
+Once you've shared a color, keep it on the same body part. Moving it to another part removes the old color from existing saves. Add a new trait instead. Switching between Body and Whole animal is fine.
 
 - Select **+ Add** for another trait. Select the trait name to switch. Use **Ctrl+Z** and **Ctrl+Y** to undo and redo.
 - Press **Ctrl+S** to save. New packs go in `Documents/Wardrobe Packs`. Select **File > Open folder**. Edit the PNG in this folder after the first save. Switch back from Aseprite to refresh it.
-- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack.
+- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack. Blended colors and stacked animations require 2.3.0 or later.
 - To test, close the game, extract the ZIP beside `Wish Upon A Llama.exe` and restart. Export and reinstall after changes. Editing your working copy leaves the installed copy alone.
 
 ![Rabbit wearing the finished antlers in game](Images/Jackalope.png)

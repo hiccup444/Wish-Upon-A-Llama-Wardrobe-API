@@ -21,12 +21,15 @@ namespace Sniccup.Wardrobe
 
         void RememberAnimals()
         {
+            if (InstalledPack(animals.Manifest) || recent.Value == animals.Manifest) return;
             try { recent.Value = animals.Manifest; }
             catch (Exception e) { Logger.LogWarning("Couldn't remember the pack. " + e.Message); }
         }
 
         void ClearAnimalEditor()
         {
+            artStep = 0;
+            artTime = 0;
             sheetPage = -1;
             ReleaseAnimalSheet();
             animalFrames = null;
@@ -136,6 +139,9 @@ namespace Sniccup.Wardrobe
         void StartTrait(int i)
         {
             animalIndex = i;
+            artStep = 0;
+            artTime = 0;
+            shadeIndex = colorVariant = 0;
             animalTab = 0;
             animalPose = "Idle";
             facing = "Front";
@@ -149,6 +155,7 @@ namespace Sniccup.Wardrobe
         void AnimalDesk()
         {
             AnimalCard(null, LeaveAnimals);
+            if (artStep >= trait.loop) { artStep = 0; artTime = 0; }
             animalDesk = true;
             Key(fileCard, "File", -288, 171, 59, 24, rose, AnimalMenu);
             animalUndo = Key(fileCard, "Undo", -222, 171, 58, 24, cream, () => AnimalHistory(-1));
@@ -182,11 +189,13 @@ namespace Sniccup.Wardrobe
         void AnimalStatus()
         {
             animalTitle.text = (animals.Dirty ? "* " : "") + animals.pack.name;
+            if (InstalledPack(animals.Manifest)) animalTitle.text = "Editing an installed copy";
             animalUndo.interactable = animals.CanMove(-1);
             animalRedo.interactable = animals.CanMove(1);
             animalSave.interactable = animals.Dirty;
             packNote.text = trait.part == null && trait.texture == null ? "Choose a PNG for this trait before saving." :
                 animals.Dirty ? "Unsaved changes   /   Ctrl + S to save" :
+                trait.loop > 0 ? "Click the Pose or Art arrows. Space plays both." :
                 animalTab == 0 && trait.texture != null ? "Arrow keys move the artwork. Space plays or pauses the preview." :
                 "File  >  Open folder to find your pack.";
         }
@@ -209,6 +218,7 @@ namespace Sniccup.Wardrobe
             else
             {
                 animalIndex = i;
+                shadeIndex = colorVariant = 0;
                 ReleaseAnimalSheet();
                 AnimalDesk();
             }
@@ -233,10 +243,10 @@ namespace Sniccup.Wardrobe
         void AnimalMenu()
         {
             AnimalCard("Animal pack", AnimalDesk);
-            Text(fileCard, animals.pack.name, 0, 113, 505, 22);
+            Text(fileCard, InstalledPack(animals.Manifest) ? "Editing an installed copy" : animals.pack.name, 0, 113, 505, 22);
             Text(fileCard, animals.folder, 0, 83, 587, 16);
-            Key(fileCard, "Save pack", -130, 38, 242, 30, gold, () => SaveAnimals(false));
-            Key(fileCard, "Export ZIP", 130, 38, 242, 30, gold, () => SaveAnimals(true));
+            Key(fileCard, "Save pack", -130, 38, 242, 30, gold, () => SaveAnimals(false, true));
+            Key(fileCard, "Export ZIP", 130, 38, 242, 30, gold, () => SaveAnimals(true, true));
             Key(fileCard, "Add trait", -130, -2, 242, 30, cream, () => NewAnimal(true));
             if (Directory.Exists(animals.folder)) FolderButton(animals.folder, 130, -2, 242);
             else Text(fileCard, "Save to create folder", 130, -2, 242, 17);
@@ -259,14 +269,21 @@ namespace Sniccup.Wardrobe
             });
         }
 
-        bool SaveAnimals(bool zip)
+        bool SaveAnimals(bool zip, bool fromMenu = false)
         {
             try
             {
                 if (pendingColor) AnimalChange();
                 if (animals.Dirty) animals.Save();
+                else if (!zip)
+                {
+                    animals.Check();
+                    packNote.text = "No changes to save.";
+                    return true;
+                }
                 RememberAnimals();
                 if (animalDesk) AnimalStatus();
+                else if (fromMenu) AnimalMenu();
                 packNote.text = zip ? "Exported " + animals.Export() + " in the pack folder." :
                     trait.texture == null ? "Pack saved. File > Open folder shows your files." :
                     "Saved. Edit the PNG in File > Open folder to see changes when you switch back.";
@@ -314,8 +331,12 @@ namespace Sniccup.Wardrobe
                 return;
             }
             if (k.spaceKey.wasPressedThisFrame) PlayAnimal();
-            else if (k.commaKey.wasPressedThisFrame) StepAnimal(-1);
-            else if (k.periodKey.wasPressedThisFrame) StepAnimal(1);
+            else if (k.commaKey.wasPressedThisFrame || k.periodKey.wasPressedThisFrame)
+            {
+                int by = k.commaKey.wasPressedThisFrame ? -1 : 1;
+                if (trait.loop > 0 && (k.shiftKey.isPressed || sequence.Length == 1)) StepArt(by);
+                else StepAnimal(by);
+            }
             else if (animalTab == 0 && trait.texture != null)
             {
                 if (k.leftArrowKey.wasPressedThisFrame) MoveAnimal(-1,0);
@@ -366,7 +387,8 @@ namespace Sniccup.Wardrobe
             else
             {
                 Text(fileCard, "Replaces the value of the selected part.", 164, -41, 302, 16);
-                Text(fileCard, "Rarity and chances are set separately.", 164, -74, 302, 16);
+                BalanceButton(-87);
+                Text(fileCard, trait.benchmark == null ? "Set your own odds on the Chances tab." : "The game sets value and chances.", 164, -126, 302, 15);
             }
         }
 
