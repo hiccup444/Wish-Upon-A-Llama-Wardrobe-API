@@ -109,3 +109,20 @@ Call `ItemCatalog.Find("example.pantry", "jam")` on the game thread to get the r
 Set `ItemDefinition.unlock` to a `Sniccup.Wardrobe.Unlock` before registration. Call `ItemCatalog.MeetsRequirements("item/example.pantry/jam")` to check the item's rule. An unknown ID returns false. This doesn't check a particular seller's stock, the player's money or bag space. You can also [register a custom condition](PluginAPI.md#shops-and-unlocks).
 
 The game saves purchased items in the regular inventory. Missing items disappear from the bag until their pack is back. Back up your save before removing packs.
+
+## Register several items
+
+Use `RegisterMany` in `Awake` to add 1 to 256 items together. Here's a second jar using the same PNG as the jam above. Replace the single `Register` call with this block.
+
+```csharp
+var jelly = new ItemDefinition {
+    id = "jelly", name = "Cloudberry Jelly", icon = "jam.png",
+    category = ItemCategory.Food, energy = 8, price = 25, sell = 8,
+    shops = new[] { "GroceryInv" }
+};
+var jars = new[] { jam, jelly };
+if (!ItemCatalog.RegisterMany("example.pantry", jars, Path.GetDirectoryName(Info.Location), out error))
+    Logger.LogWarning(error);
+```
+
+If one entry fails, none of the items in that call are added. Earlier calls keep their items. The error includes the pack and the entry that failed. `items[0]` is the first item. Items with the same PNG path and `pixelsPerUnit` share an icon across calls.

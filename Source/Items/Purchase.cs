@@ -16,11 +16,7 @@ namespace Sniccup.Items
                 ui.initiateNotification("Your bag is full.");
                 return false;
             }
-            if (!cashier.TrySpendMoney(price))
-            {
-                ui.initiateNotification("You need $" + price + " for this item.");
-                return false;
-            }
+            if (!cashier.TrySpendMoney(price)) return false;
 
             var count = bag.CountOf(item);
             try { bag.Additem(item); }

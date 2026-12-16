@@ -53,8 +53,6 @@ namespace Sniccup.Items
             {
                 h.Patch(AccessTools.DeclaredMethod(typeof(ItemDictionary), "UpdateItemDict"),
                     postfix: new HarmonyMethod(typeof(ItemRegistry), "RegisterStock"));
-                h.Patch(AccessTools.DeclaredMethod(typeof(Item), "ApplyLoc"),
-                    postfix: new HarmonyMethod(typeof(ItemRegistry), "ItemLabel"));
                 hooks = h;
             }
             catch
@@ -62,6 +60,14 @@ namespace Sniccup.Items
                 h.UnpatchSelf();
                 throw;
             }
+
+            try
+            {
+                var localize = AccessTools.DeclaredMethod(typeof(Item), "ApplyLoc");
+                if (localize == null) throw new MissingMethodException("Item.ApplyLoc");
+                h.Patch(localize, postfix: new HarmonyMethod(typeof(ItemRegistry), "ItemLabel"));
+            }
+            catch (Exception e) { Wardrobe.Plugin.Warn("Item names may change when switching languages. " + e.Message); }
         }
 
         static void RegisterStock(ItemDictionary __instance, ref int ___registeredExtras)
@@ -86,13 +92,21 @@ namespace Sniccup.Items
     internal sealed class Stock
     {
         readonly List<Item> items = new List<Item>();
-        readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
+        readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+        static readonly Dictionary<string, Sprite> shared = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+
+        internal void ShareIcons()
+        {
+            foreach (var icon in icons) shared[icon.Key] = icon.Value;
+        }
+
+        internal static void Finish() { shared.Clear(); }
 
         internal Item Add(string id, string name, string description, int sell, PngFile file, int pixelsPerUnit)
         {
             Sprite sprite;
-            string icon = file.path + ":" + pixelsPerUnit;
-            if (!icons.TryGetValue(icon, out sprite))
+            string icon = System.IO.Path.GetFullPath(file.path) + ":" + pixelsPerUnit;
+            if (!icons.TryGetValue(icon, out sprite) && !shared.TryGetValue(icon, out sprite))
             {
                 var texture = file.Decode(false);
                 try

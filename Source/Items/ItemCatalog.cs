@@ -63,16 +63,25 @@ namespace Sniccup.Items
             log.LogInfo("Standalone items: " + entries.Count);
         }
 
-        internal static void Finish() { accepting = false; }
+        internal static void Finish()
+        {
+            accepting = false;
+            Stock.Finish();
+        }
 
         public static bool Register(string pack, ItemDefinition item, string folder, out string error)
+        {
+            return RegisterMany(pack, new[] { item }, folder, out error);
+        }
+
+        public static bool RegisterMany(string pack, ItemDefinition[] items, string folder, out string error)
         {
             error = null;
             if (!Api.Main || !accepting) error = "Register items in Awake after Wardrobe API loads.";
             else if (!Valid(pack) || packs.Contains(pack)) error = "Invalid pack ID or already loaded from disk.";
             else
             {
-                try { Add(pack, new[] { item }, folder); }
+                try { Add(pack, items, folder); }
                 catch (Exception e) { error = e.Message; }
             }
             return error == null;
@@ -115,32 +124,44 @@ namespace Sniccup.Items
         {
             if (items == null || items.Length == 0 || items.Length > 256) throw new InvalidDataException("Use 1 to 256 items.");
             var stock = new Stock();
+            var files = new Dictionary<string, PngFile>(StringComparer.OrdinalIgnoreCase);
+            string where = pack;
             var added = new List<Item>();
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 foreach (var row in items)
                 {
-                    if (row == null || !Valid(row.id)) throw new InvalidDataException("Missing or invalid item ID.");
+                    where = pack + " items[" + added.Count + "]";
+                    if (row == null || !Valid(row.id)) throw new InvalidDataException("Use an item ID up to 64 characters.");
+                    where += " (" + row.id + ")";
                     if (!ids.Add(row.id) || entries.Contains(Key(pack, row.id)))
                         throw new InvalidDataException("Duplicate item ID: " + row.id);
                     Check(row);
-                    var file = new PngFile(Path.Combine(folder, row.icon), 2 * 1024 * 1024);
-                    if (file.width > 256 || file.height > 256) throw new InvalidDataException(row.id + ": icon exceeds 256x256.");
+                    PngFile file;
+                    if (!files.TryGetValue(row.icon, out file))
+                    {
+                        file = new PngFile(Path.Combine(folder, row.icon), 2 * 1024 * 1024);
+                        if (file.width > 256 || file.height > 256) throw new InvalidDataException(row.icon + " exceeds 256x256.");
+                        files.Add(row.icon, file);
+                    }
                     var item = stock.Add(Key(pack, row.id), row.name, row.description, row.sell, file, row.pixelsPerUnit);
                     item.itemCategory = row.category;
                     item.cost = row.price;
                     item.energyBonus = row.energy;
                     added.Add(item);
                 }
+                where = pack;
                 stock.Register();
                 for (int i = 0; i < added.Count; i++)
                 {
+                    where = added[i].Id;
                     TownShops.Add(added[i], items[i]);
                     entries.Add(added[i].Id);
                 }
+                stock.ShareIcons();
             }
-            catch
+            catch (Exception e)
             {
                 foreach (var item in added)
                 {
@@ -148,21 +169,26 @@ namespace Sniccup.Items
                     entries.Remove(item.Id);
                 }
                 stock.Discard();
-                throw;
+                throw new InvalidDataException(where + ": " + e.Message, e);
             }
         }
 
         static void Check(ItemDefinition row)
         {
-            if (string.IsNullOrWhiteSpace(row.name) || row.name.Length > 48 || row.name.IndexOfAny(new[] { '<', '\r', '\n' }) >= 0 ||
-                row.description != null && (row.description.Length > 420 || row.description.Contains("<")))
-                throw new InvalidDataException(row.id + ": check the name and description.");
-            if (!Valid(row.icon) || !row.icon.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                row.pixelsPerUnit < 8 || row.pixelsPerUnit > 128) throw new InvalidDataException(row.id + ": check the PNG and pixelsPerUnit.");
-            if (row.shops == null || row.price < 0 || row.price > 999999 || row.sell < 0 || row.sell > 999999 ||
-                row.shops.Length > 0 && row.price == 0) throw new InvalidDataException(row.id + ": check shops, price and sell.");
+            if (string.IsNullOrWhiteSpace(row.name) || row.name.Length > 48 || row.name.IndexOfAny(new[] { '<', '\r', '\n' }) >= 0)
+                throw new InvalidDataException("Use a plain name up to 48 characters.");
+            if (row.description != null && (row.description.Length > 420 || row.description.Contains("<")))
+                throw new InvalidDataException("Use a plain description up to 420 characters.");
+            if (!Valid(row.icon) || !row.icon.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Set icon to a PNG filename beside items.json.");
+            if (row.pixelsPerUnit < 8 || row.pixelsPerUnit > 128)
+                throw new InvalidDataException("Use pixelsPerUnit from 8 to 128.");
+            if (row.shops == null) throw new InvalidDataException("Use a list for shops.");
+            if (row.price < 0 || row.price > 999999 || row.shops.Length > 0 && row.price == 0)
+                throw new InvalidDataException("Use a price from 1 to 999999 for shop items, or 0 outside shops.");
+            if (row.sell < 0 || row.sell > 999999) throw new InvalidDataException("Use sell from 0 to 999999.");
             if (row.energy < 0 || row.energy > 100 || row.energy > 0 && row.category != ItemCategory.Food)
-                throw new InvalidDataException(row.id + ": energy is for Food. Use 0 to 100.");
+                throw new InvalidDataException("Energy is for Food. Use 0 to 100.");
             switch (row.category)
             {
                 case ItemCategory.Generic:
@@ -174,7 +200,7 @@ namespace Sniccup.Items
                 case ItemCategory.Gems:
                 case ItemCategory.Plants:
                     break;
-                default: throw new InvalidDataException(row.id + ": unsupported category " + row.category);
+                default: throw new InvalidDataException("Unsupported category " + row.category);
             }
             Wardrobe.Unlock.Validate(row.unlock);
             TownShops.Check(row.shops);
