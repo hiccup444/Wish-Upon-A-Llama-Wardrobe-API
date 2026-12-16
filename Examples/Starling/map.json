@@ -33,6 +33,13 @@
       "description": "A bit of green glass worn smooth by the tide.",
       "icon": "glass.png",
       "sell": 6
+    },
+    {
+      "id": "shell",
+      "name": "Sunset Shell",
+      "description": "A ridged pink shell from Starling Key.",
+      "icon": "shell.png",
+      "sell": 9
     }
   ],
   "areas": [
@@ -124,9 +131,11 @@
           "x": 16,
           "y": 6,
           "sprite": "piper.png",
-          "dialogue": "Found this one by the dock this morning.",
-          "item": "glass",
-          "price": 15
+          "dialogue": "Found these by the dock.",
+          "stock": [
+            { "item": "glass", "price": 15 },
+            { "item": "shell", "price": 22 }
+          ]
         }
       ],
       "indoor": true

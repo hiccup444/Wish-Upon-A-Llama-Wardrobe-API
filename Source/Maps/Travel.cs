@@ -13,9 +13,6 @@ namespace Sniccup.Maps
     {
         static BaseUnityPlugin plugin;
         static SceneTransition bypass;
-        static QuantityConfirmation picker;
-        static List<Route> options;
-        static string first;
         internal static bool busy;
 
         internal static List<Route> routes { get; private set; }
@@ -55,12 +52,9 @@ namespace Sniccup.Maps
             var prefix = new HarmonyMethod(typeof(Travel), "Choose");
             h.Patch(AccessTools.DeclaredMethod(typeof(SceneTransition), "EnterAsPlayer"), prefix);
             h.Patch(AccessTools.DeclaredMethod(typeof(IslandTicket), "EnterAsPlayer"), prefix);
-            h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "ChangeQuantity"),
-                postfix: new HarmonyMethod(typeof(Travel), "ShowRoute"));
+            ChoicePrompt.Install(h);
             h.Patch(AccessTools.DeclaredMethod(typeof(PlayerMovement), "ClickToWalk"),
                 new HarmonyMethod(typeof(Travel), "TownPath"));
-            h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "OnDisable"),
-                postfix: new HarmonyMethod(typeof(Travel), "Closed"));
         }
 
         static bool TownPath() { return Visit.Current == null && !busy; }
@@ -77,41 +71,22 @@ namespace Sniccup.Maps
             if (choices.Count == 0) return true;
             var ui = gate.canvasController;
             if (busy || ui.open || SceneTransition.transitionInProgress || Visit.Current != null) return false;
-            first = name == "Beach" ? "Llama Lake" : name == "Island" ? "Moon Island" : "Waterfall Cove";
-            options = choices;
-            ui.InitiateQuantityConfirmation(first, choices.Count + 1, 0,
-                index => plugin.StartCoroutine(Select(gate, choices, index)), null, null, false, false, false);
-            picker = ui.confirmation.GetComponent<QuantityConfirmation>();
-            if (picker) ShowRoute(picker);
-            return false;
-        }
-
-        static void Closed(QuantityConfirmation __instance)
-        {
-            if (picker != __instance) return;
-            picker = null;
-            options = null;
-        }
-
-        static void ShowRoute(QuantityConfirmation __instance)
-        {
-            if (picker != __instance || options == null || picker.quantity < 1 || picker.quantity > options.Count+1) return;
-            int i = picker.quantity;
-            if (i == 1) picker.question.text = first;
-            else
+            var labels = new string[choices.Count+1];
+            labels[0] = name == "Beach" ? "Llama Lake" : name == "Island" ? "Moon Island" : "Waterfall Cove";
+            for (int i = 0; i < choices.Count; i++)
             {
-                var destination = options[i-2].data;
+                var destination = choices[i].data;
                 string price = destination.fare == 0 ? "Free" : "$" + destination.fare;
-                picker.question.text = destination.name + " (" + price + ")" +
+                labels[i+1] = destination.name + " (" + price + ")" +
                     (destination.adoptions > 0 ? "\n" + destination.adoptions + " adoptions" : "");
             }
-            picker.quantityText.text = i + " / " + picker.max;
+            ChoicePrompt.Open(ui, labels, index => plugin.StartCoroutine(Select(gate, choices, index)));
+            return false;
         }
 
         static IEnumerator Select(SceneTransition gate, List<Route> routes, int index)
         {
-            picker = null;
-            options = null;
+            if (index < 1 || index > routes.Count + 1) yield break;
             yield return null;
             while (gate && Confirmation.AnyClosing) yield return null;
             if (!gate || busy || SceneTransition.transitionInProgress) yield break;

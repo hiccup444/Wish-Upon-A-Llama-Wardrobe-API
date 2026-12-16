@@ -1,6 +1,6 @@
 # Map packs
 
-[Starling Key](../Examples/Starling) is a small island with one shop. The ferry takes you there for $40. Walk north from the dock, enter the shop and talk to Piper. She sells Sea Glass for $15. The signs take you back out.
+[Starling Key](../Examples/Starling) is a small island with one shop. The ferry takes you there for $40. Walk north from the dock, enter the shop and talk to Piper. She sells Sea Glass for $15 and a Sunset Shell for $22. The signs take you back out.
 
 ## Try it
 
@@ -81,29 +81,38 @@ Give the NPC a stop in the area where they live. A character sprite is a single 
   "x": 16,
   "y": 6,
   "sprite": "piper.png",
-  "dialogue": "Found this one by the dock this morning.",
-  "item": "glass",
-  "price": 15
+  "dialogue": "Found these by the dock.",
+  "stock": [
+    { "item": "glass", "price": 15 },
+    { "item": "shell", "price": 22 }
+  ]
 }
 ```
 
-Leave out `item` and `price` for a conversation. For a shopkeeper, set both and add the item to the pack's `items` list.
+Leave out `stock` for a conversation. For a shopkeeper, list up to 32 different items in the order you want players to see them. Keep the greeting short so there's room for a price.
+
+Use the plus and minus buttons to browse the stock. Confirm buys one of the item on screen. Cancel closes the shop. If there's only one item, the game goes straight to the purchase prompt. For a single item you can also put `"item": "glass", "price": 15` directly on the NPC and leave out `stock`.
+
+![Piper selling the second item on her list, a Sunset Shell](Piper-stock.png)
+
+Define local items in the pack's `items` list.
 
 ```json
 "items": [
-  { "id": "glass", "name": "Sea Glass", "description": "A bit of green glass worn smooth by the tide.", "icon": "glass.png", "sell": 6 }
+  { "id": "glass", "name": "Sea Glass", "description": "A bit of green glass worn smooth by the tide.", "icon": "glass.png", "sell": 6 },
+  { "id": "shell", "name": "Sunset Shell", "description": "A ridged pink shell from Starling Key.", "icon": "shell.png", "sell": 9 }
 ]
 ```
 
 `price` is what the player pays. `sell` is the item's base resale value. Purchased items go in the regular bag. Keep the pack and item IDs stable once players have saved. Changing either ID breaks the link to the saved item. Back up a save before removing a pack.
 
-To sell an item from a [standalone item pack](Items.md#sell-the-same-item-on-a-map), use its full ID on the stop. For example, `"item": "item/example.cloudberry/jam"` uses the same jar the grocery store sells. Keep `price` on the stop.
+To sell an item from a [standalone item pack](Items.md#sell-the-same-item-on-a-map), use its full ID in a stock entry. For example, `"item": "item/example.cloudberry/jam"` uses the same jar the grocery store sells. Set the price for this seller in the same entry. If a player is missing an item pack, the other items stay available.
 
 The game needs the icon even when the player is back in town. Tiles and local sprites load during a visit and unload on return. Restart after changing a PNG. If the tileset can't load when you board, you keep the fare.
 
 ## Current limits
 
-- NPCs stay in their own area. They can talk and sell one item each. They don't have schedules, friendship or romance.
+- NPCs stay in their own area. They can talk and sell up to 32 items each. They don't have schedules, friendship or romance.
 - Trips use the town's player and camera. The clock pauses during a visit. Save data keeps the regular spawn point. Reloading a save ends the trip.
 - Finish walks and dismount before boarding. Use a keyboard or controller to move on custom maps. Click-to-walk uses the town's paths and is disabled during a trip.
 - Maps use a single tile layer. The editor doesn't edit maps yet.
@@ -131,7 +140,7 @@ public class IslandNotes : BaseUnityPlugin
 }
 ```
 
-`Arrived(pack, area)` fires when you enter the destination or change rooms. `Talked(pack, npc)` fires when the conversation opens, even if the player cancels the purchase. `Returned(pack)` fires when the visit ends, including a scene change.
+`Arrived(pack, area)` fires when you enter the destination or change rooms. `Talked(pack, npc)` fires when the conversation opens, even if the player cancels the purchase. `Purchased(pack, npc, itemId, price)` fires once after a successful map purchase. It gives you the full inventory ID, such as `map/sniccup.starling/shell`, and the amount paid. `Returned(pack)` fires when the visit ends, including a scene change.
 
 `Ready` tells you whether the map hooks and item registration finished. Check `All` for a specific pack. A bad pack gets skipped and the reason goes in `BepInEx/LogOutput.log`.
 

@@ -17,6 +17,7 @@ namespace Sniccup.Maps
         static readonly System.Reflection.MethodInfo cancelWalk = AccessTools.Method(typeof(PlayerMovement), "CancelClickWalk");
 
         readonly Scenery scenery = new Scenery();
+        readonly HashSet<string> missing = new HashSet<string>();
         bool arrived;
         Route route;
         Area room;
@@ -181,26 +182,53 @@ namespace Sniccup.Maps
                 });
                 return;
             }
+            visit.Talk(stop);
+            Destinations.Spoke(Current, stop.id);
+        }
+
+        void Talk(Stop stop)
+        {
             var text = stop.name + "\n" + stop.dialogue;
-            Item item = null;
-            if (stop.item != null)
+            if (stop.stock == null)
             {
-                item = stop.item.StartsWith("item/", StringComparison.Ordinal)
-                    ? Items.ItemCatalog.Find(stop.item) : Destinations.FindItem(Current, stop.item);
+                ui.initiateNotification(text);
+                return;
+            }
+
+            var offers = new List<Offer>(stop.stock.Length);
+            var labels = new List<string>(stop.stock.Length);
+            var icons = new List<Sprite>(stop.stock.Length);
+            foreach (var offer in stop.stock)
+            {
+                var item = Find(offer);
                 if (!item)
                 {
-                    Travel.Warn(Current + "/" + stop.id + ": couldn't find " + stop.item);
-                    text += "\nThis item isn't available.";
+                    if (missing.Add(offer.item)) Travel.Warn(Current + "/" + stop.id + ": couldn't find " + offer.item);
+                    continue;
                 }
+                offers.Add(offer);
+                icons.Add(item.ItemSprite);
+                labels.Add(text + "\nBuy " + item.DisplayName + " for $" + offer.price + "?");
             }
-            if (!item) visit.ui.initiateNotification(text);
-            else visit.ui.InitiateConfirmation(text + "\nBuy " + item.DisplayName + " for $" + stop.price + "?", true, null,
-                delegate
-                {
-                    if (visit && active == visit)
-                        Items.Purchase.Buy(visit.ui, visit.cashier, visit.hero.playerInventory, itemState, item, stop.price);
-                });
-            Destinations.Spoke(Current, stop.id);
+            if (offers.Count == 0) ui.initiateNotification(text + "\nThis item isn't available.");
+            else if (offers.Count == 1)
+                ui.InitiateConfirmation(labels[0], true, null, () => Buy(stop, offers[0]));
+            else ChoicePrompt.Open(ui, labels.ToArray(), index => Buy(stop, offers[index-1]), icons.ToArray());
+        }
+
+        Item Find(Offer offer)
+        {
+            return offer.item.StartsWith("item/", StringComparison.Ordinal)
+                ? Items.ItemCatalog.Find(offer.item) : Destinations.FindItem(route.data.id, offer.item);
+        }
+
+        void Buy(Stop stop, Offer offer)
+        {
+            if (!this || active != this || !hero || !cashier || account != GameSaveManager.SelectedAccountId ||
+                !room.stops.Contains(stop)) return;
+            var item = Find(offer);
+            if (item && Items.Purchase.Buy(ui, cashier, hero.playerInventory, itemState, item, offer.price))
+                Destinations.Sold(route.data.id, stop.id, item.Id, offer.price);
         }
 
         internal static void Failed()

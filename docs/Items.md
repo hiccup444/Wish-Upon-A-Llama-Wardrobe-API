@@ -63,7 +63,7 @@ Use the inventory ID. Two characters can sell from the same inventory.
 
 ## Sell the same item on a map
 
-Use the full ID in the [NPC's stock](Maps.md). For the jam, set `"item": "item/example.cloudberry/jam"` and `"price": 30` on the stop. That price applies only to that seller. Leave the jam out of the map's own items list so both shops sell the same stack. If the item pack is missing, the NPC can still talk and the sale is unavailable.
+Use the full ID in the [NPC's stock](Maps.md). For the jam, set `"item": "item/example.cloudberry/jam"` and `"price": 30` in a stock entry. That price applies only to that seller. Leave the jam out of the map's own items list so both shops sell the same stack. If the item pack is missing, the NPC can still talk and sell the other items.
 
 ## Register from C#
 

@@ -108,10 +108,7 @@ namespace Sniccup.Maps
                     occupied.Add(new Vector2Int(s.x, s.y)) && !d.solid.Contains(a.rows[s.y][s.x]), a.id + ": invalid stop " + s.id);
                 Check(s.to != null ? s.dialogue == null && s.item == null : Text(s.dialogue) && s.sprite != null,
                     a.id + ": " + s.id + " needs a door target or NPC art and dialogue");
-                if (s.item != null)
-                    Check((items.ContainsKey(s.item) && items[s.item].id == s.item || ItemCatalog.IsKey(s.item)) &&
-                        s.price > 0 && s.price <= 999999,
-                        a.id + ": check stock and price for " + s.id);
+                CheckStock(s, items, a.id + "/" + s.id);
             }
             // Leave a full tile below each door for arrivals.
             foreach (var s in a.stops)
@@ -134,6 +131,32 @@ namespace Sniccup.Maps
             }
             foreach (var s in a.stops)
                 Check(seen.Contains(new Vector2Int(s.x, s.y+1)), a.id + ": no path to " + s.id);
+        }
+
+        static void CheckStock(Stop stop, Dictionary<string, Goods> items, string where)
+        {
+            if (stop.stock != null)
+            {
+                Check(stop.to == null && stop.item == null && stop.price == 0, where + ": use stock on an NPC without item or price");
+                Check(stop.stock.Length >= 1 && stop.stock.Length <= 32, where + ": use 1 to 32 offers");
+            }
+            else if (stop.item != null) stop.stock = new[] { new Offer { item = stop.item, price = stop.price } };
+            else
+            {
+                Check(stop.price == 0, where + ": price needs an item");
+                return;
+            }
+
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var offer in stop.stock)
+            {
+                Check(offer != null && !string.IsNullOrEmpty(offer.item), where + ": missing item");
+                Goods goods;
+                Check(items.TryGetValue(offer.item, out goods) && goods.id == offer.item || ItemCatalog.IsKey(offer.item),
+                    where + ": unknown item " + offer.item);
+                Check(ids.Add(offer.item), where + ": repeated item " + offer.item);
+                Check(offer.price > 0 && offer.price <= 999999, where + ": check the price for " + offer.item);
+            }
         }
 
         static void CheckRoutes(Route r)

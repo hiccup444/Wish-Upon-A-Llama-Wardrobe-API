@@ -33,6 +33,13 @@ namespace Sniccup.Maps
         public int x, y, arrivalX;
         public string id, name, to, sprite, dialogue, item;
         public int price;
+        public Offer[] stock;
+    }
+
+    public sealed class Offer
+    {
+        public string item;
+        public int price;
     }
 
     public static class Destinations
@@ -44,6 +51,7 @@ namespace Sniccup.Maps
         public static event Action<string, string> Arrived;
         public static event Action<string> Returned;
         public static event Action<string, string> Talked;
+        public static event Action<string, string, string, int> Purchased;
 
         public static Item FindItem(string pack, string id)
         {
@@ -52,6 +60,15 @@ namespace Sniccup.Maps
 
         internal static void Entered(string pack, string room) { Send(Arrived, pack, room); }
         internal static void Spoke(string pack, string npc) { Send(Talked, pack, npc); }
+
+        internal static void Sold(string pack, string npc, string item, int price)
+        {
+            var handler = Purchased;
+            if (handler == null) return;
+            foreach (Action<string, string, string, int> listener in handler.GetInvocationList())
+                try { listener(pack, npc, item, price); }
+                catch (Exception e) { Travel.Warn(e.ToString()); }
+        }
 
         internal static void Left(string pack)
         {
