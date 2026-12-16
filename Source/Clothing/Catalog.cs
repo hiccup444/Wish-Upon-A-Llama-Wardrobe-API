@@ -23,14 +23,12 @@ namespace Sniccup.Wardrobe
 
     public static partial class Wardrobe
     {
-        public const string Version = "2.3.0";
-        internal static int mainThread;
-        internal static bool Main { get { return System.Threading.Thread.CurrentThread.ManagedThreadId == mainThread; } }
+        public static bool ClothingReady { get; internal set; }
 
         internal static Piece Find(string key)
         {
             Piece piece;
-            return Main && key != null && pieces.TryGetValue(key, out piece) ? piece : null;
+            return ClothingReady && Main && key != null && pieces.TryGetValue(key, out piece) ? piece : null;
         }
 
         public static bool IsRegistered(string key) { return Find(key) != null; }
@@ -44,7 +42,7 @@ namespace Sniccup.Wardrobe
 
         public static string[] GetAll(Slot? slot = null)
         {
-            if (!Main) return new string[0];
+            if (!ClothingReady || !Main) return new string[0];
             var keys = new List<string>();
             foreach (var p in pieces.Values)
                 if (!slot.HasValue || slot.Value == p.category) keys.Add(p.key);
@@ -54,7 +52,7 @@ namespace Sniccup.Wardrobe
 
         public static Pack GetPack(string id)
         {
-            if (!Main || string.IsNullOrEmpty(id)) return null;
+            if (!ClothingReady || !Main || string.IsNullOrEmpty(id)) return null;
             var items = new List<Cosmetic>();
             foreach (string key in GetAll())
                 if (key.StartsWith("wardrobe:" + id + "/", StringComparison.OrdinalIgnoreCase))

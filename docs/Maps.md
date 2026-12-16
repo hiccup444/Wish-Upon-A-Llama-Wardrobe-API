@@ -97,6 +97,8 @@ Leave out `item` and `price` for a conversation. For a shopkeeper, set both and 
 
 `price` is what the player pays. `sell` is the item's base resale value. Purchased items go in the regular bag. Keep the pack and item IDs stable once players have saved. Changing either ID breaks the link to the saved item. Back up a save before removing a pack.
 
+The game needs the icon even when the player is back in town. Tiles and local sprites load during a visit and unload on return. Restart after changing a PNG. If the tileset can't load when you board, you keep the fare.
+
 ## Current limits
 
 - NPCs stay in their own area. They can talk and sell one item each. They don't have schedules, friendship or romance.
@@ -106,17 +108,17 @@ Leave out `item` and `price` for a conversation. For a shopkeeper, set both and 
 
 ## Using a plugin
 
-Reference the branch build of `Wardrobe.dll`. Use `Sniccup.Maps.Destinations` on the game thread. `All` lists the pack IDs. `Current` and `Room` return the active IDs or null outside a visit. `FindItem("sniccup.starling", "glass")` returns the game's Item or null.
+Reference the 2.4.0 preview of `Wardrobe.dll`. Use `Sniccup.Maps.Destinations` on the game thread. `All` lists the pack IDs. `Current` and `Room` return the active IDs or null outside a visit. `FindItem("sniccup.starling", "glass")` returns the game's Item or null.
 
 ```csharp
 using BepInEx;
 using Sniccup.Maps;
 
 [BepInPlugin("example.island", "Island Notes", "1.0.0")]
-[BepInDependency(Sniccup.Wardrobe.Wardrobe.Guid)]
+[BepInDependency(Sniccup.Wardrobe.Wardrobe.Guid, "2.4.0")]
 public class IslandNotes : BaseUnityPlugin
 {
-    void Awake() { Destinations.Talked += OnTalk; }
+    void Awake() { if (Destinations.Ready) Destinations.Talked += OnTalk; }
     void OnDestroy() { Destinations.Talked -= OnTalk; }
 
     void OnTalk(string pack, string npc)
@@ -128,3 +130,7 @@ public class IslandNotes : BaseUnityPlugin
 ```
 
 `Arrived(pack, area)` fires when you enter the destination or change rooms. `Talked(pack, npc)` fires when the conversation opens, even if the player cancels the purchase. `Returned(pack)` fires when the visit ends, including a scene change.
+
+`Ready` tells you whether the map hooks and item registration finished. Check `All` for a specific pack. A bad pack gets skipped and the reason goes in `BepInEx/LogOutput.log`.
+
+[Island Notes](../Examples/IslandNotes) keeps a conversation count for each save. See [shared saves](Saves.md) to try it.

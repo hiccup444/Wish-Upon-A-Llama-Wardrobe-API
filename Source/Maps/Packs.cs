@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using BepInEx;
 using Newtonsoft.Json;
 using UnityEngine;
-using UnityEngine.Tilemaps;
+using Sniccup.Items;
 
 namespace Sniccup.Maps
 {
@@ -14,25 +14,23 @@ namespace Sniccup.Maps
     {
         internal Destination data;
         internal readonly Dictionary<string, Area> rooms = new Dictionary<string, Area>();
-        internal readonly Dictionary<char, Tile> tiles = new Dictionary<char, Tile>();
-        internal readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>();
-        internal readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
+        internal readonly Stock stock = new Stock();
+        internal readonly Dictionary<string, PngFile> pictures = new Dictionary<string, PngFile>();
+        internal PngFile sheet;
         internal string folder;
         internal string vanilla;
     }
 
     internal static class Packs
     {
-        internal static readonly List<Route> list = new List<Route>();
-        internal static readonly Dictionary<Item, string> labels = new Dictionary<Item, string>();
-        internal static readonly Dictionary<string, Item> goods = new Dictionary<string, Item>();
+        const int maxPng = 8 * 1024 * 1024;
         static readonly Regex valid = new Regex(@"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z");
-        static readonly HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         internal static string Key(string pack, string item) { return "map/" + pack + "/" + item; }
 
-        internal static void Read()
+        internal static void Read(List<Route> pending)
         {
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var root = Path.Combine(Paths.PluginPath, "MapPacks");
             if (!Directory.Exists(root)) return;
             foreach (string dir in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.Ordinal))
@@ -71,33 +69,16 @@ namespace Sniccup.Maps
                     Check(data.entry != null && route.rooms.ContainsKey(data.entry) && route.rooms[data.entry].stops.Count(s => s.to == "town") == 1,
                         "The entry area needs a return to town");
                     CheckRoutes(route);
-                    LoadArt(route);
-                    var stock = new Dictionary<string, Item>();
+                    CheckArt(route);
                     foreach (var item in data.items)
-                    {
-                        var native = ScriptableObject.CreateInstance<Item>();
-                        route.assets.Add(native);
-                        native.name = native.itemName = Key(data.id, item.id);
-                        native.locItemName = item.name;
-                        native.itemDescription = native.locItemDescription = item.description ?? "";
-                        native.itemCategory = ItemCategory.Generic;
-                        native.energyBonus = 0;
-                        native.cost = native.sellCost = item.sell;
-                        var icon = Picture(route, item.icon);
-                        native.sprites = new Item.Sprites { up = icon, down = icon, left = icon, right = icon };
-                        stock.Add(native.Id, native);
-                    }
-                    foreach (var pair in stock)
-                    {
-                        goods.Add(pair.Key, pair.Value);
-                        labels.Add(pair.Value, pair.Value.locItemName);
-                    }
-                    list.Add(route);
+                        route.stock.Add(Key(data.id, item.id), item.name, item.description, item.sell,
+                            Picture(route, item.icon), data.tileSize);
+                    pending.Add(route);
                     ids.Add(data.id);
                 }
                 catch (Exception e)
                 {
-                    foreach (var asset in route.assets) UnityEngine.Object.Destroy(asset);
+                    route.stock.Discard();
                     Travel.Warn(file + ": " + e.Message);
                 }
             }
@@ -163,7 +144,6 @@ namespace Sniccup.Maps
                     if (s.to == "town")
                     {
                         Check(a.id == r.data.entry, "Only the entry can return to town");
-
                         continue;
                     }
                     Check(r.rooms.ContainsKey(s.to) && a.id != s.to, a.id + ": unknown room " + s.to);
@@ -178,56 +158,37 @@ namespace Sniccup.Maps
             Check(linked.Count == r.rooms.Count, "An area is disconnected");
         }
 
-        static Texture2D Texture(Route route, string file, int limit)
+        static PngFile Image(Route route, string file, int limit)
         {
             Check(Valid(file) && file.EndsWith(".png", StringComparison.OrdinalIgnoreCase), "Expected a PNG filename");
-            var path = Path.Combine(route.folder, file);
-            Check(new FileInfo(path).Length <= 8*1024*1024, file + " is too large");
-            var bytes = File.ReadAllBytes(path);
-            Check(bytes.Length >= 24 && bytes[0] == 137 && bytes[1] == 80 && bytes[2] == 78 && bytes[3] == 71 &&
-                bytes[16] == 0 && bytes[17] == 0 && bytes[20] == 0 && bytes[21] == 0 &&
-                bytes[18]*256 + bytes[19] <= limit && bytes[22]*256 + bytes[23] <= limit, "Check PNG dimensions for " + file);
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            route.assets.Add(tex);
-            Check(tex.LoadImage(bytes, true), "Couldn't read " + file);
-            tex.filterMode = FilterMode.Point;
-            tex.wrapMode = TextureWrapMode.Clamp;
-            return tex;
+            var png = new PngFile(Path.Combine(route.folder, file), maxPng);
+            Check(png.width <= limit && png.height <= limit, "Check PNG dimensions for " + file);
+            return png;
         }
 
-        static Sprite Picture(Route r, string file)
+        static PngFile Picture(Route route, string file)
         {
-            Sprite sprite;
             Check(!string.IsNullOrEmpty(file), "Missing sprite or icon filename");
-            if (r.art.TryGetValue(file, out sprite)) return sprite;
-            var t = Texture(r, file, 256);
-            sprite = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, 0), r.data.tileSize, 0, SpriteMeshType.FullRect);
-            r.assets.Add(sprite);
-            r.art.Add(file, sprite);
-            return sprite;
+            PngFile picture;
+            if (!route.pictures.TryGetValue(file, out picture))
+            {
+                picture = Image(route, file, 256);
+                route.pictures.Add(file, picture);
+            }
+            return picture;
         }
 
-        static void LoadArt(Route r)
+        static void CheckArt(Route route)
         {
-            int n = r.data.tileSize;
-            var t = Texture(r, r.data.tileset, 2048);
-            Check(t.width % n == 0 && t.height % n == 0, "Tileset doesn't divide evenly");
-            int columns = t.width / n;
-            foreach (var kv in r.data.tiles)
-            {
-                int i = kv.Value;
-                Check(kv.Key.Length == 1 && i >= 0 && i < columns * (t.height / n), "Invalid tile " + kv.Key);
-                var tile = ScriptableObject.CreateInstance<Tile>();
-                r.assets.Add(tile);
-                tile.sprite = Sprite.Create(t, new Rect(i%columns*n, t.height-(i/columns+1)*n, n, n),
-                    new Vector2(.5f,.5f), n, 0, SpriteMeshType.FullRect);
-                r.assets.Add(tile.sprite);
-                tile.colliderType = Tile.ColliderType.None;
-                r.tiles.Add(kv.Key[0], tile);
-            }
-            foreach (var area in r.rooms.Values)
+            int size = route.data.tileSize;
+            var sheet = route.sheet = Image(route, route.data.tileset, 2048);
+            Check(sheet.width % size == 0 && sheet.height % size == 0, "Tileset doesn't divide evenly");
+            int count = (sheet.width / size) * (sheet.height / size);
+            foreach (var tile in route.data.tiles)
+                Check(tile.Key.Length == 1 && tile.Value >= 0 && tile.Value < count, "Invalid tile " + tile.Key);
+            foreach (var area in route.rooms.Values)
                 foreach (var stop in area.stops)
-                    if (stop.sprite != null) Picture(r, stop.sprite);
+                    if (stop.sprite != null) Picture(route, stop.sprite);
         }
     }
 }

@@ -91,12 +91,11 @@ namespace Sniccup.Wardrobe
 
     public static partial class Wardrobe
     {
-        public const string Guid = "sniccup.llama.wardrobe";
         internal static readonly Dictionary<string, Piece> pieces = new Dictionary<string, Piece>(StringComparer.OrdinalIgnoreCase);
         internal static readonly Dictionary<Sprite, Piece> previews = new Dictionary<Sprite, Piece>();
         internal static readonly List<Piece> rewards = new List<Piece>();
         internal static readonly Dictionary<string, List<Piece>> stores = new Dictionary<string, List<Piece>>();
-        public static int Count { get { return pieces.Count; } }
+        public static int Count { get { return ClothingReady ? pieces.Count : 0; } }
 
         internal const int maxPng = 2 * 1024 * 1024;
         internal const int maxManifest = 256 * 1024;
@@ -104,6 +103,7 @@ namespace Sniccup.Wardrobe
         public static bool Register(string packId, Cosmetic item, string folder, out string error)
         {
             if (!Main || Events.busy) { error = "Register on the game thread outside a wardrobe callback."; return false; }
+            if (!ClothingReady) { error = "Clothing didn't start. Check LogOutput.log."; return false; }
             try { return Registration.Add(packId, item, folder, true, out error); }
             finally { SheetFile.FinishScan(); }
         }

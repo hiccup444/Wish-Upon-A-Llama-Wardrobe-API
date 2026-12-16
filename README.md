@@ -1,6 +1,6 @@
 # Wardrobe API
 
-**Working on a map?** The `full-api` branch includes [map packs](docs/Maps.md). [Starling Key](Examples/Starling) adds a ferry stop, a shop and a shopkeeper. Build this branch to try it. The 2.3.0 download doesn't load maps.
+**2.4.0 preview** | [Starling Key](docs/Maps.md) adds a ferry stop, a shop and a shopkeeper. Plugins can also [save data with the player](docs/Saves.md). Build the `full-api` branch to try either feature. Use a test slot or back up your saves and the Wardrobe folder first. The 2.3.0 download can't read the new file format.
 
 Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
 
@@ -21,6 +21,7 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Add a destination | [Tiles, interiors, local NPCs and items](docs/Maps.md) |
+| Save progress for a plugin | [Shared saves](docs/Saves.md) and [Island Notes](Examples/IslandNotes) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
 ## What's new in 2.3.0
@@ -281,7 +282,7 @@ To sell the sun hat for $175 with the same unlock requirements as the ribbon bow
 - **My PNG looks stretched or the wrong frame shows.** Check the size of one frame and the layout under **File > Artwork**. Keep transparent padding when exporting from Aseprite.
 - **Export fails.** Save your changes and select **Check pack**. A completely blank sheet or a blank first frame on a shop item blocks export. Select **Show** to jump to a blank frame. Use **Artwork** to reconnect a missing PNG and **Shop** to fix an unavailable seller.
 - **I changed the PNG and nothing happened.** Use **File > Open folder** and check the filename shown in the editor. Press Ctrl+R to reload. If the JSON changed too, check your unsaved edits first.
-- **I need to move my save.** Copy the Wardrobe folder with your saves from `%USERPROFILE%\AppData\LocalLow\Millionhare Studios\Wish Upon A Llama`. Animal traits travel with the game save. See [wardrobe backups](docs/Reference.md#wardrobe-backups) for recovery details.
+- **I need to move my save.** Copy the `Wardrobe` folder with your saves from `%USERPROFILE%\AppData\LocalLow\Millionhare Studios\Wish Upon A Llama`. Animal traits and bag items travel with the game save. The folder holds your custom outfits and [other plugin data](docs/Saves.md).
 
 When reporting a problem, include the game build, API version, pack ID, item ID and relevant lines from `BepInEx/LogOutput.log`. For animation issues, include the direction, pose and cell number.
 
@@ -327,9 +328,11 @@ public sealed class SummerHat : BaseUnityPlugin
 
 Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string error)` on the game thread in Awake. The dependency loads Wardrobe API first. The method copies the definition and returns true on success. On failure, it returns false and sets `error`. Register each item once through code or a manifest. Installing both versions of this example will give you a duplicate ID.
 
-[Wardrobe.cs](Source/Wardrobe.cs) has the public types, defaults and registration method. [Registration.cs](Source/Registration.cs) handles registration. [Catalog.cs](Source/Catalog.cs) lets you look up registered cosmetics. The startup log counts the cosmetics loaded from disk before your plugin runs. A count of zero there is normal if the only item comes from your plugin. Check the return value of `Wardrobe.Register` for your own item. `Wardrobe.Count` includes everything registered so far.
+[Wardrobe.cs](Source/Clothing/Wardrobe.cs) has the public types, defaults and registration method. [Registration.cs](Source/Clothing/Registration.cs) handles registration. [Catalog.cs](Source/Clothing/Catalog.cs) lets you look up registered cosmetics. The startup log counts the cosmetics loaded from disk before your plugin runs. A count of zero there is normal if the only item comes from your plugin. Check the return value of `Wardrobe.Register` for your own item. `Wardrobe.Count` includes everything registered so far.
 
 ## Building Wardrobe API itself
+
+[Core](Source/Core) starts the runtime and handles shared saves. [Clothing](Source/Clothing) and [Animals](Source/Animals) read wardrobe packs. [Maps](Source/Maps) uses [Items](Source/Items) for purchases and [Characters](Source/Characters) for local interactions. These all build into one `Wardrobe.dll`. Only the [editor](Source/Editor) needs a second DLL.
 
 On Windows, install the game and BepInEx first. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 

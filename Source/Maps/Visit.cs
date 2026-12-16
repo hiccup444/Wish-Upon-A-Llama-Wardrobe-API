@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using HarmonyLib;
+using Sniccup.Characters;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,6 +16,8 @@ namespace Sniccup.Maps
         static readonly Vector2 origin = new Vector2(640, 640);
         static readonly System.Reflection.MethodInfo cancelWalk = AccessTools.Method(typeof(PlayerMovement), "CancelClickWalk");
 
+        readonly Scenery scenery = new Scenery();
+        bool arrived;
         Route route;
         Area room;
         GameObject map;
@@ -67,6 +70,7 @@ namespace Sniccup.Maps
                 visit.ui = ui;
                 visit.cashier = cashier;
                 visit.account = GameSaveManager.SelectedAccountId;
+                visit.scenery.Load(route);
                 visit.clock = FindFirstObjectByType<TimeController>();
                 if (visit.clock)
                 {
@@ -79,6 +83,7 @@ namespace Sniccup.Maps
                 camera.filmUnclamped = true;
                 visit.Enter(route.data.entry, "town");
                 if (route.data.fare > 0 && !cashier.payForService(route.data.fare)) { Return(); return; }
+                visit.arrived = true;
                 Destinations.Entered(route.data.id, visit.room.id);
             });
         }
@@ -121,11 +126,24 @@ namespace Sniccup.Maps
             map = new GameObject(room.id, typeof(Grid));
             SceneManager.MoveGameObjectToScene(map, scene);
             map.transform.position = origin;
-            Tiles.Build(map.transform, route, room);
-            foreach (var stop in room.stops) Local.Build(map.transform, route, stop);
+            Tiles.Build(map.transform, scenery, route.data.solid, room);
+            foreach (var stop in room.stops) AddStop(stop);
             Place(origin + new Vector2(door.x+door.arrivalX+.5f, -door.y-1.5f));
             cameraMove.transform.position = Focus();
             cooldown = Time.unscaledTime + .4f;
+        }
+
+        void AddStop(Stop stop)
+        {
+            var go = new GameObject(stop.id);
+            go.transform.SetParent(map.transform, false);
+            go.transform.localPosition = new Vector3(stop.x+.5f, -stop.y-1);
+            var picture = scenery.Picture(route, stop.sprite);
+            if (picture) go.AddComponent<SpriteRenderer>().sprite = picture;
+            Tiles.Wall(map.transform, stop.x+.5f, -stop.y-.5f, .86f, .9f);
+            var prompt = stop.to == null ? InteractionUtil.PromptTextType.Talk :
+                stop.to == "town" ? InteractionUtil.PromptTextType.Travel : InteractionUtil.PromptTextType.Enter;
+            LocalInteraction.Attach(go, stop.name, prompt, () => Interact(stop));
         }
 
         void Place(Vector3 point)
@@ -167,39 +185,19 @@ namespace Sniccup.Maps
             var item = stop.item == null ? null : Destinations.FindItem(Current, stop.item);
             if (!item) visit.ui.initiateNotification(text);
             else visit.ui.InitiateConfirmation(text + "\nBuy " + item.DisplayName + " for $" + stop.price + "?", true, null,
-                delegate { if (visit && active == visit) visit.Buy(stop, item); });
+                delegate
+                {
+                    if (visit && active == visit)
+                        Items.Purchase.Buy(visit.ui, visit.cashier, visit.hero.playerInventory, itemState, item, stop.price);
+                });
             Destinations.Spoke(Current, stop.id);
         }
 
-        void Buy(Stop stop, Item item)
+        internal static void Failed()
         {
-            var bag = hero.playerInventory;
-            if (!bag || !bag.itemDictionaryx || bag.itemDictionaryx.TryGet(item.Id) != item)
-            {
-                ui.initiateNotification("This item isn't available.");
-                return;
-            }
-            if (!bag.HasRoomFor(itemState, item))
-            {
-                ui.initiateNotification("Your bag is full.");
-                return;
-            }
-            if (cashier.TrySpendMoney(stop.price))
-            {
-                var count = bag.CountOf(item);
-                try { bag.Additem(item); }
-                catch (Exception e)
-                {
-                    Travel.Warn(e.ToString());
-                    if (bag.CountOf(item) <= count)
-                    {
-                        cashier.RefundMoney(stop.price);
-                        ui.initiateNotification("Couldn't add " + item.DisplayName + ". Your money was returned.");
-                        return;
-                    }
-                }
-                ui.initiateNotification(item.DisplayName + " added to your bag.", item: item.ItemSprite);
-            }
+            var ui = active ? active.ui : null;
+            Return();
+            if (ui) ui.initiateNotification("Couldn't load this area. Check the map pack and restart the game.");
         }
 
         internal static void Unloaded(Scene scene)
@@ -217,20 +215,27 @@ namespace Sniccup.Maps
             var visit = active;
             active = null;
             if (!visit) return;
-            visit.RestoreWeather();
-            if (visit.clock) visit.clock.freezeClock = visit.frozen;
-            if (visit.map) visit.map.SetActive(false);
-            if (visit.cameraMove)
+            try
             {
-                visit.cameraMove.filmTarget = null;
-                visit.cameraMove.filmUnclamped = visit.unclamped;
-                visit.cameraMove.transform.position = visit.cameraStart;
+                visit.RestoreWeather();
+                if (visit.clock) visit.clock.freezeClock = visit.frozen;
+                if (visit.map) visit.map.SetActive(false);
+                if (visit.cameraMove)
+                {
+                    visit.cameraMove.filmTarget = null;
+                    visit.cameraMove.filmUnclamped = visit.unclamped;
+                    visit.cameraMove.transform.position = visit.cameraStart;
+                }
+                if (visit.hero && visit.town.isLoaded && visit.account == GameSaveManager.SelectedAccountId)
+                    visit.Place(visit.departure);
+                if (visit.scene.IsValid() && visit.scene.isLoaded) SceneManager.UnloadSceneAsync(visit.scene);
             }
-            if (visit.hero && visit.town.isLoaded && visit.account == GameSaveManager.SelectedAccountId)
-                visit.Place(visit.departure);
-            if (visit.scene.IsValid() && visit.scene.isLoaded) SceneManager.UnloadSceneAsync(visit.scene);
-            Destroy(visit);
-            Destinations.Left(visit.route.data.id);
+            finally
+            {
+                visit.scenery.Dispose();
+                Destroy(visit);
+                if (visit.arrived) Destinations.Left(visit.route.data.id);
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx;
+using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine.SceneManagement;
 
@@ -17,60 +18,52 @@ namespace Sniccup.Maps
         static string first;
         internal static bool busy;
 
-        internal static void Warn(string message) { Wardrobe.Plugin.Warn("Maps: " + message); }
+        internal static List<Route> routes { get; private set; }
+        static ManualLogSource log;
 
-        internal static void Start(BaseUnityPlugin owner)
+        internal static void Warn(string message) { log.LogWarning("Maps: " + message); }
+
+        internal static void Start(BaseUnityPlugin owner, ManualLogSource logger)
         {
             plugin = owner;
-            var h = new Harmony("sniccup.llama.maps");
+            log = logger;
+            var pending = new List<Route>();
+            var hooks = new Harmony("sniccup.llama.maps");
             try
             {
-                Packs.Read();
-                if (Packs.list.Count == 0) return;
-                var prefix = new HarmonyMethod(typeof(Travel), "Choose");
-                h.Patch(AccessTools.DeclaredMethod(typeof(SceneTransition), "EnterAsPlayer"), prefix);
-                h.Patch(AccessTools.DeclaredMethod(typeof(IslandTicket), "EnterAsPlayer"), prefix);
-                h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "ChangeQuantity"),
-                    postfix: new HarmonyMethod(typeof(Travel), "ShowRoute"));
-                h.Patch(AccessTools.DeclaredMethod(typeof(PlayerMovement), "ClickToWalk"),
-                    new HarmonyMethod(typeof(Travel), "TownPath"));
-                h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "OnDisable"),
-                    postfix: new HarmonyMethod(typeof(Travel), "Closed"));
-                if (Packs.goods.Count != 0)
+                Packs.Read(pending);
+                if (pending.Count != 0)
                 {
-                    h.Patch(AccessTools.DeclaredMethod(typeof(ItemDictionary), "UpdateItemDict"),
-                        postfix: new HarmonyMethod(typeof(Travel), "RegisterStock"));
-                    h.Patch(AccessTools.DeclaredMethod(typeof(Item), "ApplyLoc"),
-                        postfix: new HarmonyMethod(typeof(Travel), "ItemLabel"));
+                    HookTravel(hooks);
+                    foreach (var route in pending) route.stock.Register();
+                    SceneManager.sceneUnloaded += Visit.Unloaded;
                 }
-                SceneManager.sceneUnloaded += Visit.Unloaded;
-                BepInEx.Logging.Logger.CreateLogSource("Map Packs").LogInfo("Destinations: " + string.Join(", ", Destinations.All.ToArray()));
+                routes = pending;
             }
-            catch (Exception e)
+            catch
             {
-                h.UnpatchSelf();
-                Warn(e.ToString());
+                SceneManager.sceneUnloaded -= Visit.Unloaded;
+                foreach (var route in pending) route.stock.Discard();
+                hooks.UnpatchSelf();
+                throw;
             }
+            if (routes.Count > 0) log.LogInfo("Destinations: " + string.Join(", ", Destinations.All.ToArray()));
+        }
+
+        static void HookTravel(Harmony h)
+        {
+            var prefix = new HarmonyMethod(typeof(Travel), "Choose");
+            h.Patch(AccessTools.DeclaredMethod(typeof(SceneTransition), "EnterAsPlayer"), prefix);
+            h.Patch(AccessTools.DeclaredMethod(typeof(IslandTicket), "EnterAsPlayer"), prefix);
+            h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "ChangeQuantity"),
+                postfix: new HarmonyMethod(typeof(Travel), "ShowRoute"));
+            h.Patch(AccessTools.DeclaredMethod(typeof(PlayerMovement), "ClickToWalk"),
+                new HarmonyMethod(typeof(Travel), "TownPath"));
+            h.Patch(AccessTools.DeclaredMethod(typeof(QuantityConfirmation), "OnDisable"),
+                postfix: new HarmonyMethod(typeof(Travel), "Closed"));
         }
 
         static bool TownPath() { return Visit.Current == null && !busy; }
-
-        static void RegisterStock(ItemDictionary __instance, ref int ___registeredExtras)
-        {
-            if (__instance.GetType() != typeof(ItemDictionary)) return;
-            foreach (var kv in Packs.goods)
-            {
-                if (__instance.itemDict.ContainsKey(kv.Key)) continue;
-                __instance.itemDict[kv.Key] = kv.Value;
-                ___registeredExtras++;
-            }
-        }
-
-        static void ItemLabel(Item __instance)
-        {
-            string label;
-            if (Packs.labels.TryGetValue(__instance, out label)) __instance.locItemName = label;
-        }
 
         static bool Choose(SceneTransition __instance)
         {
@@ -79,14 +72,15 @@ namespace Sniccup.Maps
                 gate.gameObject.scene.name != "MainScene" || !gate.canvasController) return true;
             var name = gate.sceneinfo.sceneName;
             if (!(gate is IslandTicket) && !(gate.onTrain && name == "Beach")) return true;
-            var routes = Packs.list.FindAll(r => r.vanilla == name);
-            if (routes.Count == 0) return true;
+            if (routes == null) return true;
+            var choices = routes.FindAll(r => r.vanilla == name);
+            if (choices.Count == 0) return true;
             var ui = gate.canvasController;
             if (busy || ui.open || SceneTransition.transitionInProgress || Visit.Current != null) return false;
             first = name == "Beach" ? "Llama Lake" : name == "Island" ? "Moon Island" : "Waterfall Cove";
-            options = routes;
-            ui.InitiateQuantityConfirmation(first, routes.Count + 1, 0,
-                index => plugin.StartCoroutine(Select(gate, routes, index)), null, null, false, false, false);
+            options = choices;
+            ui.InitiateQuantityConfirmation(first, choices.Count + 1, 0,
+                index => plugin.StartCoroutine(Select(gate, choices, index)), null, null, false, false, false);
             picker = ui.confirmation.GetComponent<QuantityConfirmation>();
             if (picker) ShowRoute(picker);
             return false;
@@ -163,7 +157,7 @@ namespace Sniccup.Maps
                 catch (Exception e)
                 {
                     Warn(e.ToString());
-                    Visit.Return();
+                    Visit.Failed();
                 }
                 if (fader) yield return fader.FadeInCo(.24f);
             }

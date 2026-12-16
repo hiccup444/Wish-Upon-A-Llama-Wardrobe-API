@@ -37,18 +37,17 @@ namespace Sniccup.Maps
 
     public static class Destinations
     {
+        public static bool Ready { get { return Travel.routes != null; } }
         public static string Current { get { return Visit.Current; } }
         public static string Room { get { return Visit.Room; } }
-        public static IEnumerable<string> All { get { return Packs.list.Select(p => p.data.id).ToArray(); } }
+        public static IEnumerable<string> All { get { return Ready ? Travel.routes.Select(p => p.data.id).ToArray() : new string[0]; } }
         public static event Action<string, string> Arrived;
         public static event Action<string> Returned;
         public static event Action<string, string> Talked;
 
         public static Item FindItem(string pack, string id)
         {
-            Item item;
-            Packs.goods.TryGetValue(Packs.Key(pack, id), out item);
-            return item;
+            return Ready ? Items.ItemRegistry.Find(Packs.Key(pack, id)) : null;
         }
 
         internal static void Entered(string pack, string room) { Send(Arrived, pack, room); }

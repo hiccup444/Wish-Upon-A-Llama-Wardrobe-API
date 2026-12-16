@@ -78,16 +78,6 @@ namespace Sniccup.Wardrobe
 
     public sealed partial class Plugin
     {
-        static GameSaveManager saves;
-        static T Data<T>() where T : ScriptableObject
-        {
-            if (!saves) saves = UnityEngine.Object.FindFirstObjectByType<GameSaveManager>();
-            if (saves)
-                foreach (var obj in saves.objects)
-                    if (obj is T && obj) return (T)obj;
-            return null;
-        }
-
         static bool Eligible(Piece piece, Player player)
         {
             if (piece.unavailable) return false;
@@ -138,7 +128,6 @@ namespace Sniccup.Wardrobe
             }
             outfit.owned.Add(key);
             changed = true;
-            revision++;
             Wardrobe.Events.Unlocked(key, purchase);
         }
 

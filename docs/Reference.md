@@ -170,8 +170,8 @@ The shop and unlock rules only apply to the player. NPCs use the PNG's original 
 
 ## Wardrobe backups
 
-The game keeps a regular outfit in its save. I keep custom choices in a separate Wardrobe folder beside the saves, one JSON file per slot. Include that folder when backing up your saves. If you remove a pack, the regular outfit shows up instead.
+The game keeps a regular outfit in its save. Custom choices and [plugin data](Saves.md) share one JSON file per slot in the Wardrobe folder beside the saves. Include that folder when backing up your saves. If you remove a pack, the regular outfit shows up instead.
 
 When the API replaces a wardrobe file, it keeps the previous copy beside it. For example, the first slot uses 0.json and 0.json.bak. If 0.json is missing or damaged, the API tries the backup for the same character. You may lose outfit changes or purchases made since that backup. If the damaged file still exists, the next successful wardrobe save adds `.damaged-` and a number to its filename. Check BepInEx/LogOutput.log for recovery messages.
 
-This only covers your wardrobe. Back up the game saves and the Wardrobe folder together before moving your save to another PC.
+Back up your game saves and the Wardrobe folder together before moving to another PC. Animal traits and inventory items stay in the game save.

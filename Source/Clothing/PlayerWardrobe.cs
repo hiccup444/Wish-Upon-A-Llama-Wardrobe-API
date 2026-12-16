@@ -87,7 +87,6 @@ namespace Sniccup.Wardrobe
                 outfit.original = Vanilla(player.appearance);
             }
             changed = true;
-            revision++;
         }
 
         internal static string Wearing(int index)

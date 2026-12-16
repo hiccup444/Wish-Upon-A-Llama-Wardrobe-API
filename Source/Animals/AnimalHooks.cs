@@ -13,11 +13,15 @@ namespace Sniccup.Wardrobe
         static bool savesReady, active;
         [ThreadStatic] static int breeding;
 
-        internal static void Start(BepInEx.Logging.ManualLogSource log)
+        internal static void Start(BepInEx.Logging.ManualLogSource log, BepInEx.Configuration.ConfigFile config)
         {
             var hooks = new Harmony(Wardrobe.Guid + ".animals");
             try
             {
+                // saves still need these if a trait hook breaks
+                TraitSaves.Install(hooks);
+                savesReady = true;
+                TraitOdds.Configure(config);
                 var root = Path.Combine(Paths.PluginPath, "WardrobePacks");
                 var folders = Directory.Exists(root) ? Directory.GetDirectories(root) : new string[0];
                 Array.Sort(folders, StringComparer.OrdinalIgnoreCase);
@@ -26,15 +30,13 @@ namespace Sniccup.Wardrobe
                     try { Genes.Read(folder); }
                     catch (Exception ex) { Plugin.Warn(Path.GetFileName(folder) + "/animals.json: " + ex.Message); }
                 }
-                TraitSaves.Install(hooks);
-                savesReady = true;
                 if (Genes.catalog.Count != 0) Enable();
                 log.LogInfo("Animal traits: " + Genes.catalog.Count);
             }
-            catch (Exception e)
+            catch
             {
                 if (!savesReady) hooks.UnpatchSelf();
-                log.LogError("Animal traits disabled: " + e);
+                throw;
             }
             finally { SheetFile.FinishScan(); }
         }

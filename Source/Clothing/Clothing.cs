@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using BepInEx;
+using Sniccup.Saves;
+using Newtonsoft.Json.Linq;
 using HarmonyLib;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -11,20 +11,14 @@ using UnityEngine.UI;
 
 namespace Sniccup.Wardrobe
 {
-    [BepInPlugin(Wardrobe.Guid, "Wardrobe API", Wardrobe.Version)]
-    [BepInProcess("Wish Upon A Llama.exe")]
-    public sealed partial class Plugin : BaseUnityPlugin
+    public sealed partial class Plugin
     {
         internal static readonly string[] slots = { "HairStyle", "Tops", "Bottoms", "Accessory" };
-        static Plugin instance;
         Harmony hooks;
 
-        internal static void Warn(string message) { instance.Logger.LogWarning(message); }
-
-        void Awake()
+        void StartClothing()
         {
-            instance = this;
-            Wardrobe.mainThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
+            if (!ModData.Installed) throw new InvalidOperationException("Mod save hooks unavailable.");
             hooks = new Harmony(Wardrobe.Guid);
             try
             {
@@ -38,13 +32,9 @@ namespace Sniccup.Wardrobe
                 Post(typeof(PlayerDesignComplex), "RenderUsingPlayerSO", "Portrait");
                 foreach (string method in new[] { "UpdateHair", "UpdateOutfit", "UpdateBottoms", "UpdateAccessory" })
                     Post(typeof(PlayerDesign), method, "Preview");
-                Post(typeof(PlatformManager), "SaveFile", "Saved");
-                Post(typeof(AccountListCreator), "ResetSlotPreferences", "ResetSlot");
-                Post(typeof(Player), "Clear", "Forget");
-                hooks.Patch(AccessTools.DeclaredMethod(typeof(GameSaveManager), "LoadScriptables"), prefix: Patch("Forget"));
                 foreach (var method in AccessTools.GetDeclaredMethods(typeof(PlayerGearSocket)))
                     if (method.Name == "SetupAnimations") hooks.Patch(method, postfix: Patch("Dress"));
-                // patch last so custom IDs stay out of the game save
+                // keep custom IDs out of the game save
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(Player), "setAppearance"), prefix: Patch("Equip"));
                 try
                 {
@@ -52,16 +42,18 @@ namespace Sniccup.Wardrobe
                 }
                 catch (Exception e) { Warn("NPC clothing unavailable. " + e.Message); }
                 StartCoroutine(Trim());
-                TraitOdds.Configure(Config);
-                AnimalHooks.Start(Logger);
-                Sniccup.Maps.Travel.Start(this);
+                Wardrobe.ClothingReady = true;
                 StartCoroutine(Ready());
                 Logger.LogInfo("Registered cosmetics: " + Wardrobe.Count);
+                ModData.Saving += CaptureOutfit;
+                ModData.Unloading += Forget;
+                ModData.Resetting += ResetSlot;
             }
-            catch (Exception ex)
+            catch
             {
+                Wardrobe.ClothingReady = false;
                 hooks.UnpatchSelf();
-                Logger.LogError("Wardrobe disabled: " + ex);
+                throw;
             }
         }
 
@@ -216,13 +208,6 @@ namespace Sniccup.Wardrobe
         static Outfit outfit = new Outfit();
         static int loadedSlot = -2;
         static bool changed;
-        static int revision;
-        static long saveNumber;
-        static readonly Dictionary<int, long> committed = new Dictionary<int, long>();
-        static string FileFor(int slot)
-        {
-            return Path.Combine(Application.persistentDataPath, "Wardrobe", slot + ".json");
-        }
 
         System.Collections.IEnumerator Trim()
         {
@@ -254,7 +239,6 @@ namespace Sniccup.Wardrobe
 
         static void Forget()
         {
-            revision++;
             owned.Clear();
             TownWardrobe.ClearOverrides();
             outfit = new Outfit();
@@ -266,22 +250,9 @@ namespace Sniccup.Wardrobe
         static void ResetSlot(int slot, int copyFrom)
         {
             if (slot < 0 || slot == copyFrom) return;
-            committed[slot] = ++saveNumber;
             if (copyFrom < 0 && slot == GameSaveManager.SelectedAccountId && changed && loadedSlot < 0)
                 loadedSlot = slot;
             else if (loadedSlot == slot) Forget();
-            try
-            {
-                string path = FileFor(slot);
-                string suffix = ".orphan-" + DateTime.UtcNow.Ticks;
-                if (File.Exists(path)) File.Move(path, path + suffix);
-                if (File.Exists(path + ".bak")) File.Move(path + ".bak", path + suffix + ".bak");
-                if (copyFrom < 0) return;
-                var source = FileFor(copyFrom);
-                if (File.Exists(source)) File.Copy(source, path);
-                if (File.Exists(source + ".bak")) File.Copy(source + ".bak", path + ".bak");
-            }
-            catch (Exception ex) { Warn("Couldn't update the outfit for slot " + slot + ": " + ex.Message); }
         }
 
         static string[] Vanilla(Player.Appearance a)
@@ -294,13 +265,9 @@ namespace Sniccup.Wardrobe
             ObjectCreationHandling = ObjectCreationHandling.Replace, MaxDepth = 10
         };
 
-        const int maxOutfit = 4 * 1024 * 1024;
-
-        static Outfit ReadOutfit(string path)
+        static Outfit ReadOutfit(JObject data)
         {
-            var file = new FileInfo(path);
-            if (file.Length > maxOutfit) throw new InvalidDataException("Outfit file is over 4 MiB.");
-            var saved = JsonConvert.DeserializeObject<Outfit>(File.ReadAllText(path), wardrobeJson);
+            var saved = data.ToObject<Outfit>(JsonSerializer.Create(wardrobeJson));
             if (saved == null || string.IsNullOrEmpty(saved.owner) || saved.items == null || saved.items.Length != 4 ||
                 saved.original == null || saved.original.Length != 4 || saved.owned == null ||
                 saved.extra == null || saved.extra.Length != 3)
@@ -325,15 +292,18 @@ namespace Sniccup.Wardrobe
             if (slot < 0 || string.IsNullOrEmpty(player.playerName)) { loadedSlot = -2; return; }
             try
             {
-                string path = FileFor(slot);
-                if (!File.Exists(path) && !File.Exists(path + ".bak")) return;
+                var file = ModData.Current;
+                if (file == null) return;
+                int version;
+                var data = file.Get(SlotFile.clothing, out version);
+                if (data == null || version != 1) return;
                 Outfit saved;
-                try { saved = ReadOutfit(path); }
-                catch (Exception ex)
+                try { saved = ReadOutfit(data); }
+                catch (Exception)
                 {
-                    Warn("Couldn't read " + path + ": " + ex.Message);
-                    if (!File.Exists(path + ".bak")) return;
-                    saved = ReadOutfit(path + ".bak");
+                    var backup = file.Backup(SlotFile.clothing, version);
+                    if (backup == null) throw;
+                    saved = ReadOutfit(backup);
                     if (saved.owner != player.playerName) return;
                     Warn("Using the previous outfit for slot " + slot + ".");
                     changed = true;
@@ -360,7 +330,6 @@ namespace Sniccup.Wardrobe
             Load(__instance);
             if (Wardrobe.Count == 0 && string.IsNullOrEmpty(outfit.owner)) return;
             if (!string.IsNullOrEmpty(outfit.owner) && outfit.owner != __instance.playerName) changed = true;
-            revision++;
             loadedSlot = GameSaveManager.SelectedAccountId;
             if (__instance.appearance == null) __instance.appearance = new Player.Appearance();
             var before = Snapshot();
@@ -391,61 +360,14 @@ namespace Sniccup.Wardrobe
             Wardrobe.Events.Changed(before);
         }
 
-        static void Saved(string fileName, Task<SaveResult> __result)
+        static void CaptureOutfit(int slot)
         {
-            if (!changed || loadedSlot < 0 || loadedSlot != GameSaveManager.SelectedAccountId ||
-                fileName != loadedSlot + "_save.dat" || __result == null) return;
-            try
-            {
-                // another purchase can land mid-save
-                var pending = new OutfitSave {
-                    slot = loadedSlot,
-                    version = revision,
-                    number = ++saveNumber,
-                    json = JsonConvert.SerializeObject(outfit, Formatting.Indented, wardrobeJson)
-                };
-                if (__result.IsCompleted) WriteOutfit(__result, pending);
-                else instance.StartCoroutine(WaitForSave(__result, pending));
-            }
-            catch (Exception ex) { Warn("Couldn't capture outfit: " + ex.Message); }
-        }
-
-        sealed class OutfitSave
-        {
-            internal int slot, version;
-            internal long number;
-            internal string json;
-        }
-
-        static System.Collections.IEnumerator WaitForSave(Task<SaveResult> save, OutfitSave pending)
-        {
-            while (!save.IsCompleted) yield return null;
-            WriteOutfit(save, pending);
-        }
-
-        static void WriteOutfit(Task<SaveResult> save, OutfitSave pending)
-        {
-            if (save.Status != TaskStatus.RanToCompletion || save.Result != SaveResult.Success) return;
-            long last;
-            if (committed.TryGetValue(pending.slot, out last) && last >= pending.number) return;
-            // ignore older saves even if this write needs a retry
-            committed[pending.slot] = pending.number;
-            try
-            {
-                string path = FileFor(pending.slot);
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path + ".tmp", pending.json);
-                if (File.Exists(path))
-                {
-                    string backup = path + ".bak";
-                    try { ReadOutfit(path); }
-                    catch (Exception) { backup = path + ".damaged-" + DateTime.UtcNow.Ticks; }
-                    File.Replace(path + ".tmp", path, backup);
-                }
-                else File.Move(path + ".tmp", path);
-                if (loadedSlot == pending.slot && revision == pending.version) changed = false;
-            }
-            catch (Exception ex) { Warn("Couldn't save outfit: " + ex.Message); }
+            if (!changed || loadedSlot != slot) return;
+            var file = ModData.Current;
+            if (file == null) return;
+            if (file.Set(SlotFile.clothing, 1, JObject.FromObject(outfit, JsonSerializer.Create(wardrobeJson))))
+                changed = false;
+            else Warn("Can't update the outfit in slot " + slot + ". Check the save version.");
         }
     }
 }

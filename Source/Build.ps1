@@ -8,28 +8,19 @@ $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $common = @('/nologo','/nowarn:1701','/noconfig','/nostdlib','/target:library','/optimize+',
     "/r:$managed\mscorlib.dll","/r:$managed\System.dll","/r:$managed\System.Core.dll","/r:$core\BepInEx.dll")
 
-$runtime = @(
-    'Wardrobe','Registration','PackReader','PackCache','LocalCache'
-    'SheetFile','TexturePool','Piece','ShopIcon'
-    'Catalog','Changes','PlayerWardrobe','Offers','MatchingSets'
-    'ClothingLayers','ArtworkLayers','OutfitRenderer','PortraitLayers'
-    'Plugin','Layer','Shop','Jewelry','Extras','TownWardrobe'
-    'AnimalTraits','AnimalHooks','TraitSaves','TraitArt','CoatColors','TraitWarning','TraitRules','LegendaryStar','TraitOdds','TraitPicker','TraitPages'
-    'TraitCatalog','TraitEvents','TraitAppearance'
-) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
-
-$runtime += @(Get-ChildItem "$PSScriptRoot\Maps" -Filter *.cs | ForEach-Object FullName)
-& $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames"
+$runtime = foreach ($folder in 'Core','Clothing','Animals','Items','Characters','Maps') {
+    Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot $folder) -Filter '*.cs' -File |
+        Sort-Object Name | Select-Object -ExpandProperty FullName
+}
+& $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\Clothing\TownFrames.txt,TownFrames"
 if ($LASTEXITCODE) { throw 'Build failed' }
 
-if (Test-Path "$PSScriptRoot\Editor.cs") {
-    $editor = @(
-        'Editor','Workspace','Welcome','Templates','Inspector','WardrobeTabs','Artwork','Sheet','PackFile','Fitting','Validation','Guides'
-        'PreviewTools','History','FileMenu','Conditions','PackTools','NpcEditor','TownPreview'
-        'AnimalFiles','AnimalEditor','AnimalPreview','AnimalArtwork'
-        'AnimalGuides','AsepriteFile'
-    ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
-
-    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews" "/resource:$PSScriptRoot\AnimalFrames.txt,AnimalFrames"
+$editorDir = Join-Path $PSScriptRoot 'Editor'
+if (Test-Path -LiteralPath "$editorDir\Editor.cs") {
+    $editor = Get-ChildItem -LiteralPath $editorDir -Filter '*.cs' -File | Sort-Object Name | Select-Object -ExpandProperty FullName
+    $art = foreach ($file in 'Closet.png','TownPreviews.txt','AnimalFrames.txt') {
+        "/resource:$editorDir\$file,$([IO.Path]::GetFileNameWithoutExtension($file))"
+    }
+    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor $art
     if ($LASTEXITCODE) { throw 'Editor build failed' }
 }

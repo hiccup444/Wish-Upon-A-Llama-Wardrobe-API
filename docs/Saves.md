@@ -1,0 +1,53 @@
+# Shared saves
+
+Use `Sniccup.Saves.ModData` for progress that belongs to a character. If your plugin counts visits to a shop, save the count here. If you sell an item, the game already saves the player's stack in the bag.
+
+## Try Island Notes
+
+1. Install [Starling Key](Maps.md#try-it) and the 2.4.0 preview of Wardrobe API.
+2. Open PowerShell in the repository folder. Change the game path if needed.
+
+```powershell
+$game = 'C:\Program Files (x86)\Steam\steamapps\common\Wish Upon A Llama'
+.\Examples\IslandNotes\Build.ps1 -Game $game
+Copy-Item .\Examples\IslandNotes\IslandNotes.dll "$game\BepInEx\plugins"
+```
+
+3. Take the ferry to Starling Key and talk to Piper. You can cancel the purchase.
+4. Check `BepInEx/LogOutput.log` for `Conversations with Piper: 1`. Save the game, reload and talk to her again. The count should go up to 2.
+
+[IslandNotes.cs](../Examples/IslandNotes/IslandNotes.cs) has the whole plugin.
+
+## Save your own data
+
+Reference `Wardrobe.dll` and add `[BepInDependency(Sniccup.Wardrobe.Wardrobe.Guid, "2.4.0")]` to your plugin. Use your plugin ID as the section name. The version here is the version of your data layout.
+
+```csharp
+using Sniccup.Saves;
+
+// after the player finds the key
+if (ModData.Ready)
+    ModData.Write("example.lighthouse", 1, "{\"foundKey\":true}");
+```
+
+| Call | Result |
+| --- | --- |
+| `ModData.Ready` | A character is selected and the shared save is available. |
+| `ModData.TryRead(id, out version, out json)` | Returns true with the stored version and a copy of the JSON. Returns false for a missing or unreadable section. |
+| `ModData.Write(id, version, json)` | Queues a replacement for this section. Returns false if the API can't accept it. |
+| `ModData.Remove(id, version)` | Queues removal of this section. Returns false if the section is missing or the stored version is newer. |
+
+Call these on the game thread during play. Changes are available to read right away. The API writes them to disk after the game saves successfully. Quitting without saving discards your changes.
+
+- Use up to 128 lowercase letters, digits, dots, underscores or hyphens. `wardrobe` is reserved. Plugins run in the same process and can access each other's sections.
+- Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing.
+- Start with version 1. Read the old version before you change the layout. If it's newer than your plugin understands, leave it alone. Both writes and removals reject downgrades.
+- Keep frequently used values in memory. Write when something changes. Each write checks the JSON.
+
+## Moving a save
+
+Copy the game's saves and the `Wardrobe` folder together. Slot 0 uses `Wardrobe/0.json`. Outfits, purchases from clothing shops and plugin sections share this file. Animal traits stay with the herd, requests and breeds. Map items stay in the game's inventory.
+
+The API reads older outfit files and converts them on the next change. Keep a backup before trying this branch. If you switch back to 2.3.0, restore the older files too.
+
+The in-game copy option copies the shared file and its backup. Deleting or reusing a slot moves its old files aside with an `.orphan-` suffix. Removing a plugin leaves its section in place. If the file is damaged, check [backup recovery](Reference.md#wardrobe-backups) and `BepInEx/LogOutput.log`.

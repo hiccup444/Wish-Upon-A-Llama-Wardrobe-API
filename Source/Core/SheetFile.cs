@@ -11,7 +11,7 @@ namespace Sniccup.Wardrobe
             new Dictionary<string, SheetFile>(StringComparer.OrdinalIgnoreCase);
         readonly string path;
         readonly int width, height, frameWidth, frameHeight;
-        readonly long size, modified;
+        readonly PngFile png;
         Color32[] crop;
         int cropWidth;
 
@@ -37,67 +37,13 @@ namespace Sniccup.Wardrobe
             frameHeight = h;
             width = w * cols;
             height = h * rows;
-            var file = CheckFile();
-            size = file.Length;
-            modified = file.LastWriteTimeUtc.Ticks;
-            var header = new byte[33];
-            using (var reader = new BinaryReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 64)))
-            {
-                if (reader.Read(header, 0, header.Length) != header.Length) throw new EndOfStreamException(path);
-            }
-            CheckSize(header);
-        }
-
-        FileInfo CheckFile()
-        {
-            var file = new FileInfo(path);
-            if (!file.Exists || file.Length < 57 || file.Length > Wardrobe.maxPng ||
-                (file.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException("Missing or invalid PNG: " + path);
-            return file;
-        }
-
-        static int ReadInt(byte[] bytes, int i)
-        {
-            return bytes[i] << 24 | bytes[i + 1] << 16 | bytes[i + 2] << 8 | bytes[i + 3];
-        }
-
-        void CheckSize(byte[] bytes)
-        {
-            if (bytes.Length < 33 || ReadInt(bytes, 0) != unchecked((int)0x89504e47) ||
-                ReadInt(bytes, 4) != 0x0d0a1a0a || ReadInt(bytes, 8) != 13 ||
-                ReadInt(bytes, 12) != 0x49484452 || ReadInt(bytes, 16) != width || ReadInt(bytes, 20) != height)
+            png = new PngFile(path, Wardrobe.maxPng);
+            if (png.width != width || png.height != height)
                 throw new InvalidDataException(Path.GetFileName(path) + " should be a " + width + "x" + height + " PNG.");
         }
 
-        internal void CheckDate()
-        {
-            var file = CheckFile();
-            if (file.Length != size || file.LastWriteTimeUtc.Ticks != modified)
-                throw new IOException("Artwork changed. Reload the pack: " + path);
-        }
-
-        internal Texture2D Decode(bool readable)
-        {
-            CheckDate();
-            var bytes = File.ReadAllBytes(path);
-            CheckSize(bytes);
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            try
-            {
-                if (!texture.LoadImage(bytes, !readable) || texture.width != width || texture.height != height)
-                    throw new InvalidDataException("Couldn't read " + path);
-                texture.filterMode = FilterMode.Point;
-                texture.wrapMode = TextureWrapMode.Clamp;
-                texture.hideFlags = HideFlags.HideAndDontSave;
-                return texture;
-            }
-            catch
-            {
-                UnityEngine.Object.Destroy(texture);
-                throw;
-            }
-        }
+        internal void CheckDate() { png.CheckDate(); }
+        internal Texture2D Decode(bool readable) { return png.Decode(readable); }
 
         internal Rect Bounds(Color32[] pixels)
         {
@@ -122,7 +68,7 @@ namespace Sniccup.Wardrobe
         {
             if (crop == null)
             {
-                var cache = LocalCache.Icon(path, size, modified, frameWidth, frameHeight);
+                var cache = LocalCache.Icon(path, png.size, png.modified, frameWidth, frameHeight);
                 crop = cache.ReadIcon(frameWidth, frameHeight, out cropWidth);
                 if (crop == null)
                 {
