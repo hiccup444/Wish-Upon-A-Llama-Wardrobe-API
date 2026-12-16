@@ -203,11 +203,17 @@ namespace Sniccup.Wardrobe
         }
 
         static readonly BodyPart[] defaults = new BodyPart[4];
-        // Fast ownership checks in the shop
         static readonly HashSet<string> owned = new HashSet<string>(StringComparer.Ordinal);
         static Outfit outfit = new Outfit();
         static int loadedSlot = -2;
-        static bool changed;
+        static bool changed, outfitBlocked;
+
+        static bool CanSaveOutfit()
+        {
+            if (outfitBlocked || loadedSlot < 0 || loadedSlot != GameSaveManager.SelectedAccountId) return false;
+            var file = ModData.Current;
+            return file != null && file.CanWrite(SlotFile.clothing, 1);
+        }
 
         System.Collections.IEnumerator Trim()
         {
@@ -243,7 +249,7 @@ namespace Sniccup.Wardrobe
             TownWardrobe.ClearOverrides();
             outfit = new Outfit();
             loadedSlot = -2;
-            changed = false;
+            outfitBlocked = changed = false;
         }
 
         // copy, delete or first save
@@ -296,11 +302,14 @@ namespace Sniccup.Wardrobe
                 if (file == null)
                 {
                     if (SaveQueue.Contains(slot)) loadedSlot = -2;
+                    else outfitBlocked = true;
                     return;
                 }
                 int version;
                 var data = file.Get(SlotFile.clothing, out version);
-                if (data == null || version != 1) return;
+                if (!file.Has(SlotFile.clothing)) return;
+                if (data == null || version != 1)
+                    throw new InvalidDataException("Check the wardrobe version in slot " + slot + ".");
                 Outfit saved;
                 try { saved = ReadOutfit(data); }
                 catch (Exception)
@@ -308,18 +317,23 @@ namespace Sniccup.Wardrobe
                     var backup = file.Backup(SlotFile.clothing, version);
                     if (backup == null) throw;
                     saved = ReadOutfit(backup);
-                    if (saved.owner != player.playerName) return;
+                    if (saved.owner != player.playerName) throw new InvalidDataException("Backup belongs to another character.");
+                    file.KeepBackup();
                     Warn("Using the previous outfit for slot " + slot + ".");
                     changed = true;
                 }
-                if (saved.owner != player.playerName) return;
+                if (saved.owner != player.playerName) throw new InvalidDataException("Outfit belongs to another character.");
                 string[] current = Vanilla(player.appearance);
                 for (int i = 0; i < slots.Length; i++)
                     if (current[i] != saved.original[i]) saved.items[i] = null;
                 owned.UnionWith(saved.owned);
                 outfit = saved;
             }
-            catch (Exception ex) { Warn("Couldn't read outfit: " + ex.Message); }
+            catch (Exception ex)
+            {
+                outfitBlocked = true;
+                Warn("Clothing purchases disabled for slot " + slot + ". " + ex.Message);
+            }
         }
 
         static Piece Current(int index)
@@ -333,22 +347,25 @@ namespace Sniccup.Wardrobe
         {
             Load(__instance);
             if (Wardrobe.Count == 0 && string.IsNullOrEmpty(outfit.owner)) return;
-            if (!string.IsNullOrEmpty(outfit.owner) && outfit.owner != __instance.playerName) changed = true;
-            loadedSlot = GameSaveManager.SelectedAccountId;
+            if (GameSaveManager.SelectedAccountId < 0) loadedSlot = -1;
+            bool keep = loadedSlot == -1 || CanSaveOutfit();
             if (__instance.appearance == null) __instance.appearance = new Player.Appearance();
-            var before = Snapshot();
+            var before = keep ? Snapshot() : null;
             string[] selected = { hairStyleName, topsName, bottomsName, accessoryName };
             var prior = Vanilla(__instance.appearance);
             for (int i = 0; i < slots.Length; i++)
             {
                 Piece piece;
-                if (selected[i] != null && Wardrobe.pieces.TryGetValue(selected[i], out piece) && Available(piece))
+                if (selected[i] != null && Wardrobe.pieces.TryGetValue(selected[i], out piece))
                 {
-                    if (!piece.failed) outfit.items[i] = selected[i];
+                    if (keep && !piece.failed && Available(piece))
+                    {
+                        outfit.items[i] = selected[i];
+                        changed = true;
+                    }
                     selected[i] = string.IsNullOrEmpty(prior[i]) && defaults[i] ? defaults[i].name : prior[i];
-                    changed = true;
                 }
-                else if (Current(i) != null || selected[i] != prior[i])
+                else if (keep && (Current(i) != null || selected[i] != prior[i]))
                 {
                     changed |= !string.IsNullOrEmpty(outfit.items[i]);
                     outfit.items[i] = null;
@@ -358,6 +375,8 @@ namespace Sniccup.Wardrobe
             topsName = selected[1];
             bottomsName = selected[2];
             accessoryName = selected[3];
+            if (!keep) return;
+            if (!string.IsNullOrEmpty(outfit.owner) && outfit.owner != __instance.playerName) changed = true;
             outfit.original = selected;
             outfit.owner = __instance.playerName;
             CommitExtras(__instance);
@@ -366,7 +385,7 @@ namespace Sniccup.Wardrobe
 
         static void CaptureOutfit(int slot)
         {
-            if (!changed || loadedSlot != slot) return;
+            if (!changed || loadedSlot != slot || !CanSaveOutfit()) return;
             var file = ModData.Current;
             if (file == null) return;
             if (file.Set(SlotFile.clothing, 1, JObject.FromObject(outfit, JsonSerializer.Create(wardrobeJson))))

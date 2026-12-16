@@ -174,4 +174,6 @@ The game keeps a regular outfit in its save. Custom choices and [plugin data](Sa
 
 When the API replaces a wardrobe file, it keeps the previous copy beside it. For example, the first slot uses 0.json and 0.json.bak. If 0.json is missing or damaged, the API tries the backup for the same character. You may lose outfit changes or purchases made since that backup. If the damaged file still exists, the next successful wardrobe save adds `.damaged-` and a number to its filename. Check BepInEx/LogOutput.log for recovery messages.
 
+If the API can't read the outfit or the save uses a newer wardrobe version, custom clothing purchases are disabled for that character. Close the game and check the log before restoring a backup or switching versions.
+
 Back up your game saves and the Wardrobe folder together before moving to another PC. Animal traits and inventory items stay in the game save.

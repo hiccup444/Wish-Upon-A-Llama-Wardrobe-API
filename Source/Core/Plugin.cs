@@ -43,7 +43,7 @@ namespace Sniccup.Wardrobe
         }
 
         void Start() { Items.ItemCatalog.Finish(); }
-        void OnApplicationQuit() { Saves.SaveQueue.Flush(); }
+        void OnApplicationQuit() { Saves.SaveQueue.Drain(-1); }
 
         void StartModule(string name, Action start)
         {

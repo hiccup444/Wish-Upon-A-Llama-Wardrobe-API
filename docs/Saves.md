@@ -27,24 +27,27 @@ Reference `Wardrobe.dll` and add `[BepInDependency(Sniccup.Wardrobe.Wardrobe.Gui
 using Sniccup.Saves;
 
 // after the player finds the key
-if (ModData.Ready)
+if (ModData.CanWrite("example.lighthouse", 1))
     ModData.Write("example.lighthouse", 1, "{\"foundKey\":true}");
 ```
 
 | Call | Result |
 | --- | --- |
 | `ModData.Ready` | The character has finished loading and the shared save is available. |
+| `ModData.CanWrite(id, version)` | True for a new section or a readable section at this version or older. Returns false for reserved IDs, newer versions and unavailable saves. |
 | `ModData.Slot` | Current slot number, starting at 0. Returns -1 outside a loaded game. |
 | `ModData.TryRead(id, out version, out json)` | Returns true with the stored version and a copy of the JSON. Returns false for a missing or unreadable section. |
 | `ModData.Write(id, version, json)` | Queues a replacement for this section. Returns false if the API can't accept it. |
 | `ModData.Remove(id, version)` | Queues removal of this section. Returns false if the section is missing or the stored version is newer. |
 
-Call these on the game thread during play. Changes are available to read right away. The API writes them to disk after the game saves successfully. Quitting without saving discards your changes.
+Call these on the game thread during play. Check `CanWrite` before offering an upgrade or a reward. It checks the slot and section version. Still check the result of `Write` before taking payment. A section can be too large or contain invalid JSON, and a disk write can fail later.
+
+Changes are available to read right away. The API writes them to disk after the game saves successfully. Quitting without saving discards your changes.
 
 - Use up to 128 lowercase letters, digits, dots, underscores or hyphens. `wardrobe` and names starting with `sniccup.maps.` are reserved. Plugins run in the same process and can access each other's sections.
-- Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing.
+- Pass a JSON object up to 1,048,576 characters and 32 levels deep. Keep the whole file under 16 MiB. I reserve 4 MiB for clothing. Use finite numbers. The API keeps the digits you pass in a decimal or exponent. It rejects `NaN` and infinity.
 - Start with version 1. Read the old version before you change the layout. If it's newer than your plugin understands, leave it alone. Both writes and removals reject downgrades.
-- Keep frequently used values in memory. Write when something changes. Each write checks the JSON.
+- Keep frequently used values in memory. Write when something changes. Each write checks and prepares that section. A save reuses the sections you haven't changed. The file write runs in the background.
 
 ## Keep data in memory
 

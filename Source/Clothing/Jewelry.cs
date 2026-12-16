@@ -74,7 +74,7 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player || !van.recipeRowTemplate || !van.recipesContent) return;
             Load(player);
-            if (loadedSlot < 0) return;
+            if (!CanSaveOutfit()) return;
 
             // append to the menu only, keep the recipe book intact
             int start = ___rowRecipes.Count;

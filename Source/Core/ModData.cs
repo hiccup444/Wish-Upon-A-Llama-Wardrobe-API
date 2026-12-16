@@ -120,10 +120,14 @@ namespace Sniccup.Saves
             return true;
         }
 
+        public static bool CanWrite(string id, int version)
+        {
+            return Valid(id) && Ready && current.CanWrite(id, version);
+        }
+
         public static bool Write(string id, int version, string json)
         {
-            if (!Valid(id) || version < 1 || string.IsNullOrEmpty(json) || json.Length > 1024 * 1024) return false;
-            if (!Ready) return false;
+            if (string.IsNullOrEmpty(json) || json.Length > 1024 * 1024 || !CanWrite(id, version)) return false;
             try { return current.Set(id, version, SlotFile.Parse(json, 32)); }
             catch (JsonException e)
             {
@@ -151,7 +155,7 @@ namespace Sniccup.Saves
         static void Reset(int slot, int copyFrom)
         {
             if (slot < 0 || slot == copyFrom) return;
-            if (copyFrom >= 0) SaveQueue.Flush();
+            if (copyFrom >= 0) SaveQueue.Drain(copyFrom);
             SaveQueue.Cancel(slot);
             if (waiting == slot) waiting = -1;
             if (active == slot)

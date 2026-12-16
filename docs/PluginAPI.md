@@ -43,7 +43,7 @@ public sealed class RainReward : BaseUnityPlugin
 }
 ```
 
-Call the API on the game thread. You can [register clothing in Awake](../README.md#optional-c-registration-for-plugin-authors). Wait for `Wardrobe.PlayerReady` before reading or changing a player's wardrobe. Close character customization first. If a change returns false, leave the player's current selection alone and check your ID, slot, ownership and BepInEx log.
+Call the API on the game thread. You can [register clothing in Awake](../README.md#optional-c-registration-for-plugin-authors). Wait for `Wardrobe.PlayerReady` before reading or changing a player's wardrobe. If the wardrobe section is unreadable or newer than the installed API, `PlayerReady` stays false. Close character customization first. If a change returns false, leave the player's current selection alone and check your ID, slot, ownership and BepInEx log.
 
 ## Find a cosmetic
 

@@ -42,6 +42,7 @@ public class IslandNotes : BaseUnityPlugin
     void Read(int slot)
     {
         Close(slot);
+        if (!ModData.CanWrite(id, 1)) return;
         int version;
         string json;
         if (!ModData.TryRead(id, out version, out json)) book = new Journal();

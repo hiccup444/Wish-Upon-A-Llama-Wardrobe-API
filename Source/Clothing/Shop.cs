@@ -77,7 +77,7 @@ namespace Sniccup.Wardrobe
 
         static void Grant(string key, Player player, bool purchase = false)
         {
-            if (!player || loadedSlot < 0 || !owned.Add(key)) return;
+            if (!player || !CanSaveOutfit() || !owned.Add(key)) return;
             if (string.IsNullOrEmpty(outfit.owner))
             {
                 outfit.owner = player.playerName;
@@ -90,7 +90,7 @@ namespace Sniccup.Wardrobe
 
         static void Rewards(Player player)
         {
-            if (!player || loadedSlot < 0 || string.IsNullOrEmpty(player.playerName)) return;
+            if (!player || !CanSaveOutfit() || string.IsNullOrEmpty(player.playerName)) return;
             foreach (var piece in Wardrobe.rewards)
                 if (!owned.Contains(piece.key) && Eligible(piece, player))
                     Grant(piece.key, player);
@@ -165,7 +165,7 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player) yield break;
             Load(player);
-            if (loadedSlot < 0 || list.numberOfItemsInRow <= 0) yield break;
+            if (!CanSaveOutfit() || list.numberOfItemsInRow <= 0) yield break;
             var stock = Wardrobe.stores[inventory.name];
             int count = inventory.items.Count;
             int capacity = ShopWindow.Capacity(list);
@@ -330,7 +330,7 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player) return;
             Load(player);
-            if (loadedSlot < 0) return;
+            if (!CanSaveOutfit()) return;
             foreach (var piece in stock)
             {
                 if (piece.failed || Available(piece) || !Eligible(piece, player)) continue;
@@ -401,7 +401,7 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player) return false;
             Load(player);
-            if (loadedSlot < 0 || Available(piece) || !Eligible(piece, player)) return false;
+            if (!CanSaveOutfit() || Available(piece) || !Eligible(piece, player)) return false;
             piece.WarmIcon();
             return !piece.failed && piece.Front();
         }

@@ -70,7 +70,7 @@ namespace Sniccup.Wardrobe
             var player = Data<Player>();
             if (!player || player.appearance == null || string.IsNullOrEmpty(player.playerName)) return false;
             Load(player);
-            return loadedSlot >= 0 && loadedSlot == GameSaveManager.SelectedAccountId;
+            return CanSaveOutfit();
         }
 
         internal static bool CanChange()
@@ -127,7 +127,7 @@ namespace Sniccup.Wardrobe
 
         static void RefreshPlayer()
         {
-            // A cutscene can have a second copy of the player.
+            // cutscenes can have a second player
             foreach (var socket in UnityEngine.Object.FindObjectsByType<PlayerGearSocket>(FindObjectsSortMode.None))
                 if (socket.isPlayer && socket.player && Array.IndexOf(Layer.keys, socket.bodyPart) >= 0)
                     try { socket.SetupAnimations(); }

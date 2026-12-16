@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Newtonsoft.Json;
@@ -11,7 +12,11 @@ namespace Sniccup.Saves
     {
         const int maxBytes = 16 * 1024 * 1024;
         const int outfitSpace = 4 * 1024 * 1024;
-        int used = -1;
+        readonly string path;
+        readonly Dictionary<string, string> rows = new Dictionary<string, string>();
+        readonly string header;
+        int used, clothingBytes;
+        string[] snapshot;
         internal const string clothing = "wardrobe";
         internal const string mapPrefix = "sniccup.maps.";
         internal readonly int slot;
@@ -20,24 +25,36 @@ namespace Sniccup.Saves
         bool recovered;
         int lastWrite = -1;
         long stamp;
-        readonly JObject document, sections;
+        readonly JObject sections;
 
         SlotFile(int slot, JObject document)
         {
             this.slot = slot;
-            this.document = document;
+            path = FileFor(slot);
+            stamp = Stamp(path);
             sections = (JObject)document["sections"];
-            stamp = Stamp(FileFor(slot));
+            document.Remove("sections");
+            var prefix = document.ToString(Formatting.None);
+            header = prefix.Substring(0, prefix.Length - 1) + ",\"sections\":{";
+            used = Encoding.UTF8.GetByteCount(header) + 2;
+            foreach (var row in sections.Properties())
+            {
+                string json = row.ToString(Formatting.None);
+                rows.Add(row.Name, json);
+                if (row.Name == clothing) clothingBytes = Encoding.UTF8.GetByteCount(json);
+                else used += Encoding.UTF8.GetByteCount(json) + 1;
+            }
         }
 
         internal static JObject Parse(string json, int depth)
         {
-            using (var reader = new JsonTextReader(new StringReader(json)))
+            using (var reader = new SaveReader(json))
             {
                 reader.DateParseHandling = DateParseHandling.None;
                 reader.MaxDepth = depth;
                 var obj = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
                 if (reader.Read()) throw new JsonReaderException("Extra data after the object.");
+                reader.KeepNumbers(obj);
                 return obj;
             }
         }
@@ -115,62 +132,83 @@ namespace Sniccup.Saves
             return prior == version ? data : null;
         }
 
-        static int Bytes(JToken obj)
+        internal bool CanWrite(string id, int version)
         {
-            return obj == null ? 0 : Encoding.UTF8.GetByteCount(obj.ToString(Formatting.None));
+            if (version < 1) return false;
+            int prior;
+            return !Has(id) || Get(id, out prior) != null && prior <= version;
         }
+
+        internal void KeepBackup() { recovered = true; }
 
         internal bool Set(string id, int version, JObject data)
         {
-            int prior;
-            var old = Get(id, out prior);
-            if (sections[id] != null && (old == null || prior > version)) return false;
+            if (!CanWrite(id, version)) return false;
+            string old;
+            rows.TryGetValue(id, out old);
             if (data == null)
             {
-                if (!sections.Remove(id)) return false;
-                used = -1;
+                if (old == null) return false;
+                sections.Remove(id);
+                rows.Remove(id);
+                if (id == clothing) clothingBytes = 0;
+                else used -= Encoding.UTF8.GetByteCount(old) + 1;
             }
             else
             {
-                if (prior == version && JToken.DeepEquals(old, data)) return true;
                 var row = new JObject(new JProperty("version", version), new JProperty("data", data));
-                int bytes = Bytes(row);
+                var property = new JProperty(id, row);
+                string json = property.ToString(Formatting.None);
+                if (old == json) return true;
+                int bytes = Encoding.UTF8.GetByteCount(json);
                 if (id == clothing)
                 {
-                    if (bytes > outfitSpace) return false;
+                    if (bytes > outfitSpace || used + bytes > maxBytes) return false;
+                    clothingBytes = bytes;
                 }
                 else
                 {
-                    // leave room for the wardrobe, even with a full journal
-                    if (used < 0) used = Bytes(document) - Bytes(sections[clothing]);
-                    int next = used - Bytes(sections[id]) + bytes + (old == null ? id.Length + 4 : 0);
-                    if (next > maxBytes - outfitSpace - 16 && next >= used) return false;
+                    // one comma per row, leave room for clothing
+                    int next = used + bytes + 1 - (old == null ? 0 : Encoding.UTF8.GetByteCount(old) + 1);
+                    if (next > maxBytes - outfitSpace && next >= used) return false;
                     used = next;
                 }
-                sections[id] = row;
+                var previous = sections.Property(id);
+                if (previous == null) sections.Add(property);
+                else previous.Replace(property);
+                rows[id] = json;
             }
+            snapshot = null;
             dirty = true;
             revision++;
             return true;
         }
 
-        internal string Snapshot()
+        internal string[] Snapshot()
         {
-            var json = document.ToString(Formatting.None);
-            if (Encoding.UTF8.GetByteCount(json) > maxBytes) throw new InvalidDataException("Mod save exceeds 16 MiB.");
-            return json;
+            if (snapshot != null) return snapshot;
+            if (used + clothingBytes > maxBytes) throw new InvalidDataException("Mod save exceeds 16 MiB.");
+            // strings stay put if a mod edits its section during a save
+            var parts = new List<string>(rows.Count * 2 + 2) { header };
+            foreach (var row in rows.Values)
+            {
+                if (parts.Count > 1) parts.Add(",");
+                parts.Add(row);
+            }
+            parts.Add("}}");
+            return snapshot = parts.ToArray();
         }
 
-        internal void Commit(string json, int savedRevision)
+        internal void Commit(string[] parts, int savedRevision)
         {
-            if (lastWrite == savedRevision) return;
-            string path = FileFor(slot);
-            if (Stamp(path) != stamp) throw new IOException("The mod save changed on disk. Reload before saving again.");
+            if (lastWrite >= savedRevision) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                File.WriteAllText(temp, json, new UTF8Encoding(false));
+                using (var writer = new StreamWriter(temp, false, new UTF8Encoding(false)))
+                    foreach (var part in parts) writer.Write(part);
+                if (Stamp(path) != stamp) throw new IOException("The mod save changed on disk. Reload before saving again.");
                 if (File.Exists(path))
                 {
                     var backup = recovered ? path + ".damaged-" + DateTime.UtcNow.Ticks : path + ".bak";
@@ -182,6 +220,10 @@ namespace Sniccup.Saves
             stamp = Stamp(path);
             lastWrite = savedRevision;
             recovered = false;
+        }
+
+        internal void Saved(int savedRevision)
+        {
             if (savedRevision == revision) dirty = false;
         }
 
