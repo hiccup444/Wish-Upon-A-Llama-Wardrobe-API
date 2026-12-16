@@ -53,11 +53,8 @@ namespace Sniccup.Maps
             h.Patch(AccessTools.DeclaredMethod(typeof(SceneTransition), "EnterAsPlayer"), prefix);
             h.Patch(AccessTools.DeclaredMethod(typeof(IslandTicket), "EnterAsPlayer"), prefix);
             ChoicePrompt.Install(h);
-            h.Patch(AccessTools.DeclaredMethod(typeof(PlayerMovement), "ClickToWalk"),
-                new HarmonyMethod(typeof(Travel), "TownPath"));
+            Visit.HookWalking(h, plugin.Config);
         }
-
-        static bool TownPath() { return Visit.Current == null && !busy; }
 
         static bool Choose(SceneTransition __instance)
         {

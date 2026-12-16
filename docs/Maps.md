@@ -11,6 +11,12 @@
 
 To make your own pack, copy Starling, change its folder name and give it a new `id`. Edit the JSON and PNGs, then restart the game. You don't need Unity or a plugin for this.
 
+## Walk with the mouse
+
+Use the keyboard or controller as usual. For mouse movement, open **Mods > Wardrobe API** in Modding Essentials and turn on **Click to walk**, then select **Save**. You can also set `Click to walk = true` under `[Maps]` in `BepInEx/config/sniccup.llama.wardrobe.cfg` with the game closed. The setting appears after you start the game with a map pack installed.
+
+Left click a tile to walk there. Click Piper or a door to walk up to it, then use Interact. Moving with the keyboard or controller cancels the walk. This setting only affects custom maps.
+
 ## Pick a route
 
 | Set `transport` to | Travel point | Original destination |
@@ -116,7 +122,7 @@ The game needs the icon even when the player is back in town. Tiles and local sp
 
 - NPCs stay in their own area. They can talk and sell up to 32 items each. They don't have schedules, friendship or romance.
 - Trips use the town's player and camera. The clock pauses during a visit. Save data keeps the regular spawn point. Reloading a save ends the trip.
-- Finish walks and dismount before boarding. Use a keyboard or controller to move on custom maps. Click-to-walk uses the town's paths and is disabled during a trip.
+- Finish animal and family walks and dismount before boarding.
 - Maps use a single tile layer. The editor doesn't edit maps yet.
 
 ## Using a plugin

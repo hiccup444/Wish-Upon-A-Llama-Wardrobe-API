@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Sniccup.Maps
 {
-    internal sealed class Visit : CustomMonoBehaviour
+    internal sealed partial class Visit : CustomMonoBehaviour
     {
         static Visit active;
         internal static string Current { get { return active ? active.route.data.id : null; } }
@@ -78,7 +78,6 @@ namespace Sniccup.Maps
                     visit.frozen = visit.clock.freezeClock;
                     visit.clock.freezeClock = true;
                 }
-                cancelWalk.Invoke(hero, null);
                 visit.scene = SceneManager.CreateScene("Maps." + route.data.id);
                 camera.filmTarget = visit.Focus;
                 camera.filmUnclamped = true;
@@ -149,6 +148,9 @@ namespace Sniccup.Maps
 
         void Place(Vector3 point)
         {
+            StopWalking();
+            cancelWalk.Invoke(hero, null);
+            paths = null;
             hero.transform.position = point;
             var body = hero.GetComponent<Rigidbody2D>();
             if (body) body.position = point;
@@ -158,6 +160,7 @@ namespace Sniccup.Maps
         void Update()
         {
             if (active != this || Travel.busy || room == null) return;
+            if (steps.Count != 0 && (ui.open || Time.timeScale == 0)) StopWalking();
             var p = (Vector2)hero.transform.position - origin;
             if (account != GameSaveManager.SelectedAccountId || p.x < -1 || p.y > 1 ||
                 p.x > room.rows[0].Length+1 || p.y < -room.rows.Length-1) Return();
@@ -167,6 +170,7 @@ namespace Sniccup.Maps
         {
             var visit = active;
             if (!visit || Travel.busy || visit.ui.open || Time.unscaledTime < visit.cooldown || !visit.room.stops.Contains(stop)) return;
+            visit.StopWalking();
             if (stop.to == "town")
             {
                 visit.ui.InitiateConfirmation("Return to Llama Town?", true, null, delegate { Travel.Move(Return); });
@@ -266,6 +270,7 @@ namespace Sniccup.Maps
             if (!visit) return;
             try
             {
+                visit.StopWalking();
                 visit.RestoreWeather();
                 if (visit.clock) visit.clock.freezeClock = visit.frozen;
                 if (visit.map) visit.map.SetActive(false);
