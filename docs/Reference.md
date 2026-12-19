@@ -32,7 +32,7 @@ This is one entry in the `cosmetics` array. It uses a 20 x 128 PNG. The hat cost
 }
 ```
 
-Use a whole number from 0 to 9,999,999 for `price`. A shop entry without a price costs $0. The icon comes from the front of your sheet with the transparent border trimmed. Use description for the shop text.
+Use a whole number from 0 to 9,999,999 for `price`. A shop entry without a price costs $0. For the jewelry van, enter the base fee. The game doubles it in Chill mode and halves it in Hard mode, rounding up to the next dollar. The icon comes from the front of your sheet with the transparent border trimmed. Use description for the shop text.
 
 | If you want | Set |
 | --- | --- |

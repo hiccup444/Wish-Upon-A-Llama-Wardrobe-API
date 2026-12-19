@@ -110,7 +110,7 @@ namespace Sniccup.Wardrobe
             var van = __instance;
             if (!van.isActiveAndEnabled || !___buySellAnimal || !van.canvasController ||
                 !___rowRecipes.Contains(__0) || !CanSell(piece)) return false;
-            if (!___buySellAnimal.payForService(piece.definition.price))
+            if (!___buySellAnimal.payForService(GameWideSettings.Earned(__0.fee)))
             {
                 van.canvasController.initiateNotification(Loc.Get("ui.not_enough_short"), _onlyCloseSelf: true);
                 return false;

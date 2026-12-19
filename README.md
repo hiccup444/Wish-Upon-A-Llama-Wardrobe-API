@@ -20,6 +20,14 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
+## What's new in 2.3.1
+
+For **Wish Upon A Llama 1.0.2**, update Wardrobe API to **2.3.1**. If you use the editor, update it too. You can keep your existing packs.
+
+- If a save uses an animal pack you removed, you can cancel or continue without the pack.
+- **Item Details** opens in the editor again, so you can edit names, translations and shop descriptions.
+- The jewelry van now charges the price it shows in Chill and Hard modes.
+
 ## What's new in 2.3.0
 
 - [Blend up to eight colors](Creator%20Kit/Animals.md#blend-colors) on one part or the whole animal. **Vary by animal** gives the same trait different color orders.
@@ -328,7 +336,7 @@ Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string 
 
 ## Building Wardrobe API itself
 
-On Windows, install the game and BepInEx first. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
+Build 2.3.1 against the Windows Steam version of Wish Upon A Llama 1.0.2 with BepInEx 5 installed. Older game assemblies can break Item Details and the missing pack warning even if the build succeeds. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 
 Open PowerShell in the repository root. Change the path if your Steam library is elsewhere.
 
