@@ -23,10 +23,6 @@ namespace Sniccup.Wardrobe
             h.Patch(AccessTools.DeclaredMethod(typeof(ItemDetails), "BuildAnimalPreview"),
                 prefix: new HarmonyMethod(typeof(TraitRules), "Preview"),
                 postfix: new HarmonyMethod(typeof(TraitRules), "PreviewText"));
-            h.Patch(AccessTools.DeclaredMethod(typeof(FilterController), "BuildUnlockedBreedOptions"),
-                postfix: new HarmonyMethod(typeof(TraitPicker), "Options"));
-            h.Patch(AccessTools.DeclaredMethod(typeof(FilterController), "UpdateBreedFilter"),
-                prefix: new HarmonyMethod(typeof(TraitPicker), "Choose"));
             Post(h, typeof(AnimalBreed), "fitsColoring", "Breed");
             Post(h, typeof(AnimalBreed), "isExactBreed", "Exact");
             Post(h, typeof(Animals), "isSame", "Same");

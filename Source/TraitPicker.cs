@@ -17,7 +17,9 @@ namespace Sniccup.Wardrobe
         readonly List<Trait> seen = new List<Trait>();
         readonly List<Trait> results = new List<Trait>();
         readonly Button[] rows = new Button[pageSize];
+        static bool single;
         FilterController owner;
+        HashSet<string> types;
         Image skin;
         TMP_Text font, count;
         RectTransform card;
@@ -26,21 +28,54 @@ namespace Sniccup.Wardrobe
 
         static string Title(Trait t) { return Loc.AnimalType(t.kind) + " / " + t.name; }
 
+        internal static void Install()
+        {
+            // A filter change shouldn't turn off breeding or trait art.
+            var hooks = new Harmony(Wardrobe.Guid + ".traitFilters");
+            try
+            {
+                var controller = typeof(FilterController);
+                var pick = controller.GetMethod("PickMulti");
+                single = pick == null;
+                if (single)
+                {
+                    hooks.Patch(AccessTools.DeclaredMethod(controller, "UpdateBreedFilter"),
+                        prefix: new HarmonyMethod(typeof(TraitPicker), "ChooseSingle"));
+                }
+                else
+                {
+                    if (controller.GetMethod("ClearRow") == null) throw new MissingMethodException("ClearRow");
+                    hooks.Patch(AccessTools.DeclaredMethod(controller, "RenderMulti"),
+                        prefix: new HarmonyMethod(typeof(TraitPicker), "PickedTraits"));
+                    hooks.Patch(AccessTools.DeclaredMethod(controller, "LabelOf"),
+                        postfix: new HarmonyMethod(typeof(TraitPicker), "Label"));
+                    hooks.Patch(pick, prefix: new HarmonyMethod(typeof(TraitPicker), "Choose"));
+                }
+                hooks.Patch(AccessTools.DeclaredMethod(controller, "BuildUnlockedBreedOptions"),
+                    postfix: new HarmonyMethod(typeof(TraitPicker), "Options"));
+            }
+            catch (Exception e)
+            {
+                hooks.UnpatchSelf();
+                Plugin.Warn("Find trait unavailable: " + e.Message);
+            }
+        }
+
         internal static void Options(FilterController __instance)
         {
             var f = __instance;
             f.breedOptions.Add(search);
             f.breed.options.Add(new TMP_Dropdown.OptionData("Find trait..."));
-            var selected = f.adoptionRequest == null ? null : f.adoptionRequest.breed;
-            Trait t;
-            if (selected != null && selected.StartsWith(prefix, StringComparison.Ordinal) &&
-                Genes.catalog.TryGetValue(selected.Substring(prefix.Length), out t)) Select(f, t);
+            if (!single || f.adoptionRequest == null) return;
+            var selected = FindTrait(f.adoptionRequest.breed);
+            if (selected != null) SelectSingle(f, selected);
         }
 
-        static void Select(FilterController f, Trait t)
+        // 1.0.2 keeps the selected breed on the request.
+        static void SelectSingle(FilterController f, Trait t)
         {
             int i = f.breedOptions.IndexOf(search) + 1;
-            if (f.breedOptions.Count == i)
+            if (i == f.breedOptions.Count)
             {
                 f.breedOptions.Add("");
                 f.breed.options.Add(new TMP_Dropdown.OptionData());
@@ -51,14 +86,69 @@ namespace Sniccup.Wardrobe
             f.breed.RefreshShownValue();
         }
 
-        internal static bool Choose(FilterController __instance, TMP_Dropdown target)
+        static bool ChooseSingle(FilterController __instance, TMP_Dropdown target)
         {
             var f = __instance;
-            if (!target || f.breedOptions == null || target.value < 0 || target.value >= f.breedOptions.Count) return false;
-            if (f.breedOptions[target.value] != search) return true;
+            if (!target || target != f.breed || f.breedOptions == null || f.adoptionRequest == null) return true;
+            int i = target.value;
+            if (i < 0 || i >= f.breedOptions.Count || f.breedOptions[i] != search) return true;
             target.SetValueWithoutNotify(Math.Max(0, f.breedOptions.IndexOf(f.adoptionRequest.breed)));
-            var parent = target.GetComponentInParent<Canvas>();
-            if (!parent || !target.isActiveAndEnabled) return false;
+            return Open(f, null);
+        }
+
+        static Trait FindTrait(string key)
+        {
+            if (key == null || !key.StartsWith(prefix, StringComparison.Ordinal)) return null;
+            Trait t;
+            return Genes.catalog.TryGetValue(key.Substring(prefix.Length), out t) ? t : null;
+        }
+
+        internal static void PickedTraits(FilterController __instance, TMP_Dropdown d,
+            Dictionary<TMP_Dropdown, HashSet<string>> ___picks)
+        {
+            var f = __instance;
+            if (d != f.breed) return;
+
+            // the game drops picks missing from the rebuilt list
+            var options = f.breedOptions;
+            options.RemoveAll(key => key.StartsWith(prefix, StringComparison.Ordinal));
+            HashSet<string> picked;
+            if (!___picks.TryGetValue(d, out picked)) return;
+            foreach (var key in picked)
+                if (FindTrait(key) != null) options.Add(key);
+        }
+
+        internal static void Label(FilterController __instance, TMP_Dropdown d, string key, ref string __result)
+        {
+            if (d != __instance.breed) return;
+            if (key == search) __result = "Find trait...";
+            else
+            {
+                var t = FindTrait(key);
+                if (t != null) __result = Title(t);
+            }
+        }
+
+        internal static bool Choose(FilterController __instance, TMP_Dropdown d, int index,
+            Dictionary<TMP_Dropdown, HashSet<string>> ___picks)
+        {
+            var f = __instance;
+            if (d != f.breed) return true;
+            HashSet<string> breeds;
+            // extra summary row after the first pick
+            if (___picks.TryGetValue(d, out breeds) && breeds.Count > 0) index--;
+            if (index < 0 || index >= f.breedOptions.Count || f.breedOptions[index] != search) return true;
+            d.SetValueWithoutNotify(0);
+            HashSet<string> selected = null;
+            if (f.typeDropdown) ___picks.TryGetValue(f.typeDropdown, out selected);
+            return Open(f, selected);
+        }
+
+        static bool Open(FilterController f, HashSet<string> selected)
+        {
+            var d = f.breed;
+            var parent = d.GetComponentInParent<Canvas>();
+            if (!parent || !d.isActiveAndEnabled) return false;
             var canvas = parent.rootCanvas;
             var root = Box(canvas.transform, "Find trait", 0, 0, 0, 0);
             root.anchorMin = Vector2.zero;
@@ -66,7 +156,8 @@ namespace Sniccup.Wardrobe
             root.gameObject.AddComponent<Image>().color = new Color(.1f, .04f, .11f, .72f);
             var picker = root.gameObject.AddComponent<TraitPicker>();
             picker.owner = f;
-            try { picker.Show(target); }
+            picker.types = selected;
+            try { picker.Show(d); }
             catch (Exception e) { picker.Close(); Plugin.Warn("Trait search: " + e); }
             return false;
         }
@@ -157,12 +248,7 @@ namespace Sniccup.Wardrobe
             next = Key(">", 171, -118, 72, () => { start += pageSize; Page(); });
             count = Text(card, "", -118, 250, 16);
             Key("Cancel", -108, -164, 198, Close);
-            Key("Clear breed filter", 108, -164, 198, () => {
-                owner.adoptionRequest.breed = "Any";
-                owner.breed.SetValueWithoutNotify(0);
-                Close();
-                owner.UpdateAnimals();
-            });
+            Key("Clear breed filter", 108, -164, 198, Clear);
 
             CollectTraits();
             Search("");
@@ -180,6 +266,7 @@ namespace Sniccup.Wardrobe
             {
                 if (a == null || (a.age < 0 && !list.isShop)) continue;
                 if (species != global::Type.Any && a.type != species) continue;
+                if (types != null && types.Count > 1 && !types.Contains(a.type.ToString())) continue;
                 foreach (var t in Genes.Get(a.coloring)) if (found.Add(t)) seen.Add(t);
             }
             seen.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.name, b.name));
@@ -203,7 +290,10 @@ namespace Sniccup.Wardrobe
                 rows[i].gameObject.SetActive(n < results.Count);
                 if (n >= results.Count) continue;
                 var t = results[n];
-                rows[i].GetComponentInChildren<TMP_Text>().text = Title(t) + "   /   " + t.packName;
+                var key = prefix + t.key;
+                bool selected = single ? owner.adoptionRequest.breed == key : owner.breedOptions.Contains(key);
+                var mark = selected ? "+ " : "";
+                rows[i].GetComponentInChildren<TMP_Text>().text = mark + Title(t) + "   /   " + t.packName;
             }
             previous.interactable = start > 0;
             int end = Math.Min(start + pageSize, results.Count);
@@ -213,11 +303,44 @@ namespace Sniccup.Wardrobe
             else count.text = (start + 1) + " - " + end + " of " + results.Count;
         }
 
+        void Clear()
+        {
+            Close();
+            if (single)
+            {
+                owner.adoptionRequest.breed = "Any";
+                owner.breed.SetValueWithoutNotify(0);
+                owner.UpdateAnimals();
+            }
+            else ClearMulti();
+        }
+
         void Apply(int row)
         {
-            Select(owner, results[start + row]);
+            var trait = results[start + row];
             Close();
-            owner.UpdateAnimals();
+            if (single)
+            {
+                SelectSingle(owner, trait);
+                owner.UpdateAnimals();
+            }
+            else ApplyMulti(prefix + trait.key);
+        }
+
+        // Keep 1.0.3 calls out of methods used on older builds.
+        void ClearMulti() { owner.ClearRow(owner.breed); }
+
+        void ApplyMulti(string key)
+        {
+            var options = owner.breedOptions;
+            int offset = owner.breed.options.Count - options.Count;
+            int i = options.IndexOf(key);
+            if (i < 0)
+            {
+                i = options.Count;
+                options.Add(key);
+            }
+            owner.PickMulti(owner.breed, i + offset);
         }
 
         void Close()

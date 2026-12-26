@@ -75,6 +75,7 @@ namespace Sniccup.Wardrobe
                 hooks.UnpatchSelf();
                 throw;
             }
+            TraitPicker.Install();
         }
 
         static HarmonyMethod Method(string name) { return new HarmonyMethod(typeof(AnimalHooks), name); }

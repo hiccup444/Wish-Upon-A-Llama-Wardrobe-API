@@ -93,4 +93,6 @@ Once you've shared a color, keep it on the same body part. Moving it to another 
 
 ![Rabbit wearing the finished antlers in game](Images/Jackalope.png)
 
-Open the breed filter and select **Find trait** to search the current animal list. Check **Trait Analysis** for the price breakdown. For a quick test, set a trait's Wild or Shop chance to 100% and check a newly generated animal. Restore your intended chances and export again before sharing.
+Open the breed filter and select **Find trait** to search the current animal list. On game version 1.0.2 you can select one trait at a time. On 1.0.3 you can select multiple traits and breeds. **Clear breed filter** removes all of those selections.
+
+Check **Trait Analysis** for the price breakdown. For a quick test, set a trait's Wild or Shop chance to 100% and check a newly generated animal. Restore your intended chances and export again before sharing.

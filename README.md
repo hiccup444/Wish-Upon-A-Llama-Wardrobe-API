@@ -20,9 +20,14 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
-## What's new in 2.3.1
+## What's new in 2.3.3
 
-For **Wish Upon A Llama 1.0.2**, update Wardrobe API to **2.3.1**. If you use the editor, update it too. You can keep your existing packs.
+Fixed an error in 2.3.2 that could disable custom animal traits on **Wish Upon A Llama 1.0.2**. You can keep your existing packs and Wardrobe API Editor 2.3.1.
+
+- On **1.0.2**, choose one trait at a time with **Find trait**.
+- On **1.0.3**, you can select several traits alongside regular breeds and clear them together.
+
+## What's new in 2.3.1
 
 - If a save uses an animal pack you removed, you can cancel or continue without the pack.
 - **Item Details** opens in the editor again, so you can edit names, translations and shop descriptions.
@@ -41,7 +46,7 @@ For **Wish Upon A Llama 1.0.2**, update Wardrobe API to **2.3.1**. If you use th
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Use the same version of the API and editor. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
+**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Wardrobe API Editor 2.3.1 works with Wardrobe API 2.3.3. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
 
 ```text
 Wish Upon A Llama/
@@ -336,7 +341,7 @@ Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string 
 
 ## Building Wardrobe API itself
 
-Build 2.3.1 against the Windows Steam version of Wish Upon A Llama 1.0.2 with BepInEx 5 installed. Older game assemblies can break Item Details and the missing pack warning even if the build succeeds. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
+Build Wardrobe API 2.3.3 against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The compiled mod also runs on 1.0.2. Building from source needs the newer filter methods in 1.0.3. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 
 Open PowerShell in the repository root. Change the path if your Steam library is elsewhere.
 
