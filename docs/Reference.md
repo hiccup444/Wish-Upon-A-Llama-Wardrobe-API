@@ -2,7 +2,7 @@
 
 [Back to Wardrobe API](../README.md) | [Artist guide](../Creator%20Kit/README.md) | [Character IDs](#character-ids) | [Shop IDs](#shop-ids)
 
-For animal packs, see [animals.json](AnimalTraits.md) and the [animal plugin API](AnimalAPI.md).
+For animal packs, see [animals.json](AnimalTraits.md) and the [animal plugin API](AnimalAPI.md). To redraw a vanilla marking, use [`replace` in JSON](AnimalTraits.md#replace-a-pattern) or [`Wardrobe.ReplacePattern` in C#](AnimalAPI.md#replace-a-pattern).
 
 ## Shops and unlocks
 

@@ -1,11 +1,78 @@
-# Animal traits from C#
+# Animal traits and patterns from C#
 
-Use the Wardrobe Editor for a regular animal pack. It writes `animals.json` and copies your artwork. You only need a plugin for things like pairing traits, adding your own rules to breeding, or reading traits from another mod.
+Register traits and pattern replacements in `Awake` on the game thread. For a pack without a plugin, see [animals.json](AnimalTraits.md) or the [editor guide](../Creator%20Kit/Animals.md).
 
 | Example | What it covers | Minimum API |
 | --- | --- | --- |
 | [Bluebell Rabbits](#build-bluebell-rabbits) | Pair a coat with an ear color and listen for adoption requests. | 2.2.0 |
 | [Sunset Sheep](#sunset-sheep) | Vary the coat by animal and animate a separate PNG. | 2.3.0 |
+| [Horse Blaze](#replace-a-pattern) | Replace the horse's face marking and check which pack supplies it. | 2.4.0 |
+
+## Replace a pattern
+
+[`Wardrobe.ReplacePattern`](../Source/Patterns.cs) changes the artwork on animals that already have the marking. The game still uses the animal's own color. Breeding, prices and adoption requests stay the same.
+
+Use the [plugin references](#build-bluebell-rabbits) with Wardrobe API 2.4.0 or later. Put [Blaze.png](../Creator%20Kit/Horse%20Blaze/Blaze.png) beside your DLL. This example maps the three body sprites from the front idle animation. Unmapped poses keep the original artwork.
+
+```csharp
+using System.Collections.Generic;
+using System.IO;
+using BepInEx;
+using Sniccup.Wardrobe;
+
+[BepInPlugin("example.horseblaze", "Horse Blaze", "1.0.0")]
+[BepInDependency(Wardrobe.Guid, "2.4.0")]
+public sealed class HorseBlaze : BaseUnityPlugin
+{
+    void Awake()
+    {
+        var folder = Path.GetDirectoryName(Info.Location);
+        var blaze = new Trait {
+            id = "horse-blaze", name = "Horse Blaze", species = "Horse",
+            texture = "Blaze.png", width = 64, height = 48, columns = 8, rows = 6,
+            frames = new Dictionary<string, int> {
+                { "Horse_19", 19 }, { "Horse_20", 20 }, { "Horse_21", 21 }
+            }
+        };
+
+        string error;
+        if (!Wardrobe.ReplacePattern("meadow-blazes", "Meadow Blazes", "face", blaze, folder, out error))
+            Logger.LogWarning(error);
+    }
+}
+```
+
+Pass the part as the third argument. Wardrobe sets `replace` on a copy of your artwork. Leave `Trait.part` and the trait stats at their defaults. To limit the blaze to Dutch horses, set `blaze.breed = "Dutch";` before registering. Leave `breed` null for all breeds.
+
+### Use all 43 poses
+
+Copy [animals.json](../Creator%20Kit/Horse%20Blaze/animals.json) beside the DLL and PNG. Reference `Newtonsoft.Json.dll` from the game's `Managed` folder. Replace just the `var blaze = new Trait { ... };` block with these two lines.
+
+```csharp
+var json = File.ReadAllText(Path.Combine(folder, "animals.json"));
+var blaze = Newtonsoft.Json.JsonConvert.DeserializeObject<AnimalPack>(json).traits[0];
+```
+
+Keep the plugin folder outside `WardrobePacks`. Installing the example there as well registers the same face twice and disables both replacements.
+
+For a pack with several entries, set `Trait.replace` on each replacement and call `Wardrobe.RegisterAnimalPack(pack, folder, out error)` once. A mixed pack can load even if a conflict disables one of its replacements.
+
+### Look up a replacement
+
+`ReplacePattern` returns false and sets `error` if registration fails. A later pack can still conflict with a successful registration. Check the active key in `Wardrobe.Events.PacksLoaded`, or directly if `Wardrobe.Events.Ready` is true. Registration inside the callback is blocked.
+
+| Method | Result |
+| --- | --- |
+| `Wardrobe.GetPatternParts("Horse")` | Part names supported by this species. |
+| `Wardrobe.GetPatternBreeds("Horse", "face")` | Breed names for this part, including `Generic`. Query once the game's breed list has loaded. |
+| `Wardrobe.GetPatternReplacement("Horse", "face", "Dutch")` | Active key for Dutch horses, including a match for all breeds. Returns null if none applies. |
+| `Wardrobe.GetPatternReplacement("Horse", "face")` | Only a replacement that applies to all breeds. |
+
+For a specific horse, call `Wardrobe.GetPatternReplacement("Horse", "face", animal.breed)`. The example returns `meadow-blazes/horse-blaze`. Use `Wardrobe.GetAnimalPack("meadow-blazes")` to read its definition. `GetTrait`, `GetAllTraits` and `IsTraitRegistered` only cover traits an animal can carry.
+
+`TryGetTraitFrame` also accepts replacement keys. With the full sheet, `Horse_14|HorseFace_12` uses cell 14 and `Horse_14|HorseFace_13` uses cell 10. Pass the [full pose key](AnimalTraits.md#match-a-pose) when the face changes independently of the body.
+
+If two replacements overlap, Wardrobe restores the original pattern and logs both entries in `BepInEx/LogOutput.log`. Separate replacements for Dutch and Masked horses can coexist. An all-breeds face overlaps both.
 
 ## Build Bluebell Rabbits
 
@@ -67,7 +134,7 @@ For example, with two columns, six rows and three stacked grids, each grid has f
 
 The [trait fields](AnimalTraits.md) are the same ones the editor writes to `animals.json`. Register your pack at startup. Restart the game to change definitions. Changing a trait on a live animal can leave its saved breed or appearance out of date.
 
-Use `using Sniccup.Wardrobe;` and put `[BepInDependency(Wardrobe.Guid, "2.3.0")]` on your plugin. Register in `Awake` on the game thread. Use a stable lowercase pack ID and trait ID. Saves refer to the combination, e.g. `example.bluebell/coat`. Changing either ID makes it a different trait.
+Import `Sniccup.Wardrobe` and declare the minimum API version your plugin uses. For pattern replacements, use `[BepInDependency(Wardrobe.Guid, "2.4.0")]`. Keep the pack and trait IDs stable. Saves refer to the combination, e.g. `example.bluebell/coat`.
 
 ```csharp
 var spots = new Trait {
@@ -97,13 +164,14 @@ Call these on `Wardrobe` from the game thread. Catalog queries include both plug
 | --- | --- |
 | `GetAllTraits("Rabbit", "color.body")` | Sorted keys. Both filters are optional. |
 | `IsTraitRegistered(key)` | Whether this key exists. |
-| `GetTrait(key)`, `GetAnimalPack(id)` | A copy of the definition, or null. |
+| `GetTrait(key)` | A copy of a trait, or null. For a replacement, use [GetPatternReplacement](#look-up-a-replacement). |
+| `GetAnimalPack(id)` | Copies of the pack's traits and active pattern replacements, or null if none remain. |
 | `GetTraitChances(key)` | Effective percentages and value, or null for an unknown trait or pending game data. |
 | `AnimalTraits(animal)` | All custom trait keys on this animal. |
 | `HasTrait(animal, key)` | Checks one trait without copying the list. |
 | `GetTraitInSlot(animal, "horns")` | The current key or null. |
 | `GetCoat(animal, part)` | [Custom color and shade](#read-an-animals-colors) for a part. |
-| `TryGetTraitFrame(key, bodySprite, animalId, seconds, out frame)` | [PNG cell and offsets](#find-a-frame-on-the-png) for a pose. |
+| `TryGetTraitFrame(key, bodySprite, animalId, seconds, out frame)` | [PNG cell and offsets](#find-a-frame-on-the-png) for a layer or replacement. |
 | `RequestedTrait(request)` | The requested custom key or null. |
 | `MatchesRequestedTrait(animal, request)` | True if the request has a custom trait and the animal has it. The game still checks its other requirements. |
 

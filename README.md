@@ -327,7 +327,7 @@ When reporting a problem, include the game build, API version, pack ID, item ID 
 
 ## Optional C# registration for plugin authors
 
-Use [`Wardrobe.ReplacePattern`](Source/Patterns.cs) to replace an existing marking. For the [Horse Blaze example](Creator%20Kit/Horse%20Blaze/animals.json), the part is `"face"`. Set `Trait.breed` to limit the replacement to one breed. Leave it unset for all breeds.
+See [Replace a pattern in C#](docs/AnimalAPI.md#replace-a-pattern) for a working Horse Blaze plugin. It uses [`Wardrobe.ReplacePattern`](Source/Patterns.cs) to change the face marking for one breed or all horses.
 
 For animal traits, see the [animal plugin guide](docs/AnimalAPI.md), [Bluebell Rabbits](Examples/BluebellRabbits/BluebellRabbits.cs) and [Sunset Sheep](Examples/SunsetSheep/SunsetSheep.cs).
 

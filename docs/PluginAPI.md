@@ -2,7 +2,7 @@
 
 For a regular clothing pack, all you need is the [manifest and artwork](../README.md#make-a-pack). Use the C# API if you want to equip an outfit, change a dye or react to a player changing clothes.
 
-**Working with animals?** Start with [registration, trait rolls and adoption events](AnimalAPI.md) or build [Bluebell Rabbits](../Examples/BluebellRabbits). For multicolor coats and animated layers, see [Sunset Sheep](../Examples/SunsetSheep).
+**Working with animals?** See the [animal API](AnimalAPI.md) for registration and events. [Horse Blaze](AnimalAPI.md#replace-a-pattern) replaces a vanilla marking in 2.4.0. [Bluebell Rabbits](../Examples/BluebellRabbits) pairs traits and [Sunset Sheep](../Examples/SunsetSheep) animates a layer over a multicolor coat.
 
 ## Give the player an outfit
 
