@@ -1,15 +1,16 @@
-# Wardrobe API
+# Wardrobe API 2.4.0
 
-Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to Wish Upon A Llama. Townsfolk can change outfits with the seasons, rabbits can grow antlers and a baby can inherit a new coat color from its parents.
+Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A Llama. Townsfolk can change outfits with the seasons. Animal packs can add traits that babies inherit or [redraw existing markings](#whats-new-in-240).
 
-**Installing a pack?** Start with [Install](#install). **Making one?** Wardrobe Editor writes the JSON and exports your ZIP. You can make a pack without writing code or compiling a DLL.
+**Installing a pack?** Start with [Install](#install). **Making one?** [Wardrobe Editor](#make-a-pack) writes the JSON and exports your ZIP.
 
 ![Wardrobe Editor showing a cardigan from the front, back, right and left](docs/01-Four-views.png)
 
 | I want to... | Start here |
 | --- | --- |
 | Install clothing or animal packs | [Install](#install) |
-| Get Jackalope or the Developer Kit | [GitHub examples](#github-examples) |
+| Get Horse Blaze, Jackalope or the Developer Kit | [GitHub examples](#github-examples) |
+| Redraw an existing animal marking | [Replace a pattern](Creator%20Kit/Animals.md#replace-a-pattern) |
 | Make a new coat color or draw a marking | [Animal traits](#animal-traits) and [animal drawing guide](Creator%20Kit/Animals.md) |
 | Check breeding and request chances | [Chances](Creator%20Kit/Animals.md#chances) |
 | Draw my first piece | [Make a pack](#make-a-pack) or follow the [Creator Kit guide](Creator%20Kit/README.md) |
@@ -20,25 +21,40 @@ Wardrobe API adds custom clothing, hairstyles, accessories and animal traits to 
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
-## What's new in 2.3.3
+## What's new in 2.4.0
 
-Fixed an error in 2.3.2 that could disable custom animal traits on **Wish Upon A Llama 1.0.2**. You can keep your existing packs and Wardrobe API Editor 2.3.1.
+You can now redraw a vanilla animal pattern for one breed or a whole species. The change applies to new animals and ones you already own. Breeding, prices and adoption requests stay the same.
+
+For [Horse Blaze](Creator%20Kit/Animals.md#replace-a-pattern), I replaced the horse's mask with a blaze that uses its existing face color. In the editor, choose **Create animal pack > Replace pattern**. **Show original** lets you compare the two drawings. **Use original** keeps the game's artwork for a single pose.
+
+![Horse Blaze replacing the horse's face marking in Wardrobe Editor](Creator%20Kit/Images/Pattern.png)
+
+*Thanks to meozzarella for the horse marking idea!*
+
+<details>
+<summary>Earlier releases</summary>
+
+### 2.3.3
+
+Fixed an error in 2.3.2 that could disable custom animal traits on **Wish Upon A Llama 1.0.2**.
 
 - On **1.0.2**, choose one trait at a time with **Find trait**.
 - On **1.0.3**, you can select several traits alongside regular breeds and clear them together.
 
-## What's new in 2.3.1
+### 2.3.1
 
 - If a save uses an animal pack you removed, you can cancel or continue without the pack.
 - **Item Details** opens in the editor again, so you can edit names, translations and shop descriptions.
 - The jewelry van now charges the price it shows in Chill and Hard modes.
 
-## What's new in 2.3.0
+### 2.3.0
 
 - [Blend up to eight colors](Creator%20Kit/Animals.md#blend-colors) on one part or the whole animal. **Vary by animal** gives the same trait different color orders.
 - [Animate a layer](Creator%20Kit/Animals.md#animate-a-layer) while the animal stands still. In the editor, **Pose** steps through the animal's movement and **Art** steps through your PNG. Press **Space** to play both.
 - [Repair missing or resized artwork](Creator%20Kit/Animals.md#fix-a-missing-or-resized-png) without editing the JSON. Export checks for blank cells and missing pose matches.
 - C# plugins can read [the colors an animal displays](docs/AnimalAPI.md#read-an-animals-colors) and [the current animation frame](docs/AnimalAPI.md#find-a-frame-on-the-png).
+
+</details>
 
 ## Install
 
@@ -46,7 +62,13 @@ Fixed an error in 2.3.2 that could disable custom animal traits on **Wish Upon A
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own pack?** Extract Wardrobe API Editor beside the game executable too. Wardrobe API Editor 2.3.1 works with Wardrobe API 2.3.3. You can keep the [Creator Kit](Creator%20Kit) with your art files. Players only need BepInEx, Wardrobe API and their chosen packs. Animal packs require 2.2.0 or later. For multicolor coats and looping artwork, use 2.3.0 or later.
+**Making your own pack?** Extract the Wardrobe API Editor 2.4.0 ZIP into the same game folder. It requires Wardrobe API 2.4.0 or later. Players only need BepInEx, Wardrobe API and their chosen packs.
+
+| Animal pack feature | Minimum Wardrobe API version |
+| --- | --- |
+| Custom traits | 2.2.0 |
+| Multicolor coats and looping artwork | 2.3.0 |
+| Pattern replacements | 2.4.0 |
 
 ```text
 Wish Upon A Llama/
@@ -61,16 +83,21 @@ Wish Upon A Llama/
       Jackalope/
         animals.json
         antlers.png
+      Horse Blaze/
+        animals.json
+        Blaze.png
 ```
 
 Keep one copy of each pack, one folder below `WardrobePacks`. The runtime comes without example packs. Close the game before updating. Replace the old DLLs and keep your packs and saves.
 
 ## GitHub examples
 
-[Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Open the folder with this README.
+[Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Copy either example folder from the [Creator Kit](Creator%20Kit) into `BepInEx/plugins/WardrobePacks` and restart the game.
 
-- **Jackalope** adds antlers to rabbits. Copy the [Jackalope folder](Creator%20Kit/Jackalope) from `Creator Kit` into `BepInEx/plugins/WardrobePacks`. Check that `Jackalope/animals.json` and `Jackalope/antlers.png` are together. Restart the game. You only need the runtime to play.
-- **Developer Kit** for C# modders. Start with the [animal API guide](docs/AnimalAPI.md) and [trait reference](docs/AnimalTraits.md). [Bluebell Rabbits](Examples/BluebellRabbits) pairs colors. [Sunset Sheep](Examples/SunsetSheep) pairs a varied coat with animated fireflies. Both include source and build scripts.
+- [Horse Blaze](Creator%20Kit/Horse%20Blaze) changes the face marking on horses that already have one. Open [animals.json](Creator%20Kit/Horse%20Blaze/animals.json) in the editor to see how the poses line up with `Blaze.png`.
+- [Jackalope](Creator%20Kit/Jackalope) adds antlers that rabbits can pass on to their young.
+
+**Developer Kit for C# modders.** Start with the [animal API guide](docs/AnimalAPI.md) and [trait reference](docs/AnimalTraits.md). [Bluebell Rabbits](Examples/BluebellRabbits) pairs colors. [Sunset Sheep](Examples/SunsetSheep) pairs a varied coat with animated fireflies. Both include source and build scripts.
 
 ## Animal traits
 
@@ -86,7 +113,9 @@ A whole coat counts as one trait. If a lamb inherits it, its colors can appear i
 
 ![Juniper's antlers add $100 before the breed multiplier](docs/16-Trait-analysis.png)
 
-**Removing an animal pack?** Back up your save first. Leave Wardrobe API installed and select your save. If the game warns you about a missing pack, cancel and reinstall it to keep those traits. Continuing removes missing markings and replaces missing colors with a close vanilla match by rarity and shade. Your animals stay in the save. Saving again makes those changes permanent.
+**Removing a pattern replacement?** The game's original artwork returns when you restart.
+
+**Removing a pack that adds traits?** Back up your save first. Leave Wardrobe API installed and select your save. If the game warns you about a missing pack, cancel and reinstall it to keep those traits. Continuing removes missing markings and replaces missing colors with a close vanilla match by rarity and shade. Your animals stay in the save. Saving again makes those changes permanent.
 
 ## Make a pack
 
@@ -287,6 +316,7 @@ To sell the sun hat for $175 with the same unlock requirements as the ribbon bow
 
 ## Troubleshooting
 
+- **I still see the original marking.** Check the species and breed selected in **Pattern**. If two packs replace the same marking for the same breed, Wardrobe disables both replacements and lists the packs in `BepInEx/LogOutput.log`. **Any breed** overlaps every breed of that species.
 - **The editor shows my item but the game doesn't.** Check that the exported pack is installed. The editor can open files outside the game. Restart after installing a pack. Check the shop, season and unlock requirements.
 - **My PNG looks stretched or the wrong frame shows.** Check the size of one frame and the layout under **File > Artwork**. Keep transparent padding when exporting from Aseprite.
 - **Export fails.** Save your changes and select **Check pack**. A completely blank sheet or a blank first frame on a shop item blocks export. Select **Show** to jump to a blank frame. Use **Artwork** to reconnect a missing PNG and **Shop** to fix an unavailable seller.
@@ -296,6 +326,8 @@ To sell the sun hat for $175 with the same unlock requirements as the ribbon bow
 When reporting a problem, include the game build, API version, pack ID, item ID and relevant lines from `BepInEx/LogOutput.log`. For animation issues, include the direction, pose and cell number.
 
 ## Optional C# registration for plugin authors
+
+Use [`Wardrobe.ReplacePattern`](Source/Patterns.cs) to replace an existing marking. For the [Horse Blaze example](Creator%20Kit/Horse%20Blaze/animals.json), the part is `"face"`. Set `Trait.breed` to limit the replacement to one breed. Leave it unset for all breeds.
 
 For animal traits, see the [animal plugin guide](docs/AnimalAPI.md), [Bluebell Rabbits](Examples/BluebellRabbits/BluebellRabbits.cs) and [Sunset Sheep](Examples/SunsetSheep/SunsetSheep.cs).
 
@@ -341,7 +373,9 @@ Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string 
 
 ## Building Wardrobe API itself
 
-Build Wardrobe API 2.3.3 against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The compiled mod also runs on 1.0.2. Building from source needs the newer filter methods in 1.0.3. The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
+Build Wardrobe API 2.4.0 and the editor against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The source references filter methods added in 1.0.3, even though **Find trait** also supports the older filter in 1.0.2.
+
+The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 
 Open PowerShell in the repository root. Change the path if your Steam library is elsewhere.
 
