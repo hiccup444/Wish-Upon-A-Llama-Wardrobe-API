@@ -20,6 +20,8 @@ Select **Wardrobe Editor** on the title screen. Use **Open a pack** to try an ex
 
 ![Horse Blaze in the pattern editor](Images/Pattern.png)
 
+*Thanks to meozzarella for suggesting we replace the horse's mask with a blaze!*
+
 You can also start from **Animal guides > Horse > Replace face** on the editor's home screen.
 
 A replacement changes the drawing on existing and new animals. It doesn't change the breed, value, breeding chances or adoption requests. Removing the pack brings the original drawing back. In co-op, players need the same artwork installed to see the same marking.
