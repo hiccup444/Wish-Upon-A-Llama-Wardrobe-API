@@ -11,7 +11,8 @@ namespace Sniccup.Wardrobe
 {
     public sealed partial class Editor
     {
-        static readonly Color32[] guideColors = { head, rightLeg, leftArm, rightArm, chest, leftLeg, new Color32(48,44,82,255) };
+        static readonly Color32[] guideColors = { head, rightLeg, leftArm, rightArm, chest, leftLeg, new Color32(48,44,82,255),
+            new Color32(211,53,121,255), new Color32(255,214,60,255) };
 
         sealed class GuideGrid
         {
@@ -36,27 +37,56 @@ namespace Sniccup.Wardrobe
 
         void AnimalGuides()
         {
+            if (animals == null) GuideOptions("Rabbit", null);
+            else GuideOptions(trait.species, trait.replace);
+        }
+
+        void GuideOptions(string species, string part)
+        {
             bool home = animals == null;
             Action back = () => {
                 if (home) { ClearAnimalEditor(); Welcome(); }
                 else AnimalDesk();
             };
             AnimalCard("Animal drawing guides", back);
-            string species = home ? "Rabbit" : trait.species;
-            Text(fileCard, "Draw on a separate layer in Aseprite. Hide the mannequin before exporting.", 0, 115, 594, 17);
-            for (int i = 0; i < animalParts.Length; i++)
+            Text(fileCard, part == null ? "Draw on a separate layer in Aseprite. Hide the mannequin before exporting." :
+                "Draw the new " + PatternLabel(part).ToLowerInvariant() + " in white. Use gray for shading.", 0, 115, 594, 17);
+            var shown = GuideLayers(species, part);
+            for (int n = 0; n < shown.Length; n++)
             {
-                int x = (i-3)*82;
+                int i = shown[n];
+                int x = (n*2-shown.Length+1)*39;
                 Fill(fileCard,x,71,33,22,cream).color = guideColors[i];
-                Text(fileCard, animalParts[i], x, 44, 78, 16);
+                Text(fileCard, PatternLabel(animalParts[i]), x, 44, 78, 16);
             }
-            var choose = Key(fileCard, DisplaySpecies(species), 0, -5, 296, 29, cream, null);
-            Arrow(choose.transform, 131, 0, 0);
-            choose.onClick.AddListener(() => PickSpecies(species, s => { species = s; Caption(choose).text = DisplaySpecies(s); }));
-            Key(fileCard, "Export selected", -129, -61, 241, 31, gold, () => StartGuides(new[] { species }));
-            Key(fileCard, "Export all animals", 129, -61, 241, 31, gold, () => StartGuides(SpeciesList()));
+            var choose = Key(fileCard, DisplaySpecies(species), -129, -5, 241, 29, cream, () =>
+                PickSpecies(species, s => GuideOptions(s, Wardrobe.GetPatternParts(s).Contains(part) ? part : null)));
+            Arrow(choose.transform, 103, 0, 0);
+            var guide = Key(fileCard, GuideLabel(part), 129, -5, 241, 29, cream, () => {
+                var parts = new[] { (string)null }.Concat(Wardrobe.GetPatternParts(species)).ToArray();
+                ListAt(fileCard, 129, -5, 241, parts.Select(GuideLabel).ToArray(), Array.IndexOf(parts, part),
+                    i => GuideOptions(species, parts[i]));
+            });
+            Arrow(guide.transform, 103, 0, 0);
+            string[] all = SpeciesList();
+            string[] available = part == null ? all : all.Where(s => Wardrobe.GetPatternParts(s).Contains(part)).ToArray();
+            string export = available.Length == all.Length ? "Export all animals" : "Export all with " + PatternLabel(part).ToLowerInvariant();
+            Key(fileCard, "Export selected", -129, -61, 241, 31, gold, () => StartGuides(new[] { species }, part));
+            Key(fileCard, export, 129, -61, 241, 31, gold, () => StartGuides(available, part));
             Key(fileCard, "Back", 0, -132, 204, 26, rose, back);
             packNote.text = "Includes a PNG, a layered drawing sheet and a timed animation reference.";
+        }
+
+        static int[] GuideLayers(string species, string part)
+        {
+            var available = Wardrobe.GetPatternParts(species);
+            return Enumerable.Range(0, animalParts.Length).Where(i =>
+                (i < 7 || animalParts[i] == part) && available.Contains(animalParts[i])).ToArray();
+        }
+
+        static string GuideLabel(string part)
+        {
+            return part == null ? "New artwork" : "Replace " + PatternLabel(part).ToLowerInvariant();
         }
 
         static string[] SpeciesList()
@@ -76,7 +106,7 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        void StartGuides(string[] species)
+        void StartGuides(string[] species, string part)
         {
             try
             {
@@ -87,12 +117,12 @@ namespace Sniccup.Wardrobe
                 AnimalCard("Exporting guides", AnimalGuides);
                 var progress = Text(fileCard, "", 0, 38, 527, 21);
                 Key(fileCard, "Cancel", 0, -111, 211, 29, rose, AnimalGuides);
-                writing = StartCoroutine(WriteAnimals(species, folder, progress));
+                writing = StartCoroutine(WriteAnimals(species, part, folder, progress));
             }
             catch (Exception ex) { packNote.text = ex.Message; }
         }
 
-        IEnumerator WriteAnimals(string[] names, string folder, TMPro.TMP_Text progress)
+        IEnumerator WriteAnimals(string[] names, string part, string folder, TMPro.TMP_Text progress)
         {
             int failed = 0;
             string message = "";
@@ -102,8 +132,7 @@ namespace Sniccup.Wardrobe
                 yield return null;
                 try
                 {
-                    var frames = ReadAnimalFrames(names[i]);
-                    ExportAnimal(names[i], folder, frames);
+                    ExportAnimal(names[i], part, folder, ReadAnimalFrames(names[i], part));
                 }
                 catch (Exception ex)
                 {
@@ -130,7 +159,7 @@ namespace Sniccup.Wardrobe
         // Use the same mesh and pivot as the preview. Atlas entries can be trimmed or rotated.
         static Color32[][] Masks(List<AnimalFrame> frames, GuideGrid grid)
         {
-            int w = grid.width, h = grid.height, layers = animalParts.Length;
+            int w = grid.width, h = grid.height, layers = frames[0].layers.Length;
             var result = new Color32[frames.Count][];
             if (frames.Any(f => !f.layers[0])) throw new IOException("Missing a body sprite on the title screen.");
             int batch = Math.Min(20, frames.Count);
@@ -194,9 +223,10 @@ namespace Sniccup.Wardrobe
                     for (int i = first; i < end; i++)
                     {
                         var cell = new Color32[w*h];
-                        for (int j = 0; j < layers; j++)
+                        for (int n = 0; n < layers; n++)
                         for (int y = 0; y < h; y++)
                         {
+                            int j = layers == socketOrder.Length ? socketOrder[n] : n;
                             int line = ((i-first)*h+y) * rt.width + j*w;
                             for (int x = 0; x < w; x++)
                                 if (pixels[line+x].a > 128) cell[y*w+x] = guideColors[j];
@@ -216,7 +246,7 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        static void ExportAnimal(string species, string folder, List<AnimalFrame> frames)
+        static void ExportAnimal(string species, string part, string folder, List<AnimalFrame> frames)
         {
             var grid = new GuideGrid(species, frames);
             var poses = Masks(frames, grid);
@@ -227,12 +257,13 @@ namespace Sniccup.Wardrobe
             var notes = new StringBuilder();
             notes.AppendLine(DisplaySpecies(species) + " - " + grid.cols + " columns, " + grid.rows + " rows. Each cell is " +
                 grid.width + " x " + grid.height + " pixels.");
+            if (part != null) notes.AppendLine("Choose Replace pattern > " + PatternLabel(part) + " in the editor. Draw in white and shade with gray.");
             notes.AppendLine("Draw on Artwork in Draw.aseprite. Hide Mannequin and export the full canvas as a new PNG at 100%.");
             notes.AppendLine("Use the same grid when importing your PNG. Leave any unused cells blank.");
             notes.AppendLine("Motion.aseprite shows the animations. Frames sharing a cell also share your artwork.");
             notes.AppendLine();
-            for (int i = 0; i < animalParts.Length; i++)
-                notes.AppendLine("#" + ColorUtility.ToHtmlStringRGB(guideColors[i]) + "  " + animalParts[i]);
+            for (int i = 0; i < frames[0].layers.Length; i++)
+                if (frames.Any(f => f.layers[i])) notes.AppendLine("#" + ColorUtility.ToHtmlStringRGB(guideColors[i]) + "  " + animalParts[i]);
             notes.AppendLine("\nMotion frame    Sheet cell    Duration    Animation    Body sprite");
             for (int i = 0; i < frames.Count; i++)
             {

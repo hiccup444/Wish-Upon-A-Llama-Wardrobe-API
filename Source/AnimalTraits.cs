@@ -36,6 +36,7 @@ namespace Sniccup.Wardrobe
         public string id = "", species = "", name = "", slot = "", rarity = "Common";
         public string texture = null, color = null, part = null, benchmark = null;
         public string[] colors;
+        public string replace, breed;
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool wholeCoat, varyColors;
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
@@ -107,16 +108,40 @@ namespace Sniccup.Wardrobe
             return copy;
         }
 
+        bool Lookup<T>(Dictionary<string, T> table, string pose, out T result)
+        {
+            if (table.TryGetValue(pose, out result)) return true;
+            if (replace == null) return false;
+            int split = pose.IndexOf('|');
+            string body = split < 0 ? pose : pose.Substring(0, split);
+            if (split >= 0 && table.TryGetValue(body, out result)) return true;
+
+            // Older fish sheets use the left idle pose for the portrait.
+            if (species != "Fish" || body != "Fish Forward-1.png") return false;
+            const string idle = "Fish Shadow (2)_0";
+            if (split >= 0)
+            {
+                string layer = replace == "body" ? idle : pose.Substring(split+1);
+                if (table.TryGetValue(idle + "|" + layer, out result)) return true;
+            }
+            return table.TryGetValue(idle, out result);
+        }
+
         internal Offset Shift(string body)
         {
             Offset shift;
-            return offsets != null && offsets.TryGetValue(body, out shift) ? shift : null;
+            return offsets != null && Lookup(offsets, body, out shift) ? shift : null;
+        }
+
+        internal bool ExplicitPose(string pose)
+        {
+            return frames != null && frames.ContainsKey(pose) || offsets != null && offsets.ContainsKey(pose);
         }
 
         internal int Cell(string body)
         {
             int cell;
-            return frames.TryGetValue(body, out cell) || frames.TryGetValue("*", out cell) ? cell : -1;
+            return Lookup(frames, body, out cell) || frames.TryGetValue("*", out cell) ? cell : -1;
         }
 
         internal static Color Hex(string s)
@@ -142,6 +167,8 @@ namespace Sniccup.Wardrobe
             foreach (float n in new[] { shop, wild, mutation, oneParent, bothParents, request })
                 if (!(n >= 0 && n <= 100)) throw new InvalidDataException("Use percentages from 0 to 100.");
 
+            if (replace != null) Patterns.Check(this);
+            else if (breed != null) throw new InvalidDataException("Choose a pattern before setting a breed.");
             if (varyColors && colors == null) throw new InvalidDataException("Color variations need a palette.");
             if ((loop != 0 || fps != 0) && (part != null || loop < 2 || loop > 64 || rows % loop != 0 || fps < 1 || fps > 24))
                 throw new InvalidDataException("Stack equal grids and choose 1 to 24 frames per second.");
@@ -163,7 +190,7 @@ namespace Sniccup.Wardrobe
                 slot = "color." + part;
                 return;
             }
-            Registration.CheckPackId(slot);
+            if (replace == null) Registration.CheckPackId(slot);
             if (slot.StartsWith("color.", StringComparison.Ordinal) || color != null || colors != null ||
                 string.IsNullOrEmpty(texture) || texture != Path.GetFileName(texture) || texture.IndexOf(':') >= 0 ||
                 !texture.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
@@ -171,8 +198,11 @@ namespace Sniccup.Wardrobe
             if (columns < 1 || rows < 1 || columns > 64 || rows > 64 || width < 1 || height < 1 ||
                 width > 256 || height > 256 || width * columns > 2048 || height * rows > 2048 ||
                 frames == null || frames.Count == 0) throw new InvalidDataException("Check the sprite grid and frames.");
+            int first = replace == null ? 0 : -1;
             foreach (int index in frames.Values)
-                if (index < 0 || index >= Cells) throw new InvalidDataException("Frame outside the sheet.");
+                if (index < first || index >= Cells) throw new InvalidDataException("Frame outside the sheet.");
+            if (replace != null && checkSheet && !AnimalPoses.HasArtwork(this))
+                throw new InvalidDataException("No matching poses for " + Patterns.Target(this) + ". Check Frames.txt.");
             if (x < -256 || x > 256 || y < -256 || y > 256) throw new InvalidDataException("Keep offsets within 256 pixels.");
             if (offsets != null)
                 foreach (var p in offsets.Values)
@@ -219,8 +249,9 @@ namespace Sniccup.Wardrobe
                 try
                 {
                     t.Setup(pack, folder);
-                    if (catalog.ContainsKey(t.key)) throw new InvalidDataException("Duplicate " + t.key);
-                    Add(t);
+                    Patterns.CheckId(t);
+                    if (t.replace != null) Patterns.Add(t);
+                    else Add(t);
                 }
                 catch (Exception e) { Plugin.Warn(pack.name + ": " + e.Message); }
             }

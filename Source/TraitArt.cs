@@ -87,6 +87,7 @@ namespace Sniccup.Wardrobe
                     pending.Add(layer);
                 }
             }
+            if (Patterns.Any) CoatColors.Replace(model, animal, false);
         }
 
         static bool Room()
@@ -188,6 +189,7 @@ namespace Sniccup.Wardrobe
                 }
             }
             ClearLayers(model, used);
+            if (Patterns.Any) CoatColors.Replace(model, a, true);
         }
 
         internal static void ClearLayers(GameObject model, int used = 0)

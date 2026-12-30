@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Sniccup.Wardrobe
 {
@@ -46,9 +47,21 @@ namespace Sniccup.Wardrobe
             saved = current;
         }
 
+        static readonly string[] stats = { "slot", "rarity", "value", "shop", "wild", "mutation", "oneParent", "bothParents", "request" };
+
+        string ManifestText(Formatting format)
+        {
+            if (!pack.traits.Any(t => t.replace != null)) return JsonConvert.SerializeObject(pack, format, settings);
+            var data = JObject.FromObject(pack, JsonSerializer.Create(settings));
+            foreach (JObject entry in data["traits"])
+                if (entry["replace"] != null)
+                    foreach (string field in stats) entry.Remove(field);
+            return data.ToString(format);
+        }
+
         internal void Mark()
         {
-            string next = JsonConvert.SerializeObject(pack, settings);
+            string next = ManifestText(Formatting.None);
             if (next == current) return;
             current = next;
             history.RemoveRange(cursor + 1, history.Count - cursor - 1);
@@ -106,12 +119,18 @@ namespace Sniccup.Wardrobe
         internal void Check(bool checkSheet = true)
         {
             var ids = new HashSet<string>();
+            var patterns = new List<Trait>();
             if (pack.traits.Length == 0) throw new IOException("Add a trait first.");
             foreach (var t in pack.traits)
             {
                 if (t == null || !ids.Add(t.id)) throw new IOException("Each trait needs its own ID.");
+                if (t.replace != null && t.texture == null) throw new IOException(t.name + " - choose a PNG first.");
                 try { t.Setup(pack, folder, true, checkSheet); }
                 catch (Exception ex) { throw new IOException(t.name + " - " + ex.Message.Replace(folder + Path.DirectorySeparatorChar, "")); }
+                if (t.replace == null) continue;
+                if (checkSheet && patterns.Any(p => Patterns.Overlap(t, p)))
+                    throw new IOException("Two entries replace " + Patterns.Target(t) + ". Keep one or choose different breeds.");
+                patterns.Add(t);
             }
         }
 
@@ -131,7 +150,7 @@ namespace Sniccup.Wardrobe
                 if (t.part == null && string.IsNullOrEmpty(t.texture))
                     throw new IOException("Choose a PNG for " + t.name + " before saving.");
             var encoding = new UTF8Encoding(false);
-            var text = JsonConvert.SerializeObject(pack, Formatting.Indented, settings) + Environment.NewLine;
+            var text = ManifestText(Formatting.Indented) + Environment.NewLine;
             if (encoding.GetByteCount(text) > Wardrobe.maxManifest) text = current;
             if (encoding.GetByteCount(text) > Wardrobe.maxManifest) throw new IOException("Pack exceeds 256 KiB. Split it into smaller packs.");
             Genes.Parse(text);
@@ -173,9 +192,12 @@ namespace Sniccup.Wardrobe
                 var pixels = texture.GetPixels32();
                 foreach (var t in file)
                 {
+                    // A transparent replacement clears the marking.
+                    if (t.replace != null) continue;
                     string[] names;
-                    if (!poses.TryGetValue(t.species, out names))
-                        poses[t.species] = names = Editor.Poses(t.species).Select(p => p.Body).Distinct().ToArray();
+                    string group = t.species;
+                    if (!poses.TryGetValue(group, out names))
+                        poses[group] = names = Editor.Poses(t.species, t.replace).Select(p => p.Body).Distinct().ToArray();
                     var cells = names.Select(t.Cell).Where(cell => cell >= 0).Distinct().ToArray();
                     if (cells.Length == 0)
                         throw new IOException(t.name + " - no matching poses. Check the body names in Frames.txt.");

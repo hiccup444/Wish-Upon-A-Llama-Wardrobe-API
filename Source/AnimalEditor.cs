@@ -97,41 +97,100 @@ namespace Sniccup.Wardrobe
             else Text(fileCard, animals.pack.name, 0, 98, 480, 21);
             var title = Field("Trait name", 40, "");
             string kind = adding ? trait.species : "Rabbit";
+            string part = "face", breed = null;
+            bool png = false, replace = false;
             Text(fileCard, "Animal", -190, 1, 165, 18);
-            Button choose = null;
+            Button choose = null, target = null, scope = null;
+            Action<string, string> change = (species, layer) => {
+                KeepBreed(species, layer, replace ? breed : null, b => {
+                    kind = species;
+                    part = layer;
+                    breed = b;
+                    Caption(choose).text = DisplaySpecies(kind);
+                    Caption(target).text = PatternLabel(part);
+                    Caption(scope).text = b ?? "Any breed";
+                });
+            };
             choose = Key(fileCard, DisplaySpecies(kind), 81, 1, 374, 28, cream,
-                () => PickSpecies(kind, s => { kind = s; Caption(choose).text = DisplaySpecies(s); }));
+                () => PickSpecies(kind, s => {
+                    if (s == kind) return;
+                    change(s, Wardrobe.GetPatternParts(s).Contains(part) ? part : "face");
+                }));
             Arrow(choose.transform, 171, 0, 0);
-            Text(fileCard, "Trait type", -190, -40, 165, 18);
-            bool png = false;
-            Button color = null, art = null;
-            color = Key(fileCard, "New color", -15, -40, 182, 28, gold, () => {
-                png = false; Paint(color, gold); Paint(art, cream);
-            });
-            art = Key(fileCard, "PNG artwork", 177, -40, 182, 28, cream, () => {
-                png = true; Paint(color, cream); Paint(art, gold);
-            });
-            Text(fileCard, "Choose a color for one body part, or add a new layer like horns.", 0, -81, 567, 17);
+            var tip = Text(fileCard, "", 0, -81, 595, 17);
+            var labelPart = Text(fileCard, "Pattern", -190, -81, 165, 18);
+            target = Key(fileCard, PatternLabel(part), -28, -81, 157, 28, cream, () =>
+                PickPattern(kind, part, -81, s => {
+                    if (s == part) return;
+                    change(kind, s);
+                }));
+            Arrow(target.transform, 63, 0, 0);
+            scope = Key(fileCard, "Any breed", 164, -81, 209, 28, cream, () =>
+                PickBreed(kind, part, breed, s => { breed = s; Caption(scope).text = s ?? "Any breed"; }), 16);
+            Arrow(scope.transform, 89, 0, 0);
+            Caption(scope).rectTransform.sizeDelta = new Vector2(175, 24);
+            Button color = null, art = null, swap = null;
+            Action<int> select = type => {
+                png = type == 1;
+                replace = type == 2;
+                Paint(color, type == 0 ? gold : cream);
+                Paint(art, png ? gold : cream);
+                Paint(swap, replace ? gold : cream);
+                tip.gameObject.SetActive(!replace);
+                tip.text = png ? "Add a new layer, like horns or wings." : "Add a color for one part or a palette for the whole coat.";
+                labelPart.gameObject.SetActive(replace);
+                target.gameObject.SetActive(replace);
+                scope.gameObject.SetActive(replace);
+            };
+            color = Key(fileCard, "New color", -184, -40, 171, 28, gold, () => select(0));
+            art = Key(fileCard, "PNG artwork", 0, -40, 177, 28, cream, () => select(1));
+            swap = Key(fileCard, "Replace pattern", 184, -40, 171, 28, cream, () => select(2));
+            select(0);
             Key(fileCard, "Cancel", -141, -131, 247, 29, rose, back);
             Key(fileCard, adding ? "Add trait" : "Create pack", 141, -131, 247, 29, gold, () => {
                 try
                 {
                     string label = title.text.Trim();
+                    if (replace && label.Length == 0) label = DisplaySpecies(kind) + " " + PatternLabel(part);
                     if (!Genes.Label(label) || !adding && !Genes.Label(name.text.Trim()))
                         throw new IOException("Use 1 to 36 characters for each name.");
                     var project = adding ? animals : new AnimalFiles(name.text.Trim(), id.text.Trim());
-                    string key = Slug(label);
-                    for (int n = 2; project.pack.traits.Any(t => t.id == key); n++) key = Slug(label) + "-" + n;
-                    var entry = new Trait { id = key, name = label, species = kind, value = 10, shop = 1, wild = 1,
-                        request = 1, slot = png ? key : "color.body", part = png ? null : "body", color = png ? null : "#C59BE0" };
-                    project.pack.traits = project.pack.traits.Concat(new[] { entry }).ToArray();
-                    animals = project;
-                    animals.Mark();
-                    StartTrait(project.pack.traits.Length - 1);
+                    var entry = new Trait { name = label, species = kind };
+                    if (replace)
+                    {
+                        entry.replace = part;
+                        entry.breed = breed;
+                    }
+                    else if (!png)
+                    {
+                        entry.part = "body";
+                        entry.color = "#C59BE0";
+                    }
+                    AddTrait(project, entry);
                 }
                 catch (Exception e) { packNote.text = e.Message; }
             });
             packNote.text = adding ? "Save the pack when you're done." : "Your pack will be saved in Documents / Wardrobe Packs.";
+        }
+
+        void AddTrait(AnimalFiles project, Trait entry)
+        {
+            var others = project.pack.traits;
+            string id = Slug(entry.name);
+            entry.id = id;
+            for (int n = 2; others.Any(t => t.id == entry.id); n++) entry.id = id + "-" + n;
+            if (entry.replace == null)
+            {
+                entry.slot = entry.part == null ? entry.id : "color.body";
+                entry.value = 10;
+                entry.shop = entry.wild = entry.request = 1;
+            }
+            else if (others.Any(t => Patterns.Overlap(t, entry)))
+                throw new IOException("This pack already replaces " + Patterns.Target(entry) + ".");
+            project.pack.traits = others.Concat(new[] { entry }).ToArray();
+            animals = project;
+            animals.Mark();
+            StartTrait(others.Length);
         }
 
         static string DisplaySpecies(string s) { return s == "GuineaPig" ? "Guinea Pig" : s; }
@@ -144,7 +203,9 @@ namespace Sniccup.Wardrobe
             shadeIndex = colorVariant = 0;
             animalTab = 0;
             animalPose = "Idle";
-            facing = "Front";
+            facing = trait.replace == null || trait.replace == "face" || trait.replace == "eyes" ? "Front" : "Left";
+            sampleColor = 0;
+            showOriginal = false;
             animalZoom = 1;
             animalPan = Vector2.zero;
             frameOnly = false;
@@ -162,23 +223,27 @@ namespace Sniccup.Wardrobe
             animalRedo = Key(fileCard, "Redo", -158, 171, 58, 24, cream, () => AnimalHistory(1));
             animalTitle = Text(fileCard, "", 22, 171, 235, 21);
             animalSave = Key(fileCard, "Save pack", 220, 171, 115, 24, gold, () => SaveAnimals(false));
-            var select = animalSelect = Key(fileCard, trait.name, -199, 123, 234, 28, cream, () => AnimalList(0));
+            var select = animalSelect = Key(fileCard, TraitLabel(trait), -199, 123, 234, 28, cream, () => AnimalList(animalIndex / 7));
             Caption(select).rectTransform.sizeDelta = new Vector2(199, 24);
             Arrow(select.transform, 104, 0, 0);
             Key(fileCard, "+ Add", -44, 123, 64, 28, rose, () => NewAnimal(true));
-            string[] tabs = { trait.part == null ? "Artwork" : "Color", "Details", "Chances" };
+            var tabs = trait.replace == null ? new[] { trait.part == null ? "Artwork" : "Color", "Details", "Chances" } :
+                new[] { "Artwork", "Pattern" };
+            if (trait.replace != null) ComparePattern();
             for (int i = 0; i < tabs.Length; i++)
             {
                 int n = i;
-                Key(fileCard, tabs[i], 59 + 104*i, 123, 98, 28, n == animalTab ? gold : paper,
+                Key(fileCard, tabs[i], (trait.replace == null ? 59 : 55) + 104*i, 123, trait.replace == null ? 98 : 96, 28, n == animalTab ? gold : paper,
                     () => { animalTab = n; AnimalDesk(); });
             }
             Fill(fileCard, -1, -23, 2, 278, 0xd9947f);
             AnimalStage();
             if (animalTab == 0)
             {
-                if (trait.part == null) ArtTab(); else ColorTab();
+                if (trait.replace != null && showOriginal) PatternInfo();
+                else if (trait.part == null) ArtTab(); else ColorTab();
             }
+            else if (trait.replace != null) PatternTab();
             else if (animalTab == 1) AnimalDetails();
             else Chances();
             DrawAnimal();
@@ -193,9 +258,12 @@ namespace Sniccup.Wardrobe
             animalUndo.interactable = animals.CanMove(-1);
             animalRedo.interactable = animals.CanMove(1);
             animalSave.interactable = animals.Dirty;
-            packNote.text = trait.part == null && trait.texture == null ? "Choose a PNG for this trait before saving." :
+            packNote.text = trait.replace != null && showOriginal ? "Viewing the original pattern. Choose Show edit to continue adjusting it." :
+                trait.replace != null && trait.texture == null ? "Replacing " + Patterns.Target(trait) + ". Choose a grayscale PNG." :
+                trait.part == null && trait.texture == null ? "Choose a PNG for this trait before saving." :
                 animals.Dirty ? "Unsaved changes   /   Ctrl + S to save" :
                 trait.loop > 0 ? "Click the Pose or Art arrows. Space plays both." :
+                animalTab == 0 && trait.replace != null ? "Choose a pose to check the marking. Space plays or pauses the preview." :
                 animalTab == 0 && trait.texture != null ? "Arrow keys move the artwork. Space plays or pauses the preview." :
                 "File  >  Open folder to find your pack.";
         }
@@ -212,6 +280,7 @@ namespace Sniccup.Wardrobe
             if (pendingColor) AnimalChange();
             if (!animals.CanMove(delta)) return;
             string id = trait.id;
+            string part = trait.replace;
             animals.Move(delta);
             int i = Array.FindIndex(animals.pack.traits, t => t.id == id);
             if (i < 0) StartTrait(Math.Min(animalIndex, animals.pack.traits.Length - 1));
@@ -219,9 +288,15 @@ namespace Sniccup.Wardrobe
             {
                 animalIndex = i;
                 shadeIndex = colorVariant = 0;
-                ReleaseAnimalSheet();
+                showOriginal = false;
+                if (part != trait.replace) LoadAnimalFrames(); else ReleaseAnimalSheet();
                 AnimalDesk();
             }
+        }
+
+        static string TraitLabel(Trait t)
+        {
+            return t.breed == null ? t.name : t.name + " (" + t.breed + ")";
         }
 
         void AnimalList(int page)
@@ -232,7 +307,8 @@ namespace Sniccup.Wardrobe
             {
                 int n = i;
                 var t = all[n];
-                Key(fileCard, t.name + "   /   " + DisplaySpecies(t.species) + "   /   " + (t.part ?? "PNG"),
+                string target = t.replace == null ? t.part ?? "PNG" : PatternLabel(t.replace) + "   /   " + (t.breed ?? "Any breed");
+                Key(fileCard, t.name + "   /   " + DisplaySpecies(t.species) + "   /   " + target,
                     0, 116 - 35*(i%7), 514, 29, n == animalIndex ? gold : cream, () => StartTrait(n));
             }
             if (page > 0) Key(fileCard, "Previous", -170, -140, 144, 27, rose, () => AnimalList(page-1));
@@ -259,8 +335,10 @@ namespace Sniccup.Wardrobe
 
         void RemoveAnimal()
         {
-            AnimalCard("Remove " + trait.name + "?", AnimalDesk);
-            Text(fileCard, "The PNG stays in the folder. Saves that use this trait will lose it.", 0, 30, 585, 18);
+            AnimalCard("Remove " + TraitLabel(trait) + "?", AnimalDesk);
+            string note = trait.replace != null ? "The original pattern returns. Your PNG stays in the folder." :
+                "The PNG stays in the folder. Saves that use this trait will lose it.";
+            Text(fileCard, note, 0, 30, 585, 18);
             Key(fileCard, "Cancel", -130, -92, 232, 28, cream, AnimalDesk);
             Key(fileCard, "Remove", 130, -92, 232, 28, rose, () => {
                 animals.pack.traits = animals.pack.traits.Where((t,i) => i != animalIndex).ToArray();
@@ -337,7 +415,7 @@ namespace Sniccup.Wardrobe
                 if (trait.loop > 0 && (k.shiftKey.isPressed || sequence.Length == 1)) StepArt(by);
                 else StepAnimal(by);
             }
-            else if (animalTab == 0 && trait.texture != null)
+            else if (animalTab == 0 && trait.texture != null && !showOriginal)
             {
                 if (k.leftArrowKey.wasPressedThisFrame) MoveAnimal(-1,0);
                 else if (k.rightArrowKey.wasPressedThisFrame) MoveAnimal(1,0);
@@ -346,7 +424,7 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        void AnimalDetails()
+        void TraitName()
         {
             Label(fileCard, "Trait name", 14, 78, 100, 17);
             var label = Input("Trait name", trait.name, 213, 78, 204, 36);
@@ -354,8 +432,13 @@ namespace Sniccup.Wardrobe
                 if (!Genes.Label(s)) { label.text = trait.name; packNote.text = "Enter a name for your trait."; return; }
                 trait.name = s.Trim();
                 AnimalChange();
-                Caption(animalSelect).text = trait.name;
+                Caption(animalSelect).text = TraitLabel(trait);
             });
+        }
+
+        void AnimalDetails()
+        {
+            TraitName();
             Label(fileCard, "Rarity", 14, 39, 98, 17);
             string[] rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mystical" };
             Key(fileCard, trait.rarity, 213, 39, 204, 27, cream,

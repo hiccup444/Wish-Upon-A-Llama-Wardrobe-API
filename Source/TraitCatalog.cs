@@ -56,16 +56,27 @@ namespace Sniccup.Wardrobe
                         throw new InvalidDataException("Missing artwork folder for " + item.id + ".");
                     var t = item.Copy();
                     t.Setup(pack, folder);
-                    if (!ids.Add(t.key) || Genes.catalog.ContainsKey(t.key))
-                        throw new InvalidDataException("Duplicate " + t.key);
+                    if (!ids.Add(t.key)) throw new InvalidDataException("Duplicate " + t.key);
+                    Patterns.CheckId(t);
                     pending.Add(t);
                 }
 
                 // don't register half a pack
-                AnimalHooks.Enable();
-                TraitOdds.Clear();
-                foreach (var t in pending) Genes.Add(t);
-                return true;
+                if (pending.Exists(t => t.replace == null))
+                {
+                    AnimalHooks.Enable();
+                    TraitOdds.Clear();
+                }
+                else AnimalHooks.EnableArt();
+                foreach (var t in pending)
+                {
+                    if (t.replace != null) Patterns.Add(t);
+                    else Genes.Add(t);
+                }
+                foreach (var t in pending)
+                    if (t.replace == null || Patterns.Find(t.key) == t) return true;
+                error = "No active patterns in this pack. Check the log for conflicts or invalid artwork.";
+                return false;
             }
             catch (Exception ex) { error = ex.Message; return false; }
             finally { SheetFile.FinishScan(); }
@@ -96,6 +107,7 @@ namespace Sniccup.Wardrobe
             string prefix = id + "/";
             foreach (var t in Genes.catalog.Values)
                 if (t.key.StartsWith(prefix, StringComparison.Ordinal)) list.Add(t.Copy());
+            Patterns.Collect(prefix, list);
             if (list.Count == 0) return null;
             list.Sort((a, b) => StringComparer.Ordinal.Compare(a.id, b.id));
             return new AnimalPack { id = id, name = list[0].packName, traits = list.ToArray() };

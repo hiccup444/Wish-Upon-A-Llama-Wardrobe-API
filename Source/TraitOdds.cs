@@ -49,7 +49,7 @@ namespace Sniccup.Wardrobe
             foreach (var t in Genes.catalog.Values)
                 if (t.species == selected.species && !t.key.StartsWith(prefix, StringComparison.Ordinal)) list.Add(t);
             foreach (var t in pack.traits)
-                if (t.species == selected.species) list.Add(t);
+                if (t.replace == null && t.species == selected.species) list.Add(t);
             return new TraitOdds(list, true);
         }
 

@@ -230,6 +230,7 @@ namespace Sniccup.Wardrobe
             {
                 yield return wait;
                 TrimIcons();
+                Patterns.Trim();
                 var list = TexturePool.loaded;
                 for (int i = list.Count - 1; i >= 0; i--)
                 {

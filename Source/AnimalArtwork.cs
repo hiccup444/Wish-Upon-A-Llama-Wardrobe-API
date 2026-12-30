@@ -13,11 +13,15 @@ namespace Sniccup.Wardrobe
         Texture2D animalTexture;
         readonly Dictionary<int,Sprite> animalCells = new Dictionary<int,Sprite>();
         TMP_Text cellLabel, shiftLabel, poseLabel;
+        readonly Button[] cellButtons = new Button[3];
+        readonly Button[] moveButtons = new Button[6];
         int sheetPage = -1;
         bool frameOnly;
 
         void ReleaseAnimalSheet()
         {
+            ClearPatternPreview();
+            thumbnails = null;
             foreach (var cell in animalCells.Values) Destroy(cell);
             animalCells.Clear();
             if (animalTexture) Destroy(animalTexture);
@@ -29,9 +33,10 @@ namespace Sniccup.Wardrobe
             if (trait.texture == null) return;
             try
             {
-                var texture = animals.Sheet(trait).Decode(false);
+                var texture = animals.Sheet(trait).Decode(trait.replace != null);
                 ReleaseAnimalSheet();
                 animalTexture = texture;
+                if (compareArt) compareArt.interactable = true;
                 if (sheetPage >= 0) { CellPage(sheetPage); return; }
                 DrawAnimal();
             }
@@ -47,20 +52,26 @@ namespace Sniccup.Wardrobe
 
         void DrawAnimalArt(string body, float unit)
         {
-            var img = animalLayers[7];
+            var img = animalLayers[animalParts.Length];
             img.enabled = false;
             if (trait.part != null || trait.texture == null) return;
             int index = trait.Cell(body);
             var point = trait.Shift(body);
             int x = point == null ? 0 : point.x, y = point == null ? 0 : point.y;
-            if (animalTab == 0 && cellLabel)
+            if (animalTab == 0 && cellLabel && !showOriginal)
             {
-                int uses = poseUses[body];
-                poseLabel.text = uses > 1 ? "This pose is shared by " + uses + " frames" : "Select a cell for this pose";
-                cellLabel.text = index < 0 ? "Hidden" : "Cell " + (index + 1) + " / " + (trait.Cells);
+                bool visible = HasLayer(CurrentAnimal);
+                int uses;
+                if (!poseUses.TryGetValue(body, out uses)) uses = 1;
+                poseLabel.text = !visible ? PatternLabel(trait.replace) + " hidden in this view" :
+                    uses > 1 ? "This pose is shared by " + uses + " frames" : "Select a cell for this pose";
+                cellLabel.text = !visible ? "Hidden" : index < 0 ? (trait.replace == null ? "Hidden" : "Original") :
+                    "Cell " + (index + 1) + " / " + trait.Cells;
+                foreach (var b in cellButtons) b.interactable = visible;
+                foreach (var b in moveButtons) b.interactable = visible && (trait.replace == null || index >= 0);
                 shiftLabel.text = "X   " + (frameOnly ? x : trait.x) + "       Y   " + (frameOnly ? y : trait.y);
             }
-            if (!animalTexture || index < 0) return;
+            if (trait.replace != null || !animalTexture || index < 0) return;
             index += artStep * trait.Cells;
             Sprite sprite;
             if (!animalCells.TryGetValue(index, out sprite))
@@ -76,18 +87,25 @@ namespace Sniccup.Wardrobe
             img.rectTransform.anchoredPosition = animalPan + new Vector2(x + trait.x, y + trait.y) * unit;
         }
 
+        bool HasLayer(AnimalFrame frame)
+        {
+            return trait.replace == null || frame.layers[Array.IndexOf(animalParts, trait.replace)];
+        }
+
         void MoveAnimal(int dx, int dy)
         {
+            if (trait.replace != null && (!HasLayer(CurrentAnimal) || trait.Cell(CurrentAnimal.Key(trait)) < 0)) return;
             if (frameOnly)
             {
                 PauseAnimal();
-                string body = CurrentAnimal.Body;
+                string body = CurrentAnimal.Key(trait);
                 if (trait.offsets == null) trait.offsets = new Dictionary<string,Offset>();
-                var p = trait.Shift(body) ?? new Offset();
+                var was = trait.Shift(body);
+                var p = was == null ? new Offset() : new Offset { x = was.x, y = was.y };
                 p.x = Mathf.Clamp(p.x + dx, -256, 256);
                 p.y = Mathf.Clamp(p.y + dy, -256, 256);
-                if (p.x == 0 && p.y == 0) trait.offsets.Remove(body);
-                else trait.offsets[body] = p;
+                trait.offsets.Remove(body);
+                if (p.x != 0 || p.y != 0 || trait.Shift(body) != null) trait.offsets[body] = p;
             }
             else
             {
@@ -102,26 +120,28 @@ namespace Sniccup.Wardrobe
         {
             PauseAnimal();
             int count = trait.Cells;
-            SetCell((trait.Cell(CurrentAnimal.Body) + 1 + step + count+1) % (count+1) - 1);
+            SetCell((trait.Cell(CurrentAnimal.Key(trait)) + 1 + step + count+1) % (count+1) - 1);
         }
 
         void SetCell(int cell)
         {
-            string body = CurrentAnimal.Body;
+            string body = CurrentAnimal.Key(trait);
             if (cell < 0)
             {
-                if (!animalFrames.Any(f => f.Body != body && trait.Cell(f.Body) >= 0))
+                if (!animalFrames.Any(f => HasLayer(f) && f.Key(trait) != body && trait.Cell(f.Key(trait)) >= 0))
                 {
-                    packNote.text = "Keep at least one pose visible.";
+                    packNote.text = trait.replace == null ? "Keep at least one pose visible." : "Keep at least one replacement pose.";
                     return;
                 }
-                if (trait.frames.ContainsKey("*"))
+                if (trait.replace == null && trait.frames.ContainsKey("*"))
                 {
                     foreach (var frame in animalFrames)
                         if (!trait.frames.ContainsKey(frame.Body)) trait.frames[frame.Body] = trait.frames["*"];
                     trait.frames.Remove("*");
                 }
                 trait.frames.Remove(body);
+                // Keep an explicit exception when a shared body or * would take over.
+                if (trait.replace != null && trait.Cell(CurrentAnimal.Key(trait)) >= 0) trait.frames[body] = -1;
             }
             else trait.frames[body] = cell;
             AnimalChange();
@@ -132,12 +152,12 @@ namespace Sniccup.Wardrobe
         {
             PauseAnimal();
             if (!animalTexture) RefreshAnimalPng();
-            if (animalTexture) CellPage(Math.Max(0, trait.Cell(CurrentAnimal.Body)) / 32);
+            if (animalTexture) CellPage(Math.Max(0, trait.Cell(CurrentAnimal.Key(trait))) / 32);
         }
 
         void CellPage(int page)
         {
-            int selected = trait.Cell(CurrentAnimal.Body);
+            int selected = trait.Cell(CurrentAnimal.Key(trait));
             int total = trait.Cells;
             AnimalCard("Choose artwork for " + facing + " / " + animalPose + " " + (animalFrame + 1), AnimalDesk);
             sheetPage = page;
@@ -151,23 +171,31 @@ namespace Sniccup.Wardrobe
                 var cell = Key(fileCard, (n+1).ToString(), x, y, 69, 56, selected == i ? gold : paper,
                     () => { SetCell(n); AnimalDesk(); }, 13);
                 Caption(cell).rectTransform.anchoredPosition = new Vector2(0,-19);
-                float scale = Mathf.Min(63f / trait.width, 38f / trait.height);
-                var art = Box(cell.transform, "Cell", 0, 6, trait.width * scale, trait.height * scale)
+                if (trait.replace != null) Fill(cell.transform, 0, 6, 63, 38, 0x684250);
+                var rect = Thumbnail(i + artStep * trait.Cells);
+                if (rect.width == 0)
+                {
+                    Text(cell.transform, "Blank", 0, 6, 60, 14).color = Colour(0xffdfcf);
+                    continue;
+                }
+                float scale = Mathf.Min(63 / rect.width, 38 / rect.height);
+                if (trait.replace != null) scale = Mathf.Min(4, scale * .9f);
+                var art = Box(cell.transform, "Cell", 0, 6, rect.width * scale, rect.height * scale)
                     .gameObject.AddComponent<RawImage>();
                 art.texture = animalTexture;
-                int index = i + artStep * trait.Cells;
-                art.uvRect = new Rect((float)(index % trait.columns)/trait.columns,
-                    (float)(trait.rows-1-index/trait.columns)/trait.rows, 1f/trait.columns, 1f/trait.rows);
+                art.uvRect = new Rect(rect.x/animalTexture.width, rect.y/animalTexture.height,
+                    rect.width/animalTexture.width, rect.height/animalTexture.height);
                 art.raycastTarget = false;
             }
             if (page > 0) Key(fileCard, "Previous", -236, -136, 122, 26, cream, () => CellPage(page-1));
             if (total > (page+1)*32) Key(fileCard, "Next", 236, -136, 122, 26, cream, () => CellPage(page+1));
-            Key(fileCard, "Hide on this pose", -82, -136, 158, 26, rose, () => {
+            Key(fileCard, trait.replace == null ? "Hide on this pose" : "Use original", -82, -136, 158, 26, rose, () => {
                 SetCell(-1);
-                if (trait.Cell(CurrentAnimal.Body) < 0) AnimalDesk();
+                if (trait.Cell(CurrentAnimal.Key(trait)) < 0) AnimalDesk();
             });
             Key(fileCard, "Cancel", 82, -136, 144, 26, cream, AnimalDesk);
             packNote.text = trait.loop > 0 ? "Art " + (artStep+1) + " / " + trait.loop + "   Changes apply to every grid for this pose." :
+                trait.replace != null ? "Blank cells hide the pattern. Use original restores the game's artwork." :
                 "Poses that share this body sprite use the same artwork and offset.";
         }
 
@@ -178,8 +206,13 @@ namespace Sniccup.Wardrobe
             {
                 Text(fileCard, "Add your artwork", 163, 53, 301, 20);
                 var body = CurrentAnimal.layers[0];
-                if (body) Text(fileCard, "Body size   " + body.rect.width + " x " + body.rect.height + " pixels", 163, 17, 305, 17);
-                Text(fileCard, "Use one image or a sheet of frames.", 163, -12, 306, 16);
+                if (trait.replace != null)
+                {
+                    var grid = new GuideGrid(trait.species, animalFrames);
+                    Text(fileCard, "Guide   " + grid.cols + " x " + grid.rows + " cells,   " + grid.width + " x " + grid.height + " px", 163, 17, 305, 17);
+                }
+                else if (body) Text(fileCard, "Body size   " + body.rect.width + " x " + body.rect.height + " pixels", 163, 17, 305, 17);
+                Text(fileCard, trait.replace == null ? "Use one image or a sheet of frames." : "Draw in white on a transparent layer.", 163, -12, 306, 16);
                 Key(fileCard, "Choose PNG", 163, -58, 249, 31, gold, ChooseAnimalPng);
                 Key(fileCard, "Export guides", 163, -102, 249, 29, cream, AnimalGuides);
                 return;
@@ -188,17 +221,18 @@ namespace Sniccup.Wardrobe
             Key(fileCard, "Change PNG", 84, 57, 144, 25, cream, ChooseAnimalPng);
             Key(fileCard, "Sheet layout", 242, 57, 144, 25, cream, () => AnimalGrid(animals.Source(trait.texture)));
             poseLabel = Text(fileCard, "Select a cell for this pose", 164, 24, 304, 15);
-            Key(fileCard, "<", 41, -3, 54, 25, cream, () => AssignCell(-1));
-            cellLabel = Caption(Key(fileCard, "Choose cell", 164, -3, 174, 25, cream, PickCell));
-            Key(fileCard, ">", 286, -3, 54, 25, cream, () => AssignCell(1));
+            cellButtons[0] = Key(fileCard, "<", 41, -3, 54, 25, cream, () => AssignCell(-1));
+            cellButtons[1] = Key(fileCard, "Choose cell", 164, -3, 174, 25, cream, PickCell);
+            cellButtons[2] = Key(fileCard, ">", 286, -3, 54, 25, cream, () => AssignCell(1));
+            cellLabel = Caption(cellButtons[1]);
             Text(fileCard, "Move artwork", 164, -35, 300, 16);
-            Key(fileCard, "All poses", 85, -61, 145, 25, frameOnly ? cream : gold, () => { frameOnly = false; AnimalDesk(); });
-            Key(fileCard, "This pose", 242, -61, 145, 25, frameOnly ? gold : cream, () => { frameOnly = true; AnimalDesk(); });
+            moveButtons[0] = Key(fileCard, "All poses", 85, -61, 145, 25, frameOnly ? cream : gold, () => { frameOnly = false; AnimalDesk(); });
+            moveButtons[1] = Key(fileCard, "This pose", 242, -61, 145, 25, frameOnly ? gold : cream, () => { frameOnly = true; AnimalDesk(); });
             shiftLabel = Text(fileCard, "", 164, -94, 291, 17);
-            Key(fileCard, "X -", 46, -127, 66, 27, rose, () => MoveAnimal(-1,0));
-            Key(fileCard, "X +", 124, -127, 66, 27, rose, () => MoveAnimal(1,0));
-            Key(fileCard, "Y -", 202, -127, 66, 27, rose, () => MoveAnimal(0,-1));
-            Key(fileCard, "Y +", 280, -127, 66, 27, rose, () => MoveAnimal(0,1));
+            moveButtons[2] = Key(fileCard, "X -", 46, -127, 66, 27, rose, () => MoveAnimal(-1,0));
+            moveButtons[3] = Key(fileCard, "X +", 124, -127, 66, 27, rose, () => MoveAnimal(1,0));
+            moveButtons[4] = Key(fileCard, "Y -", 202, -127, 66, 27, rose, () => MoveAnimal(0,-1));
+            moveButtons[5] = Key(fileCard, "Y +", 280, -127, 66, 27, rose, () => MoveAnimal(0,1));
         }
 
         void ChooseAnimalPng()
@@ -227,14 +261,22 @@ namespace Sniccup.Wardrobe
             int rows = same ? trait.rows : w % bw == 0 && h % bh == 0 ? h / bh : 1;
             var grid = new GuideGrid(trait.species, animalFrames);
             int blockHeight = trait.height * (trait.rows / Math.Max(1, trait.loop));
-            if (!same && trait.texture != null && (trait.Cells > 1 || trait.loop > 0) &&
+            bool guideWidth = w == grid.width * grid.cols;
+            if (!same && trait.replace != null && guideWidth && h % grid.height == 0 &&
+                (h <= grid.height * grid.rows || h % (grid.height * grid.rows) == 0))
+            {
+                cols = grid.cols;
+                rows = h / grid.height;
+                steps = Math.Max(1, rows / grid.rows);
+            }
+            else if (!same && trait.texture != null && (trait.Cells > 1 || trait.loop > 0) &&
                 w == trait.width * trait.columns && h % blockHeight == 0)
             {
                 cols = trait.columns;
                 rows = h / trait.height;
                 steps = h / blockHeight;
             }
-            else if (!same && w == grid.width * grid.cols && h % (grid.height * grid.rows) == 0)
+            else if (!same && guideWidth && h % (grid.height * grid.rows) == 0)
             {
                 cols = grid.cols;
                 steps = h / (grid.height * grid.rows);
@@ -283,7 +325,7 @@ namespace Sniccup.Wardrobe
                         packNote.text = "Some cells won't fit. Resetting replaces your pose assignments, including hidden poses.";
                         return;
                     }
-                    var next = SheetFile.Open(png, new Cosmetic { width = w/c, height = h/r }, c, r, true).Decode(false);
+                    var next = SheetFile.Open(png, new Cosmetic { width = w/c, height = h/r }, c, r, true).Decode(trait.replace != null);
                     string name;
                     try { name = animals.Import(png); }
                     catch { Destroy(next); throw; }
@@ -316,7 +358,8 @@ namespace Sniccup.Wardrobe
             var map = new Dictionary<string,int>();
             if (count == 1) { map["*"] = 0; return map; }
             var used = new HashSet<int>();
-            foreach (var f in frames.OrderBy(f => f.action == "Rest"))
+            // Keep the sleep cells where they were before we added portraits.
+            foreach (var f in frames.OrderBy(f => f.action == "Portrait" ? 2 : f.action == "Rest" ? 1 : 0))
             {
                 if (map.ContainsKey(f.Body)) continue;
                 if (count == 4)
@@ -325,10 +368,14 @@ namespace Sniccup.Wardrobe
                     continue;
                 }
                 int n;
-                if (!int.TryParse(f.Body.Substring(f.Body.LastIndexOf('_')+1), out n) || n < 0 || n >= count || used.Contains(n))
-                    n = Enumerable.Range(0,count).FirstOrDefault(i => !used.Contains(i));
                 if (species == "Rabbit" && f.action == "Rest" && count >= 26)
-                    n = f.Body.EndsWith("_0") ? 24 : 25;
+                    n = f.names[0].EndsWith("_0") ? 24 : 25;
+                else if (!int.TryParse(f.names[0].Substring(f.names[0].LastIndexOf('_')+1), out n)) n = -1;
+                if (n < 0 || n >= count || used.Contains(n))
+                {
+                    if (used.Count == count && f.layers.Length == animalParts.Length) continue;
+                    n = Enumerable.Range(0,count).FirstOrDefault(i => !used.Contains(i));
+                }
                 map[f.Body] = n;
                 used.Add(n);
             }

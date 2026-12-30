@@ -1,10 +1,30 @@
 # Make an animal pack
 
-Try a [coat color](#make-a-new-color) or [draw antlers](#draw-antlers). Both use the same [chances](#chances) and [export steps](#save-and-share).
+[Replace a marking](#replace-a-pattern), [add a coat color](#make-a-new-color) or [draw antlers](#draw-antlers).
 
-Select **Wardrobe Editor** on the title screen. Use **Open a pack** to try either example in this kit. Select its `animals.json` in the file picker. For your own design, start with **Create animal pack** and give it a unique name. Keep the pack and trait IDs once you've shared it. Players' saves use those IDs.
+Select **Wardrobe Editor** on the title screen. Use **Open a pack** to try an example in this kit. Select its `animals.json` in the file picker. For your own design, start with **Create animal pack** and give it a unique name. Keep the pack and trait IDs once you've shared it. Players' saves use those IDs.
 
 ![Naming a pack and choosing a species and trait type](Images/Create.png)
+
+## Replace a pattern
+
+[Horse Blaze](Horse%20Blaze/animals.json) replaces the horse's face marking. The blaze uses the horse's existing face color.
+
+1. Select **Create animal pack**, name the pack and choose **Horse**. Select **Replace pattern > Face**. Leave **Any breed** selected to use it on every horse with a visible face marking.
+2. Select **Create pack > Export guides > Export selected**. Open `Draw.aseprite`. Use the face guide for this step. The horse has 43 face poses and 39 body poses.
+3. Draw just the marking in white on **Artwork**. Use gray for shading. Hide **Mannequin** and export the whole sheet as a transparent PNG at 100%.
+4. Select **Choose PNG**. For this guide, use **8 columns** and **6 rows** of 64 x 48 pixels. Select **Apply layout**.
+5. In **Pattern**, try the color swatches and **Show original**. The swatches only affect the preview. **Show edit** takes you back to your drawing.
+6. Turn the horse and play each animation. Pick **Portrait** from the animation list to check the animal menu. Use **This pose** to move one drawing. To keep the game's marking on a pose, click its cell number and choose **Use original**. Assigning a blank cell hides it.
+7. **Save pack**, then **File > Export ZIP**. Players need Wardrobe API 2.4.0 or later.
+
+![Horse Blaze in the pattern editor](Images/Pattern.png)
+
+You can also start from **Animal guides > Horse > Replace face** on the editor's home screen.
+
+A replacement changes the drawing on existing and new animals. It doesn't change the breed, value, breeding chances or adoption requests. Removing the pack brings the original drawing back. In co-op, players need the same artwork installed to see the same marking.
+
+If two packs replace the same marking, both replacements are disabled. Check `BepInEx/LogOutput.log` for both pack IDs and folder names. A face for **Any breed** conflicts with a face for **Dutch** on the same species. Separate faces for **Dutch** and **Masked** can both load.
 
 ## Make a new color
 
@@ -88,11 +108,9 @@ Once you've shared a color, keep it on the same body part. Moving it to another 
 
 - Select **+ Add** for another trait. Select the trait name to switch. Use **Ctrl+Z** and **Ctrl+Y** to undo and redo.
 - Press **Ctrl+S** to save. New packs go in `Documents/Wardrobe Packs`. Select **File > Open folder**. Edit the PNG in this folder after the first save. Switch back from Aseprite to refresh it.
-- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack. Blended colors and stacked animations require 2.3.0 or later.
+- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack. Blended colors and stacked animations require 2.3.0 or later. Pattern replacements require 2.4.0 or later.
 - To test, close the game, extract the ZIP beside `Wish Upon A Llama.exe` and restart. Export and reinstall after changes. Editing your working copy leaves the installed copy alone.
 
 ![Rabbit wearing the finished antlers in game](Images/Jackalope.png)
 
-Open the breed filter and select **Find trait** to search the current animal list. On game version 1.0.2 you can select one trait at a time. On 1.0.3 you can select multiple traits and breeds. **Clear breed filter** removes all of those selections.
-
-Check **Trait Analysis** for the price breakdown. For a quick test, set a trait's Wild or Shop chance to 100% and check a newly generated animal. Restore your intended chances and export again before sharing.
+Open the breed filter and select **Find trait** to search the current animal list. Check **Trait Analysis** for the price breakdown. For a quick test with a new trait, set its Wild or Shop chance to 100% and check a newly generated animal. Restore your intended chances and export again before sharing.

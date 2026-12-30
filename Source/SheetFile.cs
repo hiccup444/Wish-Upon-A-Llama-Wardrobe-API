@@ -10,6 +10,7 @@ namespace Sniccup.Wardrobe
         static readonly Dictionary<string, SheetFile> scanned =
             new Dictionary<string, SheetFile>(StringComparer.OrdinalIgnoreCase);
         readonly string path;
+        internal string FolderName { get { return Path.GetFileName(Path.GetDirectoryName(path)); } }
         readonly int width, height, frameWidth, frameHeight;
         readonly long size, modified;
         Color32[] crop;

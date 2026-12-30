@@ -15,10 +15,10 @@ $runtime = @(
     'ClothingLayers','ArtworkLayers','OutfitRenderer','PortraitLayers'
     'Plugin','Layer','Shop','Jewelry','Extras','TownWardrobe'
     'AnimalTraits','AnimalHooks','TraitSaves','TraitArt','CoatColors','TraitWarning','TraitRules','LegendaryStar','TraitOdds','TraitPicker','TraitPages'
-    'TraitCatalog','TraitEvents','TraitAppearance'
+    'TraitCatalog','TraitEvents','TraitAppearance','Patterns','AnimalPoses','PatternSheet','PatternArt'
 ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
-& $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames"
+& $compiler $common "/out:$PSScriptRoot\Wardrobe.dll" "/r:$core\0Harmony.dll" $references $runtime "/resource:$PSScriptRoot\TownFrames.txt,TownFrames" "/resource:$PSScriptRoot\AnimalFrames.txt,AnimalFrames"
 if ($LASTEXITCODE) { throw 'Build failed' }
 
 if (Test-Path "$PSScriptRoot\Editor.cs") {
@@ -26,9 +26,9 @@ if (Test-Path "$PSScriptRoot\Editor.cs") {
         'Editor','Workspace','Welcome','Templates','Inspector','WardrobeTabs','Artwork','Sheet','PackFile','Fitting','Validation','Guides'
         'PreviewTools','History','FileMenu','Conditions','PackTools','NpcEditor','TownPreview'
         'AnimalFiles','AnimalEditor','AnimalPreview','AnimalArtwork'
-        'AnimalGuides','AsepriteFile'
+        'AnimalGuides','AsepriteFile','PatternEditor'
     ) | ForEach-Object { Join-Path $PSScriptRoot "$_.cs" }
 
-    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews" "/resource:$PSScriptRoot\AnimalFrames.txt,AnimalFrames"
+    & $compiler $common "/out:$PSScriptRoot\WardrobeAPIEditor.dll" "/r:$managed\System.IO.Compression.dll" "/r:$PSScriptRoot\Wardrobe.dll" $references $editor "/resource:$PSScriptRoot\Closet.png,Closet" "/resource:$PSScriptRoot\TownPreviews.txt,TownPreviews"
     if ($LASTEXITCODE) { throw 'Editor build failed' }
 }

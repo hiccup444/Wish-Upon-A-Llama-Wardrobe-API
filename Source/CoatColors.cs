@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Sniccup.Wardrobe
 {
-    internal sealed class CoatColors : MonoBehaviour
+    internal sealed partial class CoatColors : MonoBehaviour
     {
         // keep a full walk cycle handy for each coat variation
         const int spareFrames = 640;
@@ -27,7 +27,37 @@ namespace Sniccup.Wardrobe
         static readonly ConditionalWeakTable<Sprite, Mask> masks = new ConditionalWeakTable<Sprite, Mask>();
         static Material brush;
         readonly List<Part> parts = new List<Part>();
-        bool preview;
+        bool preview, awake;
+
+        // Unity skips OnDestroy if the animal list never showed this portrait.
+        static readonly HashSet<CoatColors> waiting = new HashSet<CoatColors>();
+
+        void Awake()
+        {
+            awake = true;
+            waiting.Remove(this);
+        }
+
+        static CoatColors For(GameObject model)
+        {
+            var coat = model.GetComponent<CoatColors>();
+            if (!coat) coat = model.AddComponent<CoatColors>();
+            if (!coat.awake) waiting.Add(coat);
+            return coat;
+        }
+
+        internal static void Prune()
+        {
+            if (waiting.Count == 0) return;
+            List<CoatColors> gone = null;
+            foreach (var coat in waiting)
+            {
+                if (coat) continue;
+                if (gone == null) gone = new List<CoatColors>();
+                gone.Add(coat);
+            }
+            if (gone != null) foreach (var coat in gone) coat.ClearParts();
+        }
 
         internal static void Clear(GameObject model)
         {
@@ -45,8 +75,7 @@ namespace Sniccup.Wardrobe
 
         internal static void Apply(GameObject model, Trait t, Transform socket, bool portrait, int animalId)
         {
-            var coat = model.GetComponent<CoatColors>();
-            if (!coat) coat = model.AddComponent<CoatColors>();
+            var coat = For(model);
             coat.enabled = true;
             var shades = t.Coat(animalId);
             var main = coat.Add(socket, t, shades, portrait, null, "");
@@ -77,7 +106,7 @@ namespace Sniccup.Wardrobe
         Part Add(Transform socket, Trait t, string shades, bool portrait, Part body, string name)
         {
             if (!socket) return null;
-            var part = new Part { palette = shades, fallback = t.tint, body = body, shade = Shade(name) };
+            var part = new Part { colored = true, palette = shades, fallback = t.tint, body = body, shade = Shade(name) };
             if (portrait) part.image = socket.GetComponent<Image>();
             else part.target = socket.GetComponent<SpriteRenderer>();
             parts.Add(part);
@@ -87,8 +116,7 @@ namespace Sniccup.Wardrobe
 
         internal static void Show(Image image, Sprite source, string shades, Sprite body, float shade)
         {
-            var coat = image.GetComponent<CoatColors>();
-            if (!coat) coat = image.gameObject.AddComponent<CoatColors>();
+            var coat = For(image.gameObject);
             coat.preview = true;
             coat.enabled = false;
             if (coat.parts.Count == 0) coat.parts.Add(new Part());
@@ -109,17 +137,14 @@ namespace Sniccup.Wardrobe
 
         void OnDestroy() { ClearParts(); }
 
-        void ClearParts()
+        internal void ClearParts()
         {
-            enabled = false;
+            if (!awake) waiting.Remove(this);
+            if (this) enabled = false;
             foreach (var p in parts)
             {
-                if (!preview && p.current != null)
-                {
-                    if (p.image && p.image.overrideSprite == p.current.painted) p.image.overrideSprite = null;
-                    if (p.target && p.target.sprite == p.current.painted) p.target.sprite = p.current.original;
-                }
-                p.Release();
+                if (preview) p.Release();
+                else p.Restore();
             }
             parts.Clear();
         }
@@ -127,6 +152,8 @@ namespace Sniccup.Wardrobe
         sealed class Part
         {
             internal Frame current;
+            internal PatternArt pattern;
+            internal bool colored;
             internal SpriteRenderer target;
             internal Image image;
             internal Part body;
@@ -137,18 +164,40 @@ namespace Sniccup.Wardrobe
             int retry;
             string lastPalette;
 
+            internal void Restore()
+            {
+                if (current != null)
+                {
+                    if (image && image.overrideSprite == current.painted) image.overrideSprite = null;
+                    if (target && target.sprite == current.painted) target.sprite = current.original;
+                    Release();
+                }
+                if (pattern != null) pattern.Restore();
+            }
+
             internal void Update()
             {
-                if (!target && !image) return;
+                if (!target && !image || !colored && pattern == null) return;
                 if (target && (!target.enabled || !target.gameObject.activeInHierarchy || target.color.a == 0)) return;
                 var source = target ? target.sprite : image.sprite;
-                if (image && image.overrideSprite != source && (current == null || image.overrideSprite != current.painted))
+                if (image && image.overrideSprite != source && (current == null || image.overrideSprite != current.painted) &&
+                    (pattern == null || image.overrideSprite != pattern.drawn))
                 {
                     // another mod owns the override
                     Release();
                     return;
                 }
-                if (!source)
+                if (pattern != null)
+                {
+                    if (current != null && source == current.painted) source = current.original;
+                    source = pattern.Frame(source);
+                    if (!colored || palette == null || !source)
+                    {
+                        if (image && image.overrideSprite != source) image.overrideSprite = pattern.drawn;
+                        if (target && target.sprite != source) target.sprite = source;
+                    }
+                }
+                if (!source || !colored)
                 {
                     if (image && current != null) image.overrideSprite = null;
                     Release();
@@ -159,6 +208,7 @@ namespace Sniccup.Wardrobe
                 var color = sprite ? new Color(shade,shade,shade,1) : fallback;
                 if (image)
                 {
+                    if (!sprite && pattern != null) sprite = pattern.drawn;
                     if (image.overrideSprite != sprite) image.overrideSprite = sprite;
                     color.a = image.color.a;
                     if (image.color != color) image.color = color;

@@ -55,9 +55,14 @@ namespace Sniccup.Wardrobe
         public static bool TryGetTraitFrame(string key, string bodySprite, int animalId, double seconds, out TraitFrame frame)
         {
             frame = default(TraitFrame);
-            var t = FindTrait(key);
-            if (t == null || t.part != null || string.IsNullOrEmpty(bodySprite) ||
-                !(seconds >= 0) || double.IsInfinity(seconds) || double.IsInfinity(seconds * t.fps)) return false;
+            if (!Main || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(bodySprite)) return false;
+            var t = FindTrait(key) ?? Patterns.Find(key);
+            if (t == null || t.part != null || !(seconds >= 0) || double.IsInfinity(seconds) || double.IsInfinity(seconds * t.fps)) return false;
+            if (t.replace != null)
+            {
+                int split = bodySprite.IndexOf('|');
+                if (split >= 0 && !AnimalPoses.Sprites(t).Contains(bodySprite.Substring(split+1))) return false;
+            }
             int cell = t.Cell(bodySprite);
             if (cell < 0) return false;
             frame = new TraitFrame(t, bodySprite, cell, t.Phase(animalId, seconds));

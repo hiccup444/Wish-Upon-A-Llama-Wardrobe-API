@@ -16,16 +16,24 @@ namespace Sniccup.Wardrobe
             internal float duration;
             internal string[] names;
             internal Sprite[] layers;
-            internal string Body { get { return names[0]; } }
+            internal string pose, pair;
+            internal string Body { get { return pose ?? names[0]; } }
+
+            internal string Key(Trait t)
+            {
+                return pair != null && t.ExplicitPose(pair) ? pair : Body;
+            }
         }
 
-        static readonly string[] animalParts = { "body", "legs", "tail", "back", "face", "ears", "eyes" };
+        static readonly string[] animalParts = AnimalPoses.parts;
+        // Same order as the sorting groups on the animal prefabs.
+        static readonly int[] socketOrder = { 0, 2, 3, 8, 7, 4, 6, 1, 5 };
         static readonly string[] angles = { "Front", "Right", "Back", "Left" };
-        static readonly int[] baseColors = { 0xffece0, 0xf3d4bd, 0xffebe0, 0xffebdb, 0xf9a48c, 0xebc4b1, 0x643545 };
+        static readonly int[] baseColors = { 0xffece0, 0xf3d4bd, 0xffebe0, 0xffebdb, 0xf9a48c, 0xebc4b1, 0x643545, 0x99504a, 0xf8b14c };
         List<AnimalFrame> animalFrames;
         Dictionary<string,int> poseUses;
         AnimalFrame[] sequence;
-        readonly Image[] animalLayers = new Image[8];
+        readonly Image[] animalLayers = new Image[animalParts.Length + 1];
         string animalPose, facing;
         int animalFrame, animalZoom;
         float animalTime, artTime;
@@ -42,35 +50,42 @@ namespace Sniccup.Wardrobe
         void LoadAnimalFrames()
         {
             ReleaseAnimalSheet();
-            animalFrames = ReadAnimalFrames(trait.species);
-            poseUses = animalFrames.GroupBy(f => f.Body).ToDictionary(g => g.Key, g => g.Count());
+            animalFrames = ReadAnimalFrames(trait.species, trait.replace);
+            poseUses = animalFrames.GroupBy(f => f.Key(trait)).ToDictionary(g => g.Key, g => g.Count());
             PickSequence();
         }
 
-        internal static List<AnimalFrame> Poses(string species)
+        internal static List<AnimalFrame> Poses(string species, string replace = null)
         {
             var frames = new List<AnimalFrame>();
-            using (var data = typeof(Editor).Assembly.GetManifestResourceStream("AnimalFrames"))
-            using (var reader = new StreamReader(data))
+            int slot = Array.IndexOf(animalParts, replace);
+            foreach (var row in AnimalPoses.For(species))
             {
-                string line;
-                string prefix = species + "|";
-                while ((line = reader.ReadLine()) != null)
-                {
-                    if (!line.StartsWith(prefix, StringComparison.Ordinal)) continue;
-                    var f = line.Split('|');
-                    var names = f.Skip(4).ToArray();
-                    frames.Add(new AnimalFrame { action = f[1], direction = f[2], duration = int.Parse(f[3])/1000f,
-                        names = names, layers = new Sprite[names.Length] });
-                }
+                if (slot < 0 && row[1] == "Portrait") continue;
+                var names = row.Skip(4).Take(slot < 0 ? 7 : animalParts.Length).ToArray();
+                var f = new AnimalFrame { action = row[1], direction = row[2], duration = int.Parse(row[3])/1000f,
+                    names = names, layers = new Sprite[names.Length] };
+                if (slot >= 0) f.pair = names[0] + "|" + names[slot];
+                frames.Add(f);
             }
-            if (frames.Count == 0) throw new IOException("No preview for " + species);
+            if (slot >= 0)
+            {
+                foreach (var group in frames.Where(f => f.action != "Portrait").GroupBy(f => f.names[0]))
+                {
+                    if (!group.Select(f => f.names[slot]).Distinct().Skip(1).Any()) continue;
+                    foreach (var f in group) f.pose = f.pair;
+                }
+                // The animal list uses the prefab's starting pose.
+                var portrait = frames.First(f => f.action == "Portrait");
+                var idle = frames.Find(f => f.action != "Portrait" && f.pair == portrait.pair);
+                portrait.pose = idle == null ? portrait.pair : idle.Body;
+            }
             return frames;
         }
 
-        List<AnimalFrame> ReadAnimalFrames(string species)
+        List<AnimalFrame> ReadAnimalFrames(string species, string replace = null)
         {
-            var frames = Poses(species);
+            var frames = Poses(species, replace);
             if (animalSprites == null)
             {
                 animalSprites = new Dictionary<string,Sprite>();
@@ -78,14 +93,15 @@ namespace Sniccup.Wardrobe
                 {
                     string key = sprite.name;
                     // A blank socket isn't a lookup for an unnamed UI sprite.
-                    if (string.IsNullOrEmpty(key) || sprite.texture && sprite.texture.name == "Painted coat") continue;
+                    if (string.IsNullOrEmpty(key) || sprite.texture && (sprite.texture.name == "Painted coat" || sprite.texture.name == "Wardrobe pattern")) continue;
                     // Two frog sheets have the same names.
                     if (key.StartsWith("Frog (1)_", StringComparison.Ordinal) && sprite.rect.width != 18) continue;
                     animalSprites[key] = sprite;
                 }
             }
+            int[] layers = GuideLayers(species, replace);
             foreach (var f in frames)
-                for (int i = 0; i < f.layers.Length; i++) animalSprites.TryGetValue(f.names[i], out f.layers[i]);
+                foreach (int i in layers) animalSprites.TryGetValue(f.names[i], out f.layers[i]);
             return frames;
         }
 
@@ -118,11 +134,14 @@ namespace Sniccup.Wardrobe
             clip.gameObject.AddComponent<RectMask2D>();
             for (int i = 0; i < animalLayers.Length; i++)
             {
-                var img = Box(clip, i == 7 ? "Artwork" : animalParts[i], 0, 0, 32, 32).gameObject.AddComponent<Image>();
+                var img = Box(clip, i == animalParts.Length ? "Artwork" : animalParts[i], 0, 0, 32, 32).gameObject.AddComponent<Image>();
                 img.useSpriteMesh = true;
                 img.raycastTarget = false;
+                img.enabled = false;
                 animalLayers[i] = img;
             }
+            if (trait.replace != null)
+                foreach (int layer in socketOrder) animalLayers[layer].transform.SetAsLastSibling();
             Fill(stage, -100, 77, 87, 23, 0xffefd6);
             Text(stage, DisplaySpecies(trait.species), -100, 77, 84, 16);
             Key(stage, animalZoom + "x", 124, 76, 38, 21, paper, ChangeAnimalZoom, 15);
@@ -258,6 +277,7 @@ namespace Sniccup.Wardrobe
             float ratio = Mathf.Max(.01f, fileCard.lossyScale.x * previewCanvas.scaleFactor);
             float unit = Mathf.Max(1, Mathf.Floor(162 * ratio / Mathf.Max(body.rect.width, body.rect.height))) * animalZoom / ratio;
             Vector2 origin = body.pivot - body.rect.size * .5f;
+            if (trait.replace != null && animalZoom == 1) origin.y += 6 / unit;
             Color tint;
             string palette = trait.Palette(colorVariant % trait.Variants);
             if (!ColorUtility.TryParseHtmlString(trait.Fallback ?? "", out tint)) tint = Color.white;
@@ -265,10 +285,12 @@ namespace Sniccup.Wardrobe
             {
                 var img = animalLayers[i];
                 var sprite = f.layers[i];
+                bool replacing = trait.replace == animalParts[i];
+                if (replacing && sprite && !showOriginal && animalTexture) sprite = PatternPreview(f) ?? sprite;
                 img.enabled = sprite != null;
                 if (!sprite) continue;
                 img.sprite = sprite;
-                img.color = trait.part == animalParts[i] ? tint : (Color)Colour(baseColors[i]);
+                img.color = trait.part == animalParts[i] ? tint : PreviewColor(i);
                 bool linked = trait.wholeCoat && i != 0;
                 if (trait.colors != null && (trait.part == animalParts[i] || linked))
                     CoatColors.Show(img, sprite, palette, linked ? body : null, linked ? CoatColors.Shade(char.ToUpperInvariant(animalParts[i][0]) + animalParts[i].Substring(1)) : 1f);
@@ -276,7 +298,7 @@ namespace Sniccup.Wardrobe
                 img.rectTransform.sizeDelta = sprite.rect.size * (scale * unit);
                 img.rectTransform.anchoredPosition = animalPan + (origin + (sprite.rect.size * .5f - sprite.pivot) * scale) * unit;
             }
-            DrawAnimalArt(f.Body, unit);
+            DrawAnimalArt(f.Key(trait), unit);
         }
     }
 }

@@ -10,7 +10,7 @@ namespace Sniccup.Wardrobe
 {
     internal static class AnimalHooks
     {
-        static bool savesReady, active;
+        static bool savesReady, active, artReady;
         [ThreadStatic] static int breeding;
 
         internal static void Start(BepInEx.Logging.ManualLogSource log)
@@ -26,9 +26,12 @@ namespace Sniccup.Wardrobe
                     try { Genes.Read(folder); }
                     catch (Exception ex) { Plugin.Warn(Path.GetFileName(folder) + "/animals.json: " + ex.Message); }
                 }
+                // Mono can inline createAnimal before a plugin registers its first pattern.
+                Post(hooks, typeof(GenericAnimal), "createAnimal", "Spawn");
                 TraitSaves.Install(hooks);
                 savesReady = true;
                 if (Genes.catalog.Count != 0) Enable();
+                else if (Patterns.Any) EnableArt();
                 log.LogInfo("Animal traits: " + Genes.catalog.Count);
             }
             catch (Exception e)
@@ -64,10 +67,7 @@ namespace Sniccup.Wardrobe
                     prefix: Method("Inspect"), finalizer: Method("Done"), transpiler: Method("AnalysisRows"));
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(CanvasController), "InitiateTutorialText"), prefix: Method("Breakdown"));
                 Post(hooks, typeof(Notification), "InitiateTutorialText", "Pages");
-                Post(hooks, typeof(Animal), "colorAnimal", "Portrait");
-                Post(hooks, typeof(FamilyTree), "SetUpMember", "Relative");
-                Post(hooks, typeof(GenericAnimal), "createAnimal", "Spawn");
-                Post(hooks, typeof(SpawnGameAnimal), "SetAnimalColour", "Game");
+                EnableArt();
                 active = true;
             }
             catch
@@ -76,6 +76,25 @@ namespace Sniccup.Wardrobe
                 throw;
             }
             TraitPicker.Install();
+        }
+
+        internal static void EnableArt()
+        {
+            if (artReady) return;
+            var hooks = new Harmony(Wardrobe.Guid + ".animalArt");
+            try
+            {
+                Post(hooks, typeof(Animal), "colorAnimal", "Portrait");
+                Post(hooks, typeof(FamilyTree), "SetUpMember", "Relative");
+                Post(hooks, typeof(BreedScript), "RefreshBreeds", "RefreshPatterns");
+                Post(hooks, typeof(SpawnGameAnimal), "SetAnimalColour", "Game");
+                artReady = true;
+            }
+            catch
+            {
+                hooks.UnpatchSelf();
+                throw;
+            }
         }
 
         static HarmonyMethod Method(string name) { return new HarmonyMethod(typeof(AnimalHooks), name); }
@@ -254,17 +273,30 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        static void Relative(GameObject go)
+        static void RefreshPatterns()
         {
-            // unknown relatives skip colorAnimal
-            var item = go.GetComponent<FamilyTreeItem>();
-            if (!item || item.animal != null) return;
+            if (Patterns.byBreed.Count == 0) return;
+            foreach (var view in UnityEngine.Object.FindObjectsByType<GenericAnimal>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var animal = view.animalTrait;
+                if (animal != null && Patterns.byBreed.Contains(animal.type))
+                    CoatColors.RefreshBreed(view.gameObject, animal);
+            }
+        }
+
+        static void Relative(FamilyTree __instance, GameObject go)
+        {
+            // Boarded parents have a portrait but no clickable animal.
+            if (go.GetComponent<UnityEngine.UI.Image>().sprite != __instance.questionMark) return;
             CoatColors.Clear(go);
             TraitArt.ClearLayers(go);
         }
 
         static void Portrait(Animal __instance, GameObject instance) { TraitArt.Portrait(instance, __instance); }
-        static void Spawn(GenericAnimal __instance, Animal trait) { TraitArt.Wear(__instance.gameObject, trait); }
+        static void Spawn(GenericAnimal __instance, Animal trait)
+        {
+            if (artReady) TraitArt.Wear(__instance.gameObject, trait);
+        }
         static void Game(GameObject instance, Animal a) { TraitArt.Wear(instance, a); }
     }
 }
