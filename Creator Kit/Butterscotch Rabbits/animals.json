@@ -1,0 +1,17 @@
+{
+  "id": "sniccup.butterscotch",
+  "name": "Butterscotch Rabbits",
+  "traits": [
+    {
+      "id": "butterscotch",
+      "name": "Butterscotch",
+      "species": "Rabbit",
+      "part": "body",
+      "color": "#F4B660",
+      "value": 10,
+      "combinations": [
+        { "first": "body:10", "second": "body:9", "chance": 35 }
+      ]
+    }
+  ]
+}

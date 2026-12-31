@@ -1,10 +1,12 @@
-# Wardrobe Creator Kit 2.4.0
+# Wardrobe Creator Kit 2.5.0
 
 Start with a [hat](#make-your-first-hat), a [rabbit coat color](Animals.md#make-a-new-color) or [animated antlers](Animals.md#draw-antlers). Wardrobe Editor writes the JSON and exports your ZIP. No coding required.
 
 Install [BepInEx 5](https://www.nexusmods.com/wishuponallama/mods/1?tab=files) from the full WUAL Modding Essentials download. Extract [Wardrobe API and Wardrobe API Editor](https://www.nexusmods.com/wishuponallama/mods/3?tab=files) into the folder with `Wish Upon A Llama.exe`. Unzip this kit into your art folder. Select **Wardrobe Editor** on the title screen.
 
 ## Animal packs
+
+[Rabbit Tailor](Rabbit%20Tailor/animals.json) has a [dyeable kerchief and a flower pin](Animals.md#animal-clothing). [Butterscotch Rabbits](Butterscotch%20Rabbits/animals.json) shows how to [breed a new coat color](Animals.md#breeding-pairs) from two vanilla colors. Both examples require Wardrobe API 2.5.0. Use the matching editor to [try a trait on an animal you own](Animals.md#edit-traits).
 
 To change a vanilla marking, see [Replace a pattern](Animals.md#replace-a-pattern). The [Horse Blaze](Horse%20Blaze/animals.json) example requires Wardrobe API and Editor 2.4.0 or later.
 

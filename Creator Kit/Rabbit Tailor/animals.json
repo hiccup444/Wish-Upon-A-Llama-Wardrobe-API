@@ -1,0 +1,90 @@
+{
+  "id": "sniccup.tailor",
+  "name": "Rabbit Tailor",
+  "traits": [
+    {
+      "id": "kerchief",
+      "name": "Rose Kerchief",
+      "species": "Rabbit",
+      "clothing": {
+        "slot": "Neck",
+        "shop": "ClothingStoreInventory",
+        "price": 120,
+        "dyeable": true
+      },
+      "texture": "kerchief.png",
+      "width": 32,
+      "height": 32,
+      "columns": 6,
+      "rows": 5,
+      "frames": {
+        "Body_0": 0,
+        "Body_1": 1,
+        "Body_2": 2,
+        "Body_3": 3,
+        "Body_4": 4,
+        "Body_5": 5,
+        "Body_6": 6,
+        "Body_7": 7,
+        "Body_8": 8,
+        "Body_9": 9,
+        "Body_10": 10,
+        "Body_11": 11,
+        "Body_12": 12,
+        "Body_14": 14,
+        "Body_15": 15,
+        "Body_16": 16,
+        "Body_17": 17,
+        "Body_18": 18,
+        "Body_19": 19,
+        "Body_20": 20,
+        "Body_21": 21,
+        "Body_22": 22,
+        "Body_23": 23,
+        "Rabbit Sleep (3)_0": 24,
+        "Rabbit Sleep (3)_1": 25
+      }
+    },
+    {
+      "id": "flower",
+      "name": "Poppy Pin",
+      "species": "Rabbit",
+      "clothing": {
+        "slot": "Head",
+        "dyeable": false
+      },
+      "texture": "flower.png",
+      "width": 32,
+      "height": 32,
+      "columns": 6,
+      "rows": 5,
+      "frames": {
+        "Body_0": 0,
+        "Body_1": 1,
+        "Body_2": 2,
+        "Body_3": 3,
+        "Body_4": 4,
+        "Body_5": 5,
+        "Body_6": 6,
+        "Body_7": 7,
+        "Body_8": 8,
+        "Body_9": 9,
+        "Body_10": 10,
+        "Body_11": 11,
+        "Body_12": 12,
+        "Body_14": 14,
+        "Body_15": 15,
+        "Body_16": 16,
+        "Body_17": 17,
+        "Body_18": 18,
+        "Body_19": 19,
+        "Body_20": 20,
+        "Body_21": 21,
+        "Body_22": 22,
+        "Body_23": 23,
+        "Rabbit Sleep (3)_0": 24,
+        "Rabbit Sleep (3)_1": 25
+      }
+    }
+  ]
+}
