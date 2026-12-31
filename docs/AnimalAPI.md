@@ -1,4 +1,4 @@
-# Animal traits and patterns from C#
+# Animal traits, clothing and patterns from C#
 
 Register traits and pattern replacements in `Awake` on the game thread. For a pack without a plugin, see [animals.json](AnimalTraits.md) or the [editor guide](../Creator%20Kit/Animals.md).
 
@@ -7,6 +7,111 @@ Register traits and pattern replacements in `Awake` on the game thread. For a pa
 | [Bluebell Rabbits](#build-bluebell-rabbits) | Pair a coat with an ear color and listen for adoption requests. | 2.2.0 |
 | [Sunset Sheep](#sunset-sheep) | Vary the coat by animal and animate a separate PNG. | 2.3.0 |
 | [Horse Blaze](#replace-a-pattern) | Replace the horse's face marking and check which pack supplies it. | 2.4.0 |
+| [Dress a rabbit](#animal-clothing) | Register a shop item and dye it on one animal. | 2.5.0 |
+| [Butterscotch](#breeding-pairs) | Add a result for two parents and read the chance per baby. | 2.5.0 |
+| [Edit an existing animal](#edit-an-existing-animal) | Change traits after an animal joins the farm. | 2.5.0 |
+
+## Llama Multiplayer
+
+Register animal packs and call `AddBreedingPair` before hosting or joining a farm. Llama Multiplayer checks artwork and breeding rules when you connect. Registration returns `false` with an error during a session.
+
+Call the equip and trait methods on the player making the change. The host saves the result on the animal. Purchases unlock a piece for the farm. Dyes stay with the individual animal.
+
+`AnimalOutfitChanged`, `AnimalTraitsChanged` and `AnimalClothingUnlocked` also fire for changes received from another player. Read the current state in your callback. A local purchase can still be refused if another player spent the money first.
+
+## Animal clothing
+
+Use `[BepInDependency(Wardrobe.Guid, "2.5.0")]` and import `Sniccup.Wardrobe`. Only the runtime is required. Here's the [Rose Kerchief](../Creator%20Kit/Rabbit%20Tailor/kerchief.png) from Rabbit Tailor. Put the PNG beside your DLL and register it in `Awake`.
+
+```csharp
+var frames = new System.Collections.Generic.Dictionary<string, int>();
+for (int i = 0; i < 24; i++)
+    if (i != 13) frames["Body_" + i] = i;
+frames["Rabbit Sleep (3)_0"] = 24;
+frames["Rabbit Sleep (3)_1"] = 25;
+
+var art = new Trait {
+    id = "kerchief", name = "Rose Kerchief", species = "Rabbit",
+    texture = "kerchief.png", columns = 6, rows = 5, frames = frames
+};
+var item = new AnimalClothing {
+    slot = "Neck", shop = "ClothingStoreInventory", price = 120, dyeable = true
+};
+string error;
+var folder = System.IO.Path.GetDirectoryName(Info.Location);
+if (!Wardrobe.RegisterAnimalClothing("example.tailor", "Rabbit Tailor", art, item, folder, out error))
+    Logger.LogWarning(error);
+```
+
+The rabbit guide leaves cell 13 blank. For other animals, use the sprite names and cells from their own `Frames.txt`. You can also set `Trait.clothing` and pass the entry to `RegisterAnimalPack`. Leave out the shop and price for a free item.
+
+Once the player owns the piece, pass the farm's current `Animal` to equip it. The dye is optional. Omitting it restores the PNG colors.
+
+```csharp
+const string key = "example.tailor/kerchief";
+string error;
+if (Wardrobe.IsAnimalClothingUnlocked(key) &&
+    !Wardrobe.TryEquipAnimalClothing(animal, key, out error, "#58D3DF"))
+    Logger.LogWarning(error);
+```
+
+| Method on `Wardrobe` | Result |
+| --- | --- |
+| `GetAnimalClothingSlots()` | Slot names in draw order. |
+| `GetAllAnimalClothing("Rabbit", "Neck")` | Sorted item keys. Both filters are optional. |
+| `GetAnimalClothing(key)` | A copy of the artwork and its `clothing` settings, or null. |
+| `GetAnimalOutfit(animal)` | Equipped items with `Key`, `Slot` and `Dye` (`#RRGGBB` or null). |
+| `IsAnimalClothingUnlocked(key)` | True for free items and ones this farm owns. |
+| `UnlockAnimalClothing(key)` | Grants a shop item to the farm as a reward without charging the player. Returns true for a new unlock. |
+| `TryRemoveAnimalClothing(animal, "Neck", out error)` | Takes off the item in that slot. The farm keeps it. |
+
+Listen for `Wardrobe.Events.AnimalClothingUnlocked` (`string key`) and `Wardrobe.Events.AnimalOutfitChanged` (`Animal`). Clothes have a separate catalog from `GetAllTraits`.
+
+## Breeding pairs
+
+Put the pair on the result trait. This coat has a 35% chance per baby when one rabbit has a Peach body and the other has a Cream body.
+
+```csharp
+var coat = new Trait {
+    id = "butterscotch", name = "Butterscotch", species = "Rabbit",
+    part = "body", color = "#F4B660", value = 10,
+    combinations = new[] {
+        new BreedingPair { first = "body:10", second = "body:9", chance = 35 }
+    }
+};
+string error;
+if (!Wardrobe.RegisterTrait("example.coats", "Rabbit Coats", coat, null, out error))
+    Logger.LogWarning(error);
+```
+
+For a custom parent, use its local ID or the full `pack/trait` key. Register related traits together with `RegisterAnimalPack` to reference entries later in the same pack. For another plugin's traits, wait until they're registered. If you're listening to `Wardrobe.Events.PacksLoaded`, call `AddBreedingPair` on the next frame. Registration is blocked inside the callback.
+
+To add a pair to an existing result, use `AddBreedingPair`. This example also lets two Peach rabbits produce Butterscotch.
+
+```csharp
+var pair = new BreedingPair { first = "body:10", second = "body:10", chance = 5 };
+string error;
+if (!Wardrobe.AddBreedingPair("example.coats/butterscotch", pair, out error))
+    Logger.LogWarning(error);
+```
+
+`Wardrobe.GetCombinationChances(mother, father)` returns effective percentages keyed by the full trait key, e.g. `example.coats/butterscotch`. Unmatched results are absent. It doesn't roll a baby or include ordinary inheritance, mutation or a plugin's changes to the roll. See [how pairs compete](AnimalTraits.md#breeding-pairs).
+
+## Edit an existing animal
+
+Use the current `Animal` from `curAnimals.animalDict` after the animal joins the farm. A shop preview, boarded animal, unborn baby or copy from an earlier save won't work. Run edits on the game thread, outside Wardrobe callbacks.
+
+```csharp
+string error;
+if (!Wardrobe.TrySetAnimalTrait(animal, "example.coats/butterscotch", out error, replace: true))
+    Logger.LogWarning(error);
+```
+
+- `TrySetAnimalTrait` keeps other slots. It returns false if another trait uses that slot unless you pass `replace: true`.
+- `TryRemoveAnimalTrait(animal, key, out error)` removes one custom trait. Removing a color reveals the underlying vanilla color.
+- `TrySetAnimalTraits(animal, keys, out error)` replaces the whole list of custom traits. It validates all keys before applying any. Pass `new string[0]` to clear the list.
+
+An edit refreshes the animal's appearance and recalculates its breed and price. The breed book keeps its original example. Existing offspring keep their traits. The next game save includes the edit. Listen for `Wardrobe.Events.AnimalTraitsChanged` (`Animal`) to refresh your own UI. Schedule any follow-up edit for a later frame.
 
 ## Replace a pattern
 
@@ -132,7 +237,7 @@ For example, with two columns, six rows and three stacked grids, each grid has f
 
 ## Register a trait
 
-The [trait fields](AnimalTraits.md) are the same ones the editor writes to `animals.json`. Register your pack at startup. Restart the game to change definitions. Changing a trait on a live animal can leave its saved breed or appearance out of date.
+The [trait fields](AnimalTraits.md) are the same ones the editor writes to `animals.json`. Register your pack at startup. Restart the game to change definitions. To change which traits an animal has during play, use the [editing methods](#edit-an-existing-animal).
 
 Import `Sniccup.Wardrobe` and declare the minimum API version your plugin uses. For pattern replacements, use `[BepInDependency(Wardrobe.Guid, "2.4.0")]`. Keep the pack and trait IDs stable. Saves refer to the combination, e.g. `example.bluebell/coat`.
 
@@ -165,13 +270,13 @@ Call these on `Wardrobe` from the game thread. Catalog queries include both plug
 | `GetAllTraits("Rabbit", "color.body")` | Sorted keys. Both filters are optional. |
 | `IsTraitRegistered(key)` | Whether this key exists. |
 | `GetTrait(key)` | A copy of a trait, or null. For a replacement, use [GetPatternReplacement](#look-up-a-replacement). |
-| `GetAnimalPack(id)` | Copies of the pack's traits and active pattern replacements, or null if none remain. |
+| `GetAnimalPack(id)` | Copies of the pack's traits, clothing and active pattern replacements, or null if none remain. |
 | `GetTraitChances(key)` | Effective percentages and value, or null for an unknown trait or pending game data. |
 | `AnimalTraits(animal)` | All custom trait keys on this animal. |
 | `HasTrait(animal, key)` | Checks one trait without copying the list. |
 | `GetTraitInSlot(animal, "horns")` | The current key or null. |
 | `GetCoat(animal, part)` | [Custom color and shade](#read-an-animals-colors) for a part. |
-| `TryGetTraitFrame(key, bodySprite, animalId, seconds, out frame)` | [PNG cell and offsets](#find-a-frame-on-the-png) for a layer or replacement. |
+| `TryGetTraitFrame(key, bodySprite, animalId, seconds, out frame)` | [PNG cell and offsets](#find-a-frame-on-the-png) for a layer, clothing or replacement. |
 | `RequestedTrait(request)` | The requested custom key or null. |
 | `MatchesRequestedTrait(animal, request)` | True if the request has a custom trait and the animal has it. The game still checks its other requirements. |
 
@@ -181,7 +286,7 @@ Use `Wardrobe.Events.PacksLoaded` to read the catalog after startup registration
 
 Shop, wild and mutations each share a separate 20% pool per species by default. Higher individual chances raise the pool. Larger totals scale proportionally. A slot with a 100% entry rolls separately. Only one trait wins each slot.
 
-Inheritance uses `oneParent` and `bothParents` first. The Legendary star preset uses the game's parent colors instead. Mutations roll for free slots. A random adoption request can ask for one custom trait. Named breeds skip custom colors. Give a trait a way to appear through shop, wild or mutation rolls if you want random requests for it.
+Inheritance uses `oneParent` and `bothParents` first. The Legendary star preset uses the game's parent colors instead. Breeding pairs roll next. Mutations roll for free slots. A random adoption request can ask for one custom trait. Named breeds skip custom colors. Give a trait a way to appear through shop, wild or mutation rolls if you want random requests for it.
 
 ## Change a roll or listen for the result
 

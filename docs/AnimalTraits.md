@@ -2,7 +2,7 @@
 
 Wardrobe Editor writes `animals.json` for you. Follow the [drawing guide](../Creator%20Kit/Animals.md) to make a pack without editing it. For a plugin, see the [C# API](AnimalAPI.md).
 
-[Colors and extra layers](#color-or-artwork) | [Replace a pattern](#replace-a-pattern) | [Price and rarity](#price-and-rarity) | [Chances](#percentages)
+[Colors and extra layers](#color-or-artwork) | [Replace a pattern](#replace-a-pattern) | [Animal clothing](#animal-clothing) | [Breeding pairs](#breeding-pairs) | [Price and rarity](#price-and-rarity) | [Chances](#percentages)
 
 ## A complete color pack
 
@@ -121,6 +121,70 @@ Use the same pose keys in `offsets`. The editor counts cells from 1, so cell 20 
 
 Two packs can replace the same part on different breeds. If their breeds overlap, Wardrobe disables both replacements and logs the conflict. See [replacing a pattern from C#](AnimalAPI.md#replace-a-pattern).
 
+## Animal clothing
+
+In 2.5.0, add `clothing` to a PNG entry in `traits`. Use the same grid, body sprite names and offsets as [extra artwork](#color-or-artwork). See [Rabbit Tailor](../Creator%20Kit/Rabbit%20Tailor/animals.json) for the full sheets.
+
+```json
+{
+  "id": "kerchief",
+  "name": "Rose Kerchief",
+  "species": "Rabbit",
+  "clothing": {
+    "slot": "Neck",
+    "shop": "ClothingStoreInventory",
+    "price": 120,
+    "dyeable": true
+  },
+  "texture": "kerchief.png",
+  "columns": 6,
+  "rows": 5,
+  "frames": { "Body_0": 0, "Body_1": 1, "Body_2": 2 }
+}
+```
+
+This example covers the first three poses. Omitted poses hide the piece. `clothing.slot` defaults to `Neck`. Slots draw from back to front in this order.
+
+`Body`, `Legs`, `Back`, `Tail`, `Neck`, `Face`, `Head`
+
+Choose a [shop ID](Reference.md#shop-ids) and set the price in `clothing`. Omit both for a free item. The shop unlocks the piece for the whole farm. Set `dyeable` to `false` to keep the original colors. Each animal can wear one piece per slot.
+
+Leave out the trait's genetic settings, including the top-level `shop` percentage. Clothes don't have a breeding chance, sale value or adoption request.
+
+## Breeding pairs
+
+Put `combinations` on the **result**. This is the coat from [Butterscotch Rabbits](../Creator%20Kit/Butterscotch%20Rabbits/animals.json).
+
+```json
+{
+  "id": "butterscotch",
+  "name": "Butterscotch",
+  "species": "Rabbit",
+  "part": "body",
+  "color": "#F4B660",
+  "value": 10,
+  "combinations": [
+    { "first": "body:10", "second": "body:9", "chance": 35 }
+  ]
+}
+```
+
+Each parent supplies one requirement. Parent order doesn't matter. Use the same requirement twice if both parents need it.
+
+| Parent key | Meaning |
+| --- | --- |
+| `body:10` | Peach on the body. `body:9` is Cream. Pick vanilla colors by name in the editor's **Pairs** tab. |
+| `freckles` | A custom trait in this pack. |
+| `sniccup.jackalope/antlers` | A custom trait in another pack for the same species. |
+
+A custom color covering a part hides its vanilla color from the pair. Clothes and pattern replacements can't be parents or results.
+
+- `chance` is a percentage per baby, above 0 and up to 100. It defaults to 100. Reversing a pair counts as a duplicate.
+- For several matches on one result, the highest chance wins. Different results in the same slot share a roll. If they add up to more than 100%, their chances scale proportionally. For example, two 75% body colors each get 50%.
+- Each slot rolls after inheritance. On success the result replaces that slot. On a miss the inherited trait stays. Mutations can fill any remaining empty slots.
+
+Leave `shop`, `wild` and `mutation` at zero for a breeding-only trait. The usual `oneParent` and `bothParents` chances still apply after the first generation.
+
 ## Price and rarity
 
 `rarity` defaults to `Common`. Other choices are `Uncommon`, `Rare`, `Epic`, `Legendary` and `Mystical`. Mystical uses Legendary rank. Set `value` to an integer from 0 to 1000. It defaults to 0. Colors replace the original part's value and artwork adds to the total before the breed multiplier.
@@ -146,6 +210,6 @@ A request can ask for one custom trait even if the player has never owned it. Tr
 
 ## Updating a pack
 
-Keep the IDs when replacing artwork or changing a label. Restart to load changes. Removing a pattern replacement restores the original artwork.
+Keep the IDs when replacing artwork or changing a label. Restart to load changes. Removing a pattern replacement restores the original artwork. Missing clothes come off the animal. If you save without the pack, its purchases and dyes can be lost.
 
 Back up your save before retiring a trait. If you continue past a missing pack warning, missing artwork traits are removed and missing colors use a vanilla match by rarity and shade. Saving keeps the replacements.
