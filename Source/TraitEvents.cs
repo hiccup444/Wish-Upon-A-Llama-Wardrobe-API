@@ -37,7 +37,6 @@ namespace Sniccup.Wardrobe
             return Genes.InSlot(entries, slot);
         }
 
-        // TODO: mid-game edits need a sprite refresh and updated breed info in the save
         public bool TrySet(string key, bool replace = false)
         {
             if (!open) return false;

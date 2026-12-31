@@ -55,6 +55,7 @@ namespace Sniccup.Wardrobe
 
         void Start()
         {
+            AnimalDresser.editTraits = true;
             recent = Config.Bind("Editor", "LastPack", "", "Last working pack opened in the editor.");
             SceneManager.sceneLoaded += Loaded;
             if (SceneManager.GetActiveScene().name == "MainMenu") StartCoroutine(Attach());
@@ -111,6 +112,7 @@ namespace Sniccup.Wardrobe
 
         void OnDestroy()
         {
+            AnimalDresser.editTraits = false;
             SceneManager.sceneLoaded -= Loaded;
             Clear();
         }

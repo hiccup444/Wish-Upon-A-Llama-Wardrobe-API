@@ -100,30 +100,50 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        internal Rect Bounds(Color32[] pixels)
+        internal Rect Bounds(Color32[] pixels, int cell = 0)
         {
             int left = frameWidth, right = -1, low = frameHeight, high = -1;
-            int bottom = height - frameHeight;
+            int columns = width / frameWidth;
+            int start = cell % columns * frameWidth;
+            int bottom = height - (1 + cell / columns) * frameHeight;
             for (int y = 0; y < frameHeight; y++)
                 for (int x = 0; x < frameWidth; x++)
                 {
-                    if (pixels[(bottom + y) * width + x].a == 0) continue;
+                    if (pixels[(bottom + y) * width + start + x].a == 0) continue;
                     left = Math.Min(left, x);
                     right = Math.Max(right, x);
                     low = Math.Min(low, y);
                     high = Math.Max(high, y);
                 }
-            return new Rect(left, bottom + low, right - left + 1, high - low + 1);
+            return new Rect(start + left, bottom + low, right - left + 1, high - low + 1);
         }
 
         // Keep the trimmed front. Two shops can use different boxes and offsets.
         internal bool HasCrop { get { return crop != null; } }
 
-        internal Color32[] Crop(out int w)
+        // A shared PNG can have different cell maps for two items.
+        static List<int> ShopCells(Trait item)
+        {
+            var cells = new List<int>();
+            if (item == null) { cells.Add(0); return cells; }
+            var seen = new HashSet<int>();
+            foreach (var pose in AnimalPoses.For(item.species))
+            {
+                int first = item.Cell(pose[4]);
+                if (first < 0 || !seen.Add(first)) continue;
+                for (int i = first; i < item.rows * item.columns; i += item.Cells)
+                    cells.Add(i);
+            }
+            return cells;
+        }
+
+        internal Color32[] Crop(out int w, Trait item = null)
         {
             if (crop == null)
             {
-                var cache = LocalCache.Icon(path, size, modified, frameWidth, frameHeight);
+                var cells = ShopCells(item);
+                var id = item == null ? path : path + "|" + width + "|" + string.Join(",", cells);
+                var cache = LocalCache.Icon(id, size, modified, frameWidth, frameHeight);
                 crop = cache.ReadIcon(frameWidth, frameHeight, out cropWidth);
                 if (crop == null)
                 {
@@ -131,7 +151,12 @@ namespace Sniccup.Wardrobe
                     try
                     {
                         var pixels = texture.GetPixels32();
-                        var rect = Bounds(pixels);
+                        var rect = new Rect();
+                        foreach (int i in cells)
+                        {
+                            rect = Bounds(pixels, i);
+                            if (rect.width > 0) break;
+                        }
                         if (rect.width <= 0) throw new InvalidDataException("The shop frame is blank: " + path);
                         cropWidth = (int)rect.width;
                         crop = new Color32[cropWidth * (int)rect.height];

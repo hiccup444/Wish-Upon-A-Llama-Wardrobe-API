@@ -1,10 +1,55 @@
 # Make an animal pack
 
-[Replace a marking](#replace-a-pattern), [add a coat color](#make-a-new-color) or [draw antlers](#draw-antlers).
+[Clothing](#animal-clothing) | [Breeding pairs](#breeding-pairs) | [Edit traits](#edit-traits) | [Replace a marking](#replace-a-pattern) | [Coat colors](#make-a-new-color) | [Draw antlers](#draw-antlers)
 
 Select **Wardrobe Editor** on the title screen. Use **Open a pack** to try an example in this kit. Select its `animals.json` in the file picker. For your own design, start with **Create animal pack** and give it a unique name. Keep the pack and trait IDs once you've shared it. Players' saves use those IDs.
 
 ![Naming a pack and choosing a species and trait type](Images/Create.png)
+
+## Animal clothing
+
+I used the [rabbit guide](#draw-antlers) for both pieces in [Rabbit Tailor](Rabbit%20Tailor/animals.json). The Poppy Pin is free. Taralynn sells the Rose Kerchief for $120.
+
+1. Choose **Create animal pack** or **+ Add**. Select **Rabbit** and **Clothing**.
+2. On **Artwork**, select **Choose PNG**, check the grid and select **Apply layout**. Turn the rabbit and check the walking and sleeping poses.
+3. On **Clothing**, set **Slot** to **Neck** for the kerchief. An animal can wear one item in each slot. For the pin, use **Head** so the rabbit can wear both.
+4. Select **Free** to choose a shop. Enter the price or choose **Free in Animal Info** to give it to everyone.
+5. Turn on **Dyeable** to let players tint the PNG. Light colors take the dye best. The preview swatches don't change your file.
+
+![Rose Kerchief pricing and dye settings](Images/RabbitTailor.png)
+
+To try your pack in game, [export and install it](#save-and-share). Open **Animal Info > Wardrobe** on your rabbit. Press **C** or **X** on an Xbox controller to open it from the profile. Choose a piece, try a dye and select **Apply**. To remove an item select **Take off**, then **Apply**.
+
+A purchase unlocks the item for every animal of that species on the farm. Each animal keeps its own dye. Babies don't inherit clothing.
+
+## Breeding pairs
+
+In [Butterscotch Rabbits](Butterscotch%20Rabbits/animals.json), each baby has a 35% chance to get the new coat when one parent has a Peach body and the other has a Cream body.
+
+1. [Make a new color](#make-a-new-color) called Butterscotch. Choose **Rabbit**, **Body** and `#F4B660`.
+2. With Butterscotch selected, open **Pairs > + Add pair**. Set **Chance per baby (%)** to **35**.
+3. Select **Choose a trait or color > Choose a vanilla color > Body > Peach**. Choose **Body > Cream** for the other parent. You can also choose a custom trait from your pack or another installed pack.
+4. Select **Add pair**. If you only want players to get it through breeding, choose **Only from breeding** and confirm. If the editor already says **Breeding only**, you're set.
+
+![Peach and Cream make Butterscotch](Images/Butterscotch.png)
+
+Either parent can have either color. Select the pair to edit it. A failed roll keeps the usual inheritance result. Once a rabbit has the new coat, **One parent** and **Both parents** under **Chances** control how it passes down.
+
+If several pairs give the same trait, the highest matching chance counts. Different traits in one slot share the roll. Two body colors set to 75% each get 50%. List any other packs you use for parent traits as requirements.
+
+The game's example babies show possible markings. The percentage view estimates breeds from 200 rolls, so it can differ from your trait's chance.
+
+![Breeding preview with plain, antlered and spotted antlered rabbits](Images/ExampleBabies.png)
+
+## Edit traits
+
+Install the exported pack and restart with Wardrobe API Editor 2.5.0 enabled. Open **Animal Info** on an animal you own and choose **Edit traits**. If the species has clothing, open **Wardrobe** first.
+
+Select a trait to try it on. A second coat replaces the first one. Select an active trait and **Remove** to take it off. Choose **Review** to check the changes, then **Confirm** to apply them to that animal. **Cancel** discards the preview.
+
+![Reviewing a new coat and the sale price before confirming](Images/EditTraits.png)
+
+The game checks the animal's breed again and recalculates its value. Your registered breeds and any babies already conceived keep their original traits. Save the game to keep your changes.
 
 ## Replace a pattern
 
@@ -56,7 +101,7 @@ I drew the [Jackalope](Jackalope/animals.json) over the rabbit guide. You can us
 
 ![Choosing an animal drawing guide](Images/Guides.png)
 
-4. Select **Create animal pack**, name the pack and trait, choose **Rabbit** and **PNG artwork**, then select **Create pack**. On **Artwork**, import the PNG and check the grid against `Frames.txt`. For a single image use one row and one column. A four-cell sheet uses front, back, right and left.
+4. Select **Create animal pack**, name the pack and trait, choose **Rabbit** and **PNG trait**, then select **Create pack**. On **Artwork**, import the PNG and check the grid against `Frames.txt`. For a single image use one row and one column. A four-cell sheet uses front, back, right and left.
 5. Turn the rabbit and check each animation. **Space** plays or pauses. **Comma** and **period** step through the frames. Scroll to zoom and hold the right mouse button to pan.
 6. Use **All poses** to move the whole layer or **This pose** to adjust one drawing. Tap the arrow keys to move it a pixel at a time. Select the cell number to change the drawing or hide it for that pose.
 7. In **Details**, set the slot to `horns`. Two traits in that slot can't appear together. Give a marking its own slot if you want it to appear with the antlers. Extra artwork adds to the animal's value.
@@ -110,9 +155,9 @@ Once you've shared a color, keep it on the same body part. Moving it to another 
 
 - Select **+ Add** for another trait. Select the trait name to switch. Use **Ctrl+Z** and **Ctrl+Y** to undo and redo.
 - Press **Ctrl+S** to save. New packs go in `Documents/Wardrobe Packs`. Select **File > Open folder**. Edit the PNG in this folder after the first save. Switch back from Aseprite to refresh it.
-- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack. Blended colors and stacked animations require 2.3.0 or later. Pattern replacements require 2.4.0 or later.
+- Select **File > Export ZIP**. Share that ZIP. Players only need BepInEx, Wardrobe API 2.2.0 or later and your pack. Blended colors and stacked animations require 2.3.0 or later. Pattern replacements require 2.4.0 or later. Animal clothing and breeding pairs require 2.5.0 or later.
 - To test, close the game, extract the ZIP beside `Wish Upon A Llama.exe` and restart. Export and reinstall after changes. Editing your working copy leaves the installed copy alone.
 
 ![Rabbit wearing the finished antlers in game](Images/Jackalope.png)
 
-Open the breed filter and select **Find trait** to search the current animal list. Check **Trait Analysis** for the price breakdown. For a quick test with a new trait, set its Wild or Shop chance to 100% and check a newly generated animal. Restore your intended chances and export again before sharing.
+Open the breed filter and select **Find trait** to search the current animal list. Check **Trait Analysis** for the price breakdown. Use [Edit traits](#edit-traits) to test the artwork without changing your spawn chances.

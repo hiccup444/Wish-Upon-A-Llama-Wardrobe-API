@@ -80,7 +80,7 @@ namespace Sniccup.Wardrobe
         internal static void CheckId(Trait t)
         {
             PatternSheet other;
-            if (Genes.catalog.ContainsKey(t.key) || byKey.TryGetValue(t.key, out other) && !Overlap(t, other.trait))
+            if (Genes.catalog.ContainsKey(t.key) || AnimalCloset.items.ContainsKey(t.key) || byKey.TryGetValue(t.key, out other) && !Overlap(t, other.trait))
                 throw new InvalidDataException("Duplicate " + t.key);
         }
 

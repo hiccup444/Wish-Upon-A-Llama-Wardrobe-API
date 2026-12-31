@@ -547,31 +547,7 @@ namespace Sniccup.Wardrobe
             Button(fileCard, "Back", 0, -158, 152, HideFiles);
         }
 
-        static string ShopName(string shop)
-        {
-            switch (shop)
-            {
-                case null: return "No shop";
-                case "ClothingStoreInventory": return "Taralynn's Clothing Shop";
-                case "ConvenienceInv": return "Convenience Store";
-                case "CrystalInv": return "Crystal's Essential Oils";
-                case "DessertInv": return "Mei's Dessert Shop";
-                case "DimSumInv": return "The Lantern (Dim Sum)";
-                case "FairInv": return "Fair";
-                case "JuiceBarInv": return "Juice Bar";
-                case "FrogGamesInv": return "Frog Games";
-                case "FunFriesInv": return "Fun Fries";
-                case "FurnitureInv": return "Furniture Shop";
-                case "GardenInv": return "Oliver's Flower Shop";
-                case "GroceryInv": return "Fresh Fresh Groceries";
-                case "IcecreamInv": return "Ice Cream";
-                case "JewelryInv": return "Jewelry Van";
-                case "SeafoodInv": return "Goosey's Seafood";
-                case "SouvenirInv": return "Sunshine Souvenirs";
-                case "VetShop": return "Happy Pets Vet Clinic";
-                default: return shop;
-            }
-        }
+        static string ShopName(string shop) { return Rules.ShopName(shop); }
 
         bool ReadPrice(out int price)
         {

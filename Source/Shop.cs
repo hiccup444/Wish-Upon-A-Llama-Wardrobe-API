@@ -15,6 +15,32 @@ namespace Sniccup.Wardrobe
         internal static readonly string[] seasons = { "Spring", "Summer", "Fall", "Winter" };
         internal static readonly string[] extras = { "Glasses", "Earrings", "Hat" };
 
+        internal static string ShopName(string shop)
+        {
+            switch (shop)
+            {
+                case null: return "No shop";
+                case "ClothingStoreInventory": return "Taralynn's Clothing Shop";
+                case "ConvenienceInv": return "Convenience Store";
+                case "CrystalInv": return "Crystal's Essential Oils";
+                case "DessertInv": return "Mei's Dessert Shop";
+                case "DimSumInv": return "The Lantern (Dim Sum)";
+                case "FairInv": return "Fair";
+                case "JuiceBarInv": return "Juice Bar";
+                case "FrogGamesInv": return "Frog Games";
+                case "FunFriesInv": return "Fun Fries";
+                case "FurnitureInv": return "Furniture Shop";
+                case "GardenInv": return "Oliver's Flower Shop";
+                case "GroceryInv": return "Fresh Fresh Groceries";
+                case "IcecreamInv": return "Ice Cream";
+                case "JewelryInv": return "Jewelry Van";
+                case "SeafoodInv": return "Goosey's Seafood";
+                case "SouvenirInv": return "Sunshine Souvenirs";
+                case "VetShop": return "Happy Pets Vet Clinic";
+                default: return shop;
+            }
+        }
+
         internal static bool UnknownShop(Cosmetic item)
         {
             return item.shop != null && Array.IndexOf(shops, item.shop) < 0;
@@ -125,6 +151,7 @@ namespace Sniccup.Wardrobe
 
         internal static bool Available(Piece piece)
         {
+            if (piece.clothing != null) return AnimalCloset.Available(piece.clothing);
             return piece.definition.shop == null && piece.definition.unlock == null || owned.Contains(piece.key);
         }
 
@@ -321,6 +348,8 @@ namespace Sniccup.Wardrobe
         void HookShop()
         {
             HookJewelry();
+            var alert = AccessTools.DeclaredMethod(typeof(ItemAlert), "Show");
+            if (alert != null) hooks.Patch(alert, prefix: new HarmonyMethod(typeof(AnimalShop), "Receipt"));
             hooks.Patch(AccessTools.DeclaredMethod(typeof(ListCreator), "TurnOffAllItemsNotSelected"), prefix: Patch("ClearShopFocus"));
             hooks.Patch(AccessTools.DeclaredMethod(typeof(ListCreator), "TurnOnItem"), prefix: Patch("FocusRow"));
             hooks.Patch(AccessTools.DeclaredMethod(typeof(ListCreator), "PopulateList"),
@@ -341,7 +370,7 @@ namespace Sniccup.Wardrobe
         static void StockName(Item __instance)
         {
             Piece piece;
-            if (__instance.itemName != null && Wardrobe.pieces.TryGetValue(__instance.itemName, out piece) && piece.stock == __instance)
+            if (Custom(__instance, out piece))
             {
                 __instance.locItemName = piece.Name;
                 __instance.locItemDescription = piece.definition.description ?? "";
@@ -354,7 +383,7 @@ namespace Sniccup.Wardrobe
             {
                 var item = ScriptableObject.CreateInstance<ClothingItem>();
                 item.hideFlags = HideFlags.HideAndDontSave;
-                item.name = item.itemName = item.bodyPartName = piece.part.name;
+                item.name = item.itemName = item.bodyPartName = piece.key;
                 item.itemCategory = ItemCategory.ClothingHair;
                 item.bodyPartType = (BodyPartManager.Type)Enum.Parse(typeof(BodyPartManager.Type), slots[piece.slot]);
                 item.cost = piece.definition.price;
@@ -378,7 +407,7 @@ namespace Sniccup.Wardrobe
         {
             __state = null;
             var shop = __instance.shop;
-            if (!shop || shop.items == null || Wardrobe.Count == 0) return;
+            if (!shop || shop.items == null) return;
             List<Piece> stock;
             if (!Wardrobe.stores.TryGetValue(shop.name, out stock)) return;
             var player = Data<Player>();
@@ -438,8 +467,7 @@ namespace Sniccup.Wardrobe
 
         internal static bool Custom(Item item, out Piece piece)
         {
-            piece = null;
-            return item && item.itemName != null && Wardrobe.pieces.TryGetValue(item.itemName, out piece) && piece.stock == item;
+            return AnimalShop.Listing(item, out piece);
         }
 
         static bool Owned(ClothingItem clothingItem, ref bool __result)
@@ -457,6 +485,7 @@ namespace Sniccup.Wardrobe
             Load(player);
             if (loadedSlot < 0 || Available(piece) || !Eligible(piece, player)) return false;
             piece.WarmIcon();
+            if (piece.clothing != null) return !piece.failed && AnimalChanges.Herd;
             return !piece.failed && piece.Front();
         }
 
@@ -486,8 +515,15 @@ namespace Sniccup.Wardrobe
         {
             Piece piece;
             if (!Custom(clothingItem, out piece)) return true;
-            if (CanSell(piece)) Grant(piece.part.name, Data<Player>(), true);
+            if (!CanSell(piece)) return false;
+            GrantPurchase(piece);
             return false;
+        }
+
+        static void GrantPurchase(Piece piece)
+        {
+            if (piece.clothing != null) AnimalShop.Buy(piece);
+            else Grant(piece.key, Data<Player>(), true);
         }
     }
     [DefaultExecutionOrder(500)]

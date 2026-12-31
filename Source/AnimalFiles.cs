@@ -51,10 +51,10 @@ namespace Sniccup.Wardrobe
 
         string ManifestText(Formatting format)
         {
-            if (!pack.traits.Any(t => t.replace != null)) return JsonConvert.SerializeObject(pack, format, settings);
+            if (!pack.traits.Any(t => !t.Inherited)) return JsonConvert.SerializeObject(pack, format, settings);
             var data = JObject.FromObject(pack, JsonSerializer.Create(settings));
             foreach (JObject entry in data["traits"])
-                if (entry["replace"] != null)
+                if (entry["replace"] != null || entry["clothing"] != null)
                     foreach (string field in stats) entry.Remove(field);
             return data.ToString(format);
         }
@@ -132,6 +132,7 @@ namespace Sniccup.Wardrobe
                     throw new IOException("Two entries replace " + Patterns.Target(t) + ". Keep one or choose different breeds.");
                 patterns.Add(t);
             }
+            if (checkSheet) BreedingPairs.CheckPack(pack.traits, true);
         }
 
         void CheckDisk()

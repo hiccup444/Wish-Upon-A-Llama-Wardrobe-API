@@ -31,8 +31,8 @@ namespace Sniccup.Wardrobe
                 TraitSaves.Install(hooks);
                 savesReady = true;
                 if (Genes.catalog.Count != 0) Enable();
-                else if (Patterns.Any) EnableArt();
-                log.LogInfo("Animal traits: " + Genes.catalog.Count);
+                else if (Patterns.Any || AnimalCloset.items.Count > 0) EnableArt();
+                log.LogInfo("Animal traits: " + Genes.catalog.Count + ", clothing: " + AnimalCloset.items.Count);
             }
             catch (Exception e)
             {
@@ -56,6 +56,7 @@ namespace Sniccup.Wardrobe
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(BreedScript), "GenerateAnimal"),
                     prefix: Method("BeginBreeding"), postfix: Method("Offspring"), finalizer: Method("EndBreeding"));
                 TraitRules.Install(hooks);
+                TraitForecast.Install(hooks);
                 Post(hooks, typeof(Pattern), "Clone", "Clone");
                 Post(hooks, typeof(AdoptionController), "BuildRequestForCharacter", "Request");
                 hooks.Patch(AccessTools.DeclaredMethod(typeof(AdoptionController), "ResyncRequestColoring"),
@@ -85,10 +86,16 @@ namespace Sniccup.Wardrobe
             try
             {
                 Post(hooks, typeof(Animal), "colorAnimal", "Portrait");
+                Post(hooks, typeof(AnimalInformation), "updateAbout", "AnimalInfo");
+                hooks.Patch(AccessTools.DeclaredMethod(typeof(AnimalInformation), "Cancel"), prefix: Method("CancelDressing"));
+                hooks.Patch(AccessTools.DeclaredMethod(typeof(PlayerInformation), "Close", System.Type.EmptyTypes),
+                    prefix: Method("CloseBag"));
                 Post(hooks, typeof(AnimalList), "addExistingAnimal", "Listed");
                 var visible = AccessTools.DeclaredMethod(typeof(GearSocket), "OnBecameVisible");
                 if (visible != null) hooks.Patch(visible, postfix: Method("Visible"));
                 Post(hooks, typeof(FamilyTree), "SetUpMember", "Relative");
+                var examples = AccessTools.DeclaredMethod(typeof(BreedScript), "ShowExampleBabies");
+                if (examples != null) hooks.Patch(examples, postfix: new HarmonyMethod(typeof(TraitArt), "FitExamples"));
                 Post(hooks, typeof(BreedScript), "RefreshBreeds", "RefreshPatterns");
                 Post(hooks, typeof(SpawnGameAnimal), "SetAnimalColour", "Game");
                 artReady = true;
@@ -279,12 +286,10 @@ namespace Sniccup.Wardrobe
         static void Listed(GameObject newAnimal)
         {
             // Both spawners finish here, even if Mono inlined createAnimal.
-            if (!Patterns.Any || !newAnimal) return;
-            CoatColors coat;
-            if (newAnimal.TryGetComponent(out coat) && coat.enabled) return;
+            if (!newAnimal) return;
             GenericAnimal view;
             if (newAnimal.TryGetComponent(out view) && view.animalTrait != null)
-                CoatColors.Replace(newAnimal, view.animalTrait, false);
+                TraitArt.Listed(newAnimal, view.animalTrait);
         }
 
         static void Visible(GearSocket __instance)
@@ -315,6 +320,15 @@ namespace Sniccup.Wardrobe
             if (go.GetComponent<UnityEngine.UI.Image>().sprite != __instance.questionMark) return;
             CoatColors.Clear(go);
             TraitArt.ClearLayers(go);
+        }
+
+        static void AnimalInfo(AnimalInformation __instance) { AnimalDresser.Bind(__instance); }
+        static bool CancelDressing(AnimalInformation __instance) { return !AnimalDresser.Cancel(__instance); }
+
+        static bool CloseBag(PlayerInformation __instance)
+        {
+            var modal = __instance.animalModal;
+            return !modal || !modal.activeInHierarchy || !AnimalDresser.Cancel(modal.GetComponent<AnimalInformation>());
         }
 
         static void Portrait(Animal __instance, GameObject instance) { TraitArt.Portrait(instance, __instance); }

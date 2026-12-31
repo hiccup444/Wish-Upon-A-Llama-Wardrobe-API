@@ -7,7 +7,7 @@ namespace Sniccup.Wardrobe
     internal static class LegendaryStar
     {
         const int blank = 27;
-        static readonly System.Random dice = new System.Random();
+        static readonly System.Random random = new System.Random();
         static readonly System.Reflection.FieldInfo field = AccessTools.Field(typeof(CustomMonoBehaviour), "animalColors");
         static AnimalColors colors;
         static int best = -1;
@@ -71,6 +71,7 @@ namespace Sniccup.Wardrobe
         internal static bool Roll(bool mom, bool dad, Animal mother, Animal father)
         {
             if (!Ready()) return false;
+            var dice = TraitForecast.Dice(random);
             // match GenerateColorArray
             int a = mom ? best : blank;
             int b = dad ? best : blank;

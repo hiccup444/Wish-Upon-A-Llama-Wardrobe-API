@@ -37,6 +37,9 @@ namespace Sniccup.Wardrobe
         public string texture = null, color = null, part = null, benchmark = null;
         public string[] colors;
         public string replace, breed;
+        public BreedingPair[] combinations;
+        public AnimalClothing clothing;
+        internal bool Inherited { get { return replace == null && clothing == null; } }
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         public bool wholeCoat, varyColors;
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
@@ -94,6 +97,8 @@ namespace Sniccup.Wardrobe
         {
             var copy = (Trait)MemberwiseClone();
             copy.sheet = null;
+            if (clothing != null) copy.clothing = clothing.Copy();
+            if (combinations != null) copy.combinations = Array.ConvertAll(combinations, p => p == null ? null : p.Copy());
             if (colors != null) copy.colors = (string[])colors.Clone();
             if (frames != null) copy.frames = new Dictionary<string, int>(frames, StringComparer.Ordinal);
             if (offsets != null)
@@ -111,7 +116,7 @@ namespace Sniccup.Wardrobe
         bool Lookup<T>(Dictionary<string, T> table, string pose, out T result)
         {
             if (table.TryGetValue(pose, out result)) return true;
-            if (replace == null) return false;
+            if (replace == null && species != "Fish") return false;
             int split = pose.IndexOf('|');
             string body = split < 0 ? pose : pose.Substring(0, split);
             if (split >= 0 && table.TryGetValue(body, out result)) return true;
@@ -167,7 +172,13 @@ namespace Sniccup.Wardrobe
             foreach (float n in new[] { shop, wild, mutation, oneParent, bothParents, request })
                 if (!(n >= 0 && n <= 100)) throw new InvalidDataException("Use percentages from 0 to 100.");
 
-            if (replace != null) Patterns.Check(this);
+            if (combinations != null)
+            {
+                if (!Inherited) throw new InvalidDataException("Only inherited traits can be breeding results.");
+                BreedingPairs.Check(combinations, species, pack.id);
+            }
+            if (clothing != null) clothing.Check(this);
+            else if (replace != null) Patterns.Check(this);
             else if (breed != null) throw new InvalidDataException("Choose a pattern before setting a breed.");
             if (varyColors && colors == null) throw new InvalidDataException("Color variations need a palette.");
             if ((loop != 0 || fps != 0) && (part != null || loop < 2 || loop > 64 || rows % loop != 0 || fps < 1 || fps > 24))
@@ -190,8 +201,8 @@ namespace Sniccup.Wardrobe
                 slot = "color." + part;
                 return;
             }
-            if (replace == null) Registration.CheckPackId(slot);
-            if (slot.StartsWith("color.", StringComparison.Ordinal) || color != null || colors != null ||
+            if (Inherited) Registration.CheckPackId(slot);
+            if (slot != null && slot.StartsWith("color.", StringComparison.Ordinal) || color != null || colors != null ||
                 string.IsNullOrEmpty(texture) || texture != Path.GetFileName(texture) || texture.IndexOf(':') >= 0 ||
                 !texture.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Use a slot and local PNG.");
@@ -201,6 +212,8 @@ namespace Sniccup.Wardrobe
             int first = replace == null ? 0 : -1;
             foreach (int index in frames.Values)
                 if (index < first || index >= Cells) throw new InvalidDataException("Frame outside the sheet.");
+            if (clothing != null && checkSheet && !AnimalPoses.For(species).Exists(row => Cell(row[4]) >= 0))
+                throw new InvalidDataException("No clothing frames match " + species + ".");
             if (replace != null && checkSheet && !AnimalPoses.HasArtwork(this))
                 throw new InvalidDataException("No matching poses for " + Patterns.Target(this) + ". Check Frames.txt.");
             if (x < -256 || x > 256 || y < -256 || y > 256) throw new InvalidDataException("Keep offsets within 256 pixels.");
@@ -209,7 +222,7 @@ namespace Sniccup.Wardrobe
                     if (p == null || p.x < -256 || p.x > 256 || p.y < -256 || p.y > 256)
                         throw new InvalidDataException("Check the frame offsets.");
             if (checkSheet)
-                sheet = SheetFile.Open(Path.Combine(folder, texture), new Cosmetic { width = width, height = height }, columns, rows, preview);
+                sheet = SheetFile.Open(Path.Combine(folder, texture), new Cosmetic { width = width, height = height }, columns, rows, preview || clothing != null);
         }
     }
 
@@ -250,20 +263,27 @@ namespace Sniccup.Wardrobe
                 {
                     t.Setup(pack, folder);
                     Patterns.CheckId(t);
-                    if (t.replace != null) Patterns.Add(t);
-                    else Add(t);
+                    Register(t);
                 }
                 catch (Exception e) { Plugin.Warn(pack.name + ": " + e.Message); }
             }
         }
 
-        internal static void Add(Trait t)
+        internal static void Register(Trait t)
         {
+            if (t.clothing != null) { AnimalCloset.Add(t); return; }
+            if (t.replace != null) { Patterns.Add(t); return; }
             List<Trait> list;
             if (!species.TryGetValue(t.kind, out list)) species[t.kind] = list = new List<Trait>();
             list.Add(t);
             t.matchId = -2 - catalog.Count;
             catalog.Add(t.key, t);
+        }
+
+        internal static TraitOdds Odds(Species kind)
+        {
+            List<Trait> list;
+            return species.TryGetValue(kind, out list) ? TraitOdds.For(kind, list) : null;
         }
 
         internal static TraitOdds Odds(Trait t)

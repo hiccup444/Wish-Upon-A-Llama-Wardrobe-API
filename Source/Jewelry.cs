@@ -33,6 +33,7 @@ namespace Sniccup.Wardrobe
                 catch (Exception ex) { Warn("Using the full jewelry list: " + ex.Message); }
                 selectVan = (Action<JewelryCrafting, int>)Delegate.CreateDelegate(
                     typeof(Action<JewelryCrafting, int>), AccessTools.DeclaredMethod(van, "SelectRow"));
+                hooks.Patch(AccessTools.DeclaredMethod(van, "Choose"), prefix: Patch("AnimalJewelry"));
                 chooseJewelry = (Action<JewelryCrafting, Recipe>)Delegate.CreateDelegate(
                     typeof(Action<JewelryCrafting, Recipe>), AccessTools.DeclaredMethod(van, "Choose"));
                 fillJewelry = (Action<JewelryCrafting, GameObject, Recipe>)Delegate.CreateDelegate(
@@ -102,6 +103,18 @@ namespace Sniccup.Wardrobe
             }
         }
 
+        static bool AnimalJewelry(JewelryCrafting __instance, Recipe __0, BuySellAnimal ___buySellAnimal,
+            List<Recipe> ___rowRecipes, int ___curRow)
+        {
+            Piece piece;
+            if (__0 == null || !Custom(__0.result, out piece) || piece.clothing == null) return true;
+            // The usual confirmation says it'll take gems from your inventory.
+            string prompt = "Buy " + piece.Name + " for $" + GameWideSettings.Earned(__0.fee) + "?";
+            __instance.canvasController.InitiateConfirmation(prompt, true, null,
+                () => BuyJewelry(__instance, __0, ___buySellAnimal, ___rowRecipes, ___curRow), true);
+            return false;
+        }
+
         static bool BuyJewelry(JewelryCrafting __instance, Recipe __0, BuySellAnimal ___buySellAnimal,
             List<Recipe> ___rowRecipes, int ___curRow)
         {
@@ -115,9 +128,11 @@ namespace Sniccup.Wardrobe
                 van.canvasController.initiateNotification(Loc.Get("ui.not_enough_short"), _onlyCloseSelf: true);
                 return false;
             }
-            Grant(piece.key, Data<Player>(), true);
+            if (piece.clothing == null) GrantPurchase(piece);
+            else AnimalCloset.Grant(piece.clothing);
             if (van.canvasController.alert)
-                van.canvasController.alert.StartAlert(Loc.Format("ui.clothing_unlocked", piece.Name));
+                van.canvasController.alert.StartAlert(piece.clothing != null ? AnimalShop.Notice(piece) :
+                    Loc.Format("ui.clothing_unlocked", piece.Name));
             populateVan(van);
             selectVan(van, ___rowRecipes.Count == 0 ? -1 : Mathf.Clamp(___curRow, 0, ___rowRecipes.Count - 1));
             return false;

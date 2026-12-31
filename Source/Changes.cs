@@ -26,7 +26,7 @@ namespace Sniccup.Wardrobe
                 finally { busy = false; }
             }
 
-            static void Tell(Delegate handlers, string key = null)
+            static void Tell(Delegate handlers, object key = null)
             {
                 if (handlers == null || busy) return;
                 busy = true;
@@ -37,7 +37,8 @@ namespace Sniccup.Wardrobe
                         try
                         {
                             if (key == null) ((Action)handler)();
-                            else ((Action<string>)handler)(key);
+                            else if (key is Animal) ((Action<Animal>)handler)((Animal)key);
+                            else ((Action<string>)handler)((string)key);
                         }
                         catch (Exception e) { Plugin.Warn(handler.Method.Name + ": " + e.Message); }
                     }

@@ -55,6 +55,8 @@ namespace Sniccup.Wardrobe
         {
             h.Patch(AccessTools.DeclaredMethod(typeof(BreedScript), "RefreshCosts"),
                 prefix: new HarmonyMethod(typeof(TraitSaves), "CheckBreeds"));
+            h.Patch(AccessTools.DeclaredMethod(typeof(Animals), "Clear"),
+                postfix: new HarmonyMethod(typeof(AnimalOutfitSaves), "Reset"));
             var manager = typeof(GameSaveManager);
             var load = AccessTools.DeclaredMethod(manager, "LoadScriptables");
             var machine = load.GetCustomAttribute<AsyncStateMachineAttribute>();
@@ -91,6 +93,7 @@ namespace Sniccup.Wardrobe
             var book = state as AnimalBreed;
             if (!herd && !board && !book) return json;
 
+            if (herd) json = AnimalOutfitSaves.Write(herd, json);
             var extra = new Extras();
             if (herd)
                 foreach (var pair in herd.animalDict)
@@ -107,15 +110,15 @@ namespace Sniccup.Wardrobe
             return json.Substring(0, json.Length - 1) + ",\"wardrobeTraits\":" + data + "}";
         }
 
-        static readonly JsonSerializerSettings settings = new JsonSerializerSettings {
+        internal static readonly JsonSerializerSettings settings = new JsonSerializerSettings {
             TypeNameHandling = TypeNameHandling.None, MetadataPropertyHandling = MetadataPropertyHandling.Ignore,
             MaxDepth = 8, DateParseHandling = DateParseHandling.None,
             CheckAdditionalContent = false
         };
 
-        static List<Entry> Entries(string json)
+        internal static JArray Rows(string json, string name)
         {
-            const string marker = "\"wardrobeTraits\"";
+            string marker = "\"" + name + "\"";
             if (string.IsNullOrEmpty(json)) return null;
             int index = 0, start;
             do
@@ -127,13 +130,23 @@ namespace Sniccup.Wardrobe
                 while (start < json.Length && char.IsWhiteSpace(json[start])) start++;
             } while (start >= json.Length || json[start] != ':');
 
+            try { return JsonConvert.DeserializeObject<JArray>(json.Substring(start + 1), settings); }
+            catch (JsonException e)
+            {
+                Plugin.Warn(name + ": " + e.Message);
+                return new JArray(JValue.CreateNull());
+            }
+        }
+
+        static List<Entry> Entries(string json)
+        {
+            var rows = Rows(json, "wardrobeTraits");
+            if (rows == null) return null;
             // skip bad rows individually
             var entries = new List<Entry>();
             try
             {
-                var rows = JsonConvert.DeserializeObject<JArray>(json.Substring(start + 1), settings);
                 var serializer = JsonSerializer.Create(settings);
-                if (rows == null) return null;
                 foreach (var row in rows)
                 {
                     Entry entry = null;
@@ -157,9 +170,11 @@ namespace Sniccup.Wardrobe
         internal static List<string> Missing(string json)
         {
             var missing = new List<string>();
-            if (json.IndexOf("wardrobeTraits", StringComparison.Ordinal) < 0) return missing;
+            bool clothing = json.IndexOf(AnimalOutfitSaves.field, StringComparison.Ordinal) >= 0;
+            if (!clothing && json.IndexOf("wardrobeTraits", StringComparison.Ordinal) < 0) return missing;
             foreach (var state in JsonUtility.FromJson<ISavableContainer>(json).JsonStates)
             {
+                if (clothing) AnimalOutfitSaves.Missing(state, missing);
                 var rows = Entries(state);
                 if (rows == null) continue;
                 foreach (var row in rows)
@@ -188,7 +203,12 @@ namespace Sniccup.Wardrobe
                 pending = new Repairs { herd = new WeakReference(herd) };
                 recheck.Add(pending);
                 foreach (var a in herd.animalDict.Values)
-                    if (a != null) Genes.Clear(a.coloring);
+                    if (a != null)
+                    {
+                        Genes.Clear(a.coloring);
+                        AnimalCloset.Set(a, null);
+                    }
+                AnimalOutfitSaves.Read(herd, json);
             }
             if (board && board.requests != null)
                 foreach (var card in board.requests)
@@ -253,6 +273,7 @@ namespace Sniccup.Wardrobe
             {
                 var herd = pending.herd.Target as Animals;
                 if (!herd) continue;
+                AnimalOutfitSaves.SharePurchases(b.curAnimals, herd);
                 if (pending.ids.Count == 0 && changedBreeds.Count == 0) continue;
                 foreach (var pair in herd.animalDict)
                 {

@@ -83,7 +83,7 @@ namespace Sniccup.Wardrobe
         void NewAnimal(bool adding)
         {
             Action back = () => { if (adding) AnimalDesk(); else { ClearAnimalEditor(); BackToPack(); } };
-            AnimalCard(adding ? "Add a trait" : "Create an animal pack", back);
+            AnimalCard(adding ? "Add to animal pack" : "Create an animal pack", back);
             TMP_InputField name = null, id = null;
             if (!adding)
             {
@@ -95,10 +95,10 @@ namespace Sniccup.Wardrobe
                 });
             }
             else Text(fileCard, animals.pack.name, 0, 98, 480, 21);
-            var title = Field("Trait name", 40, "");
+            var title = Field("Name", 40, "");
             string kind = adding ? trait.species : "Rabbit";
             string part = "face", breed = null;
-            bool png = false, replace = false;
+            bool png = false, replace = false, clothing = false;
             Text(fileCard, "Animal", -190, 1, 165, 18);
             Button choose = null, target = null, scope = null;
             Action<string, string> change = (species, layer) => {
@@ -129,25 +129,28 @@ namespace Sniccup.Wardrobe
                 PickBreed(kind, part, breed, s => { breed = s; Caption(scope).text = s ?? "Any breed"; }), 16);
             Arrow(scope.transform, 89, 0, 0);
             Caption(scope).rectTransform.sizeDelta = new Vector2(175, 24);
-            Button color = null, art = null, swap = null;
+            Button color = null, art = null, swap = null, wear = null;
             Action<int> select = type => {
                 png = type == 1;
                 replace = type == 2;
+                clothing = type == 3;
+                Paint(wear, clothing ? gold : cream);
                 Paint(color, type == 0 ? gold : cream);
                 Paint(art, png ? gold : cream);
                 Paint(swap, replace ? gold : cream);
                 tip.gameObject.SetActive(!replace);
-                tip.text = png ? "Add a new layer, like horns or wings." : "Add a color for one part or a palette for the whole coat.";
+                tip.text = clothing ? "Add clothing or an accessory that the player can put on an animal." : png ? "Add a new layer, like horns or wings." : "Add a color for one part or a palette for the whole coat.";
                 labelPart.gameObject.SetActive(replace);
                 target.gameObject.SetActive(replace);
                 scope.gameObject.SetActive(replace);
             };
-            color = Key(fileCard, "New color", -184, -40, 171, 28, gold, () => select(0));
-            art = Key(fileCard, "PNG artwork", 0, -40, 177, 28, cream, () => select(1));
-            swap = Key(fileCard, "Replace pattern", 184, -40, 171, 28, cream, () => select(2));
+            color = Key(fileCard, "New color", -223, -40, 118, 28, gold, () => select(0));
+            art = Key(fileCard, "PNG trait", -90, -40, 127, 28, cream, () => select(1));
+            swap = Key(fileCard, "Replace pattern", 64, -40, 159, 28, cream, () => select(2));
+            wear = Key(fileCard, "Clothing", 220, -40, 133, 28, cream, () => select(3));
             select(0);
             Key(fileCard, "Cancel", -141, -131, 247, 29, rose, back);
-            Key(fileCard, adding ? "Add trait" : "Create pack", 141, -131, 247, 29, gold, () => {
+            Key(fileCard, adding ? "Add entry" : "Create pack", 141, -131, 247, 29, gold, () => {
                 try
                 {
                     string label = title.text.Trim();
@@ -161,6 +164,7 @@ namespace Sniccup.Wardrobe
                         entry.replace = part;
                         entry.breed = breed;
                     }
+                    else if (clothing) entry.clothing = new AnimalClothing();
                     else if (!png)
                     {
                         entry.part = "body";
@@ -179,13 +183,13 @@ namespace Sniccup.Wardrobe
             string id = Slug(entry.name);
             entry.id = id;
             for (int n = 2; others.Any(t => t.id == entry.id); n++) entry.id = id + "-" + n;
-            if (entry.replace == null)
+            if (entry.Inherited)
             {
                 entry.slot = entry.part == null ? entry.id : "color.body";
                 entry.value = 10;
                 entry.shop = entry.wild = entry.request = 1;
             }
-            else if (others.Any(t => Patterns.Overlap(t, entry)))
+            else if (entry.replace != null && others.Any(t => Patterns.Overlap(t, entry)))
                 throw new IOException("This pack already replaces " + Patterns.Target(entry) + ".");
             project.pack.traits = others.Concat(new[] { entry }).ToArray();
             animals = project;
@@ -202,6 +206,8 @@ namespace Sniccup.Wardrobe
             artTime = 0;
             shadeIndex = colorVariant = 0;
             animalTab = 0;
+            testDye = null;
+            pairPage = 0;
             animalPose = "Idle";
             facing = trait.replace == null || trait.replace == "face" || trait.replace == "eyes" ? "Front" : "Left";
             sampleColor = 0;
@@ -227,14 +233,15 @@ namespace Sniccup.Wardrobe
             Caption(select).rectTransform.sizeDelta = new Vector2(199, 24);
             Arrow(select.transform, 104, 0, 0);
             Key(fileCard, "+ Add", -44, 123, 64, 28, rose, () => NewAnimal(true));
-            var tabs = trait.replace == null ? new[] { trait.part == null ? "Artwork" : "Color", "Details", "Chances" } :
-                new[] { "Artwork", "Pattern" };
+            var tabs = trait.Inherited ? new[] { trait.part == null ? "Artwork" : "Color", "Details", "Chances", "Pairs" } :
+                new[] { "Artwork", trait.clothing == null ? "Pattern" : "Clothing" };
             if (trait.replace != null) ComparePattern();
             for (int i = 0; i < tabs.Length; i++)
             {
                 int n = i;
-                Key(fileCard, tabs[i], (trait.replace == null ? 59 : 55) + 104*i, 123, trait.replace == null ? 98 : 96, 28, n == animalTab ? gold : paper,
-                    () => { animalTab = n; AnimalDesk(); });
+                int x = trait.Inherited ? 44 + 78*i : 55 + 104*i;
+                Key(fileCard, tabs[i], x, 123, trait.Inherited ? 74 : 97, 28, n == animalTab ? gold : paper,
+                    () => { animalTab = n; AnimalDesk(); }, trait.Inherited ? 15 : 17);
             }
             Fill(fileCard, -1, -23, 2, 278, 0xd9947f);
             AnimalStage();
@@ -244,8 +251,10 @@ namespace Sniccup.Wardrobe
                 else if (trait.part == null) ArtTab(); else ColorTab();
             }
             else if (trait.replace != null) PatternTab();
+            else if (trait.clothing != null) AnimalClothingTab();
             else if (animalTab == 1) AnimalDetails();
-            else Chances();
+            else if (animalTab == 2) Chances();
+            else BreedingTab();
             DrawAnimal();
             AnimalStatus();
             if (trait.texture != null && !animalTexture) RefreshAnimalPng();
@@ -260,7 +269,7 @@ namespace Sniccup.Wardrobe
             animalSave.interactable = animals.Dirty;
             packNote.text = trait.replace != null && showOriginal ? "Viewing the original pattern. Choose Show edit to continue adjusting it." :
                 trait.replace != null && trait.texture == null ? "Replacing " + Patterns.Target(trait) + ". Choose a grayscale PNG." :
-                trait.part == null && trait.texture == null ? "Choose a PNG for this trait before saving." :
+                trait.part == null && trait.texture == null ? "Choose a PNG on the Artwork tab before saving." :
                 animals.Dirty ? "Unsaved changes   /   Ctrl + S to save" :
                 trait.loop > 0 ? "Click the Pose or Art arrows. Space plays both." :
                 animalTab == 0 && trait.replace != null ? "Choose a pose to check the marking. Space plays or pauses the preview." :
@@ -301,18 +310,18 @@ namespace Sniccup.Wardrobe
 
         void AnimalList(int page)
         {
-            AnimalCard("Choose a trait", AnimalDesk);
+            AnimalCard("Animal pack", AnimalDesk);
             var all = animals.pack.traits;
             for (int i = page*7; i < all.Length && i < page*7+7; i++)
             {
                 int n = i;
                 var t = all[n];
-                string target = t.replace == null ? t.part ?? "PNG" : PatternLabel(t.replace) + "   /   " + (t.breed ?? "Any breed");
+                string target = t.clothing != null ? t.clothing.slot + " clothing" : t.replace == null ? t.part ?? "PNG" : PatternLabel(t.replace) + "   /   " + (t.breed ?? "Any breed");
                 Key(fileCard, t.name + "   /   " + DisplaySpecies(t.species) + "   /   " + target,
                     0, 116 - 35*(i%7), 514, 29, n == animalIndex ? gold : cream, () => StartTrait(n));
             }
             if (page > 0) Key(fileCard, "Previous", -170, -140, 144, 27, rose, () => AnimalList(page-1));
-            Key(fileCard, "Add trait", 0, -140, 144, 27, gold, () => NewAnimal(true));
+            Key(fileCard, "Add entry", 0, -140, 144, 27, gold, () => NewAnimal(true));
             if (all.Length > (page+1)*7) Key(fileCard, "Next", 170, -140, 144, 27, rose, () => AnimalList(page+1));
         }
 
@@ -323,10 +332,10 @@ namespace Sniccup.Wardrobe
             Text(fileCard, animals.folder, 0, 83, 587, 16);
             Key(fileCard, "Save pack", -130, 38, 242, 30, gold, () => SaveAnimals(false, true));
             Key(fileCard, "Export ZIP", 130, 38, 242, 30, gold, () => SaveAnimals(true, true));
-            Key(fileCard, "Add trait", -130, -2, 242, 30, cream, () => NewAnimal(true));
+            Key(fileCard, "Add entry", -130, -2, 242, 30, cream, () => NewAnimal(true));
             if (Directory.Exists(animals.folder)) FolderButton(animals.folder, 130, -2, 242);
             else Text(fileCard, "Save to create folder", 130, -2, 242, 17);
-            Key(fileCard, "Remove trait", -130, -42, 242, 30, rose, RemoveAnimal).interactable = animals.pack.traits.Length > 1;
+            Key(fileCard, "Remove entry", -130, -42, 242, 30, rose, RemoveAnimal).interactable = animals.pack.traits.Length > 1;
             Key(fileCard, "Close pack", 130, -42, 242, 30, rose, LeaveAnimals);
             Key(fileCard, "Export guides", 0, -84, 246, 29, cream, AnimalGuides);
             Key(fileCard, "Back", 0, -132, 246, 29, cream, AnimalDesk);
@@ -336,7 +345,23 @@ namespace Sniccup.Wardrobe
         void RemoveAnimal()
         {
             AnimalCard("Remove " + TraitLabel(trait) + "?", AnimalDesk);
-            string note = trait.replace != null ? "The original pattern returns. Your PNG stays in the folder." :
+            string full = animals.pack.id + "/" + trait.id;
+            var dependent = animals.pack.traits.FirstOrDefault(t => t != trait && t.combinations != null &&
+                t.combinations.Any(p => p.first == full || p.second == full || p.first == trait.id || p.second == trait.id));
+            if (dependent != null)
+            {
+                Text(fileCard, "This is a parent trait for " + dependent.name + ".", 0, 34, 583, 19);
+                Text(fileCard, "Change or remove its breeding pair first.", 0, -3, 580, 18);
+                Key(fileCard, "Back", -126, -92, 231, 28, rose, AnimalDesk);
+                Key(fileCard, "Show pairs", 126, -92, 231, 28, gold, () => {
+                    StartTrait(Array.IndexOf(animals.pack.traits, dependent));
+                    animalTab = 3;
+                    AnimalDesk();
+                });
+                return;
+            }
+            string note = trait.clothing != null ? "Game saves using this item will lose it. Your PNG stays in the folder." :
+                trait.replace != null ? "The original pattern returns. Your PNG stays in the folder." :
                 "The PNG stays in the folder. Saves that use this trait will lose it.";
             Text(fileCard, note, 0, 30, 585, 18);
             Key(fileCard, "Cancel", -130, -92, 232, 28, cream, AnimalDesk);
@@ -426,10 +451,11 @@ namespace Sniccup.Wardrobe
 
         void TraitName()
         {
-            Label(fileCard, "Trait name", 14, 78, 100, 17);
-            var label = Input("Trait name", trait.name, 213, 78, 204, 36);
+            string caption = trait.clothing == null ? "Trait name" : "Item name";
+            Label(fileCard, caption, 14, 78, 100, 17);
+            var label = Input(caption, trait.name, 213, 78, 204, 36);
             label.onEndEdit.AddListener(s => {
-                if (!Genes.Label(s)) { label.text = trait.name; packNote.text = "Enter a name for your trait."; return; }
+                if (!Genes.Label(s)) { label.text = trait.name; packNote.text = "Enter a name."; return; }
                 trait.name = s.Trim();
                 AnimalChange();
                 Caption(animalSelect).text = TraitLabel(trait);

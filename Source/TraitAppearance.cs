@@ -56,7 +56,7 @@ namespace Sniccup.Wardrobe
         {
             frame = default(TraitFrame);
             if (!Main || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(bodySprite)) return false;
-            var t = FindTrait(key) ?? Patterns.Find(key);
+            var t = FindTrait(key) ?? Patterns.Find(key) ?? AnimalCloset.Find(key);
             if (t == null || t.part != null || !(seconds >= 0) || double.IsInfinity(seconds) || double.IsInfinity(seconds * t.fps)) return false;
             if (t.replace != null)
             {

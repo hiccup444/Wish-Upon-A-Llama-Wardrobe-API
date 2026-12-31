@@ -6,7 +6,7 @@ using WishUponALlama.Localization;
 
 namespace Sniccup.Wardrobe
 {
-    internal sealed class Piece
+    internal sealed partial class Piece
     {
         internal readonly string key;
         internal readonly BodyPart part;
@@ -43,7 +43,7 @@ namespace Sniccup.Wardrobe
         {
             if (failed || sheet.HasCrop) return;
             int width;
-            try { sheet.Crop(out width); }
+            try { sheet.Crop(out width, clothing); }
             catch (Exception ex) { Failed(ex); }
         }
 
@@ -53,7 +53,7 @@ namespace Sniccup.Wardrobe
             try
             {
                 int width;
-                var pixels = sheet.Crop(out width);
+                var pixels = sheet.Crop(out width, clothing);
                 icon = Sniccup.Wardrobe.ShopIcon.Draw(key, definition, pixels, width);
             }
             catch (Exception ex) { Failed(ex); }

@@ -61,24 +61,21 @@ namespace Sniccup.Wardrobe
                     pending.Add(t);
                 }
 
+                BreedingPairs.CheckPack(pending);
                 // don't register half a pack
-                bool hasTraits = pending.Exists(t => t.replace == null);
+                bool hasTraits = pending.Exists(t => t.Inherited);
                 if (hasTraits)
                 {
                     AnimalHooks.Enable();
                     TraitOdds.Clear();
                 }
                 else AnimalHooks.EnableArt();
-                foreach (var t in pending)
-                {
-                    if (t.replace != null) Patterns.Add(t);
-                    else Genes.Add(t);
-                }
+                foreach (var t in pending) Genes.Register(t);
                 var species = new HashSet<global::Type>();
                 foreach (var t in pending)
                     if (t.replace != null && Patterns.Find(t.key) == t) species.Add(t.kind);
                 AnimalHooks.RefreshAnimals(species);
-                if (hasTraits || species.Count != 0) return true;
+                if (hasTraits || species.Count != 0 || pending.Exists(t => t.clothing != null)) return true;
                 error = "No active patterns in this pack. Check the log for conflicts or invalid artwork.";
                 return false;
             }
@@ -110,6 +107,8 @@ namespace Sniccup.Wardrobe
             var list = new List<Trait>();
             string prefix = id + "/";
             foreach (var t in Genes.catalog.Values)
+                if (t.key.StartsWith(prefix, StringComparison.Ordinal)) list.Add(t.Copy());
+            foreach (var t in AnimalCloset.items.Values)
                 if (t.key.StartsWith(prefix, StringComparison.Ordinal)) list.Add(t.Copy());
             Patterns.Collect(prefix, list);
             if (list.Count == 0) return null;

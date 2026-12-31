@@ -82,6 +82,7 @@ namespace Sniccup.Wardrobe
                 animalCells[index] = sprite;
             }
             img.sprite = sprite;
+            img.color = trait.clothing != null && trait.clothing.dyeable && testDye != null ? Trait.Hex(testDye) : Color.white;
             img.enabled = true;
             img.rectTransform.sizeDelta = sprite.rect.size * unit;
             img.rectTransform.anchoredPosition = animalPan + new Vector2(x + trait.x, y + trait.y) * unit;

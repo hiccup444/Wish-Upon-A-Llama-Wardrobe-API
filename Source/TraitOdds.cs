@@ -14,6 +14,7 @@ namespace Sniccup.Wardrobe
         internal static int RequestBudget { get { return requests.Value; } }
         internal readonly Pool shop = new Pool(), wild = new Pool(), mutation = new Pool();
         internal readonly Pool anyBreed = new Pool(), namedBreed = new Pool();
+        internal readonly BreedingPairs pairs = new BreedingPairs();
         readonly bool waiting;
         internal bool Ready { get { return !waiting; } }
 
@@ -49,7 +50,7 @@ namespace Sniccup.Wardrobe
             foreach (var t in Genes.catalog.Values)
                 if (t.species == selected.species && !t.key.StartsWith(prefix, StringComparison.Ordinal)) list.Add(t);
             foreach (var t in pack.traits)
-                if (t.replace == null && t.species == selected.species) list.Add(t);
+                if (t.Inherited && t.species == selected.species) list.Add(t);
             return new TraitOdds(list, true);
         }
 
@@ -62,6 +63,7 @@ namespace Sniccup.Wardrobe
             double starMutation = star && !waiting ? LegendaryStar.MutationChance * 100 : 0;
             foreach (var t in list)
             {
+                if (!preview) pairs.Add(t);
                 bool preset = t.benchmark != null;
                 double inShop = preset ? starSpawn : t.shop;
                 double inWild = preset ? starSpawn : t.wild;
@@ -128,6 +130,8 @@ namespace Sniccup.Wardrobe
                     picked[t.slot] = t;
                 }
             }
+            // A successful pair takes its slot. A miss keeps the inherited trait.
+            if (mother != null) pairs.Roll(mother, father, ref picked);
             int next = 0;
             while ((next = pool.Next(next)) < pool.slots.Count)
             {
@@ -174,10 +178,10 @@ namespace Sniccup.Wardrobe
 
             internal Trait Pick()
             {
-                return items.Count == 1 ? items[0] : items[Above(ends, 0, random.NextDouble() * total)];
+                return items.Count == 1 ? items[0] : items[Above(ends, 0, TraitForecast.Dice(random).NextDouble() * total)];
             }
 
-            internal Trait Roll() { return random.NextDouble() * 100 < total ? Pick() : null; }
+            internal Trait Roll() { return TraitForecast.Dice(random).NextDouble() * 100 < total ? Pick() : null; }
         }
 
         static int Above(List<double> ends, int start, double value)
@@ -256,7 +260,7 @@ namespace Sniccup.Wardrobe
             {
                 if (start < guaranteed || start == slots.Count) return start;
                 double from = start == 0 ? 0 : ends[start - 1];
-                return Above(ends, start, from - Math.Log(1 - random.NextDouble()));
+                return Above(ends, start, from - Math.Log(1 - TraitForecast.Dice(random).NextDouble()));
             }
         }
     }

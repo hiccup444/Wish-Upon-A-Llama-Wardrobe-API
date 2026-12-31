@@ -81,12 +81,23 @@ namespace Sniccup.Wardrobe
             return false;
         }
 
-        internal static void ShowTraits(Pattern colors, TMP_Text title, TMP_Text body, TMP_Text eyes, TMP_Text legs,
-            TMP_Text ears, TMP_Text back, bool request = false)
+        internal static string Extras(Trait[] traits)
         {
             string extra = "";
             int count = 0;
-            foreach (var t in Genes.Get(colors))
+            foreach (var t in traits)
+            {
+                if (t.part != null && labels.ContainsKey(t.part)) continue;
+                if (++count <= 2) extra += " (" + t.name + ")";
+            }
+            return count > 2 || extra.Length > 32 ? " (+" + count + ")" : extra;
+        }
+
+        internal static void ShowTraits(Pattern colors, TMP_Text title, TMP_Text body, TMP_Text eyes, TMP_Text legs,
+            TMP_Text ears, TMP_Text back, bool request = false)
+        {
+            var traits = Genes.Get(colors);
+            foreach (var t in traits)
             {
                 TMP_Text label;
                 switch (t.part)
@@ -96,14 +107,13 @@ namespace Sniccup.Wardrobe
                     case "legs": label = legs; break;
                     case "ears": label = ears; break;
                     case "back": label = back; break;
-                    default:
-                        if (++count <= 2) extra += " (" + t.name + ")";
-                        continue;
+                    default: continue;
                 }
                 label.text = t.name;
                 if (request) label.alpha = 1;
             }
-            if (count > 0) title.text += count > 2 || extra.Length > 32 ? " (+" + count + ")" : extra;
+            var extra = Extras(traits);
+            if (extra.Length > 0) title.text += extra;
         }
 
         static void Preview(ref Animal animal)
@@ -177,7 +187,7 @@ namespace Sniccup.Wardrobe
             };
         }
 
-        static bool SameTraits(Trait[] a, Trait[] b)
+        internal static bool SameTraits(Trait[] a, Trait[] b)
         {
             if (a.Length != b.Length) return false;
             foreach (var t in a)
