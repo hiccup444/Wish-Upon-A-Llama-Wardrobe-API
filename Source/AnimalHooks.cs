@@ -85,6 +85,9 @@ namespace Sniccup.Wardrobe
             try
             {
                 Post(hooks, typeof(Animal), "colorAnimal", "Portrait");
+                Post(hooks, typeof(AnimalList), "addExistingAnimal", "Listed");
+                var visible = AccessTools.DeclaredMethod(typeof(GearSocket), "OnBecameVisible");
+                if (visible != null) hooks.Patch(visible, postfix: Method("Visible"));
                 Post(hooks, typeof(FamilyTree), "SetUpMember", "Relative");
                 Post(hooks, typeof(BreedScript), "RefreshBreeds", "RefreshPatterns");
                 Post(hooks, typeof(SpawnGameAnimal), "SetAnimalColour", "Game");
@@ -273,13 +276,35 @@ namespace Sniccup.Wardrobe
             }
         }
 
-        static void RefreshPatterns()
+        static void Listed(GameObject newAnimal)
         {
-            if (Patterns.byBreed.Count == 0) return;
+            // Both spawners finish here, even if Mono inlined createAnimal.
+            if (!Patterns.Any || !newAnimal) return;
+            CoatColors coat;
+            if (newAnimal.TryGetComponent(out coat) && coat.enabled) return;
+            GenericAnimal view;
+            if (newAnimal.TryGetComponent(out view) && view.animalTrait != null)
+                CoatColors.Replace(newAnimal, view.animalTrait, false);
+        }
+
+        static void Visible(GearSocket __instance)
+        {
+            // GearSocket can reset the sprite after LateUpdate.
+            var socket = __instance.transform;
+            var model = socket.parent;
+            CoatColors coat;
+            if (model && model.TryGetComponent(out coat) && coat.enabled) coat.RefreshSocket(socket);
+        }
+
+        static void RefreshPatterns() { RefreshAnimals(Patterns.byBreed); }
+
+        internal static void RefreshAnimals(HashSet<global::Type> species)
+        {
+            if (species.Count == 0) return;
             foreach (var view in UnityEngine.Object.FindObjectsByType<GenericAnimal>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var animal = view.animalTrait;
-                if (animal != null && Patterns.byBreed.Contains(animal.type))
+                if (animal != null && species.Contains(animal.type))
                     CoatColors.RefreshBreed(view.gameObject, animal);
             }
         }

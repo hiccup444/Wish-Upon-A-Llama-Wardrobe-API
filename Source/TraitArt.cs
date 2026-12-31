@@ -258,6 +258,8 @@ namespace Sniccup.Wardrobe
             return sprite;
         }
 
+        void OnBecameVisible() { LateUpdate(); }
+
         void LateUpdate()
         {
             if (trait == null) return;

@@ -130,6 +130,18 @@ namespace Sniccup.Wardrobe
             }
         }
 
+        void OnBecameVisible() { RefreshSocket(transform); }
+
+        internal void RefreshSocket(Transform socket)
+        {
+            foreach (var part in parts)
+            {
+                if (!part.target || part.target.transform != socket) continue;
+                part.Update();
+                return;
+            }
+        }
+
         void LateUpdate()
         {
             for (int i=0; i<parts.Count; i++) parts[i].Update();

@@ -62,7 +62,8 @@ namespace Sniccup.Wardrobe
                 }
 
                 // don't register half a pack
-                if (pending.Exists(t => t.replace == null))
+                bool hasTraits = pending.Exists(t => t.replace == null);
+                if (hasTraits)
                 {
                     AnimalHooks.Enable();
                     TraitOdds.Clear();
@@ -73,8 +74,11 @@ namespace Sniccup.Wardrobe
                     if (t.replace != null) Patterns.Add(t);
                     else Genes.Add(t);
                 }
+                var species = new HashSet<global::Type>();
                 foreach (var t in pending)
-                    if (t.replace == null || Patterns.Find(t.key) == t) return true;
+                    if (t.replace != null && Patterns.Find(t.key) == t) species.Add(t.kind);
+                AnimalHooks.RefreshAnimals(species);
+                if (hasTraits || species.Count != 0) return true;
                 error = "No active patterns in this pack. Check the log for conflicts or invalid artwork.";
                 return false;
             }

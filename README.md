@@ -1,4 +1,4 @@
-# Wardrobe API 2.4.0
+# Wardrobe API 2.4.1
 
 Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A Llama. Townsfolk can change outfits with the seasons. Animal packs can add traits that babies inherit or [redraw existing markings](#whats-new-in-240).
 
@@ -20,6 +20,12 @@ Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A L
 | Share a pack | [Check and export](#check-and-export) and [troubleshooting](#troubleshooting) |
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
+
+## What's new in 2.4.1
+
+Fixed markings showing in portraits but missing on animals already on the farm when a pack loads. Coats and horns now follow the current pose as soon as the animal comes back on screen.
+
+You can keep using Editor 2.4.0 and your existing packs.
 
 ## What's new in 2.4.0
 
@@ -373,7 +379,7 @@ Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string 
 
 ## Building Wardrobe API itself
 
-Build Wardrobe API 2.4.0 and the editor against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The source references filter methods added in 1.0.3, even though **Find trait** also supports the older filter in 1.0.2.
+Build Wardrobe API 2.4.1 and the editor against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The source references filter methods added in 1.0.3, even though **Find trait** also supports the older filter in 1.0.2.
 
 The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 
