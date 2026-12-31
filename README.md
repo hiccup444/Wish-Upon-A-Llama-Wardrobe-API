@@ -1,6 +1,6 @@
-# Wardrobe API 2.4.1
+# Wardrobe API 2.5.0
 
-Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A Llama. Townsfolk can change outfits with the seasons. Animal packs can add traits that babies inherit or [redraw existing markings](#whats-new-in-240).
+Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A Llama. Townsfolk can change outfits with the seasons. Animal packs can add [clothing](#whats-new-in-250), new traits to breed for or [redraw existing markings](#whats-new-in-240).
 
 **Installing a pack?** Start with [Install](#install). **Making one?** [Wardrobe Editor](#make-a-pack) writes the JSON and exports your ZIP.
 
@@ -12,6 +12,9 @@ Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A L
 | Get Horse Blaze, Jackalope or the Developer Kit | [GitHub examples](#github-examples) |
 | Redraw an existing animal marking | [Replace a pattern](Creator%20Kit/Animals.md#replace-a-pattern) |
 | Make a new coat color or draw a marking | [Animal traits](#animal-traits) and [animal drawing guide](Creator%20Kit/Animals.md) |
+| Make an animal outfit | [Animal clothing](Creator%20Kit/Animals.md#animal-clothing) |
+| Give two parents a new result | [Breeding pairs](Creator%20Kit/Animals.md#breeding-pairs) |
+| Edit an animal I own | [Edit traits](Creator%20Kit/Animals.md#edit-traits) |
 | Check breeding and request chances | [Chances](Creator%20Kit/Animals.md#chances) |
 | Draw my first piece | [Make a pack](#make-a-pack) or follow the [Creator Kit guide](Creator%20Kit/README.md) |
 | Fit an outfit | [Layers](#layers) and [animation](#animation) |
@@ -21,11 +24,21 @@ Wardrobe API lets mods add clothing, hairstyles and accessories to Wish Upon A L
 | Edit the JSON myself | [Clothing](docs/Reference.md), [layers](docs/Layers.md) or [animals.json](docs/AnimalTraits.md) |
 | Write a plugin | [Clothing API](docs/PluginAPI.md), [animal API](docs/AnimalAPI.md) and [build instructions](#building-wardrobe-api-itself) |
 
-## What's new in 2.4.1
+## What's new in 2.5.0
+
+**Animal clothing and accessories.** Open **Animal Info > Wardrobe** on an animal you own. Choose an item, pick a dye and select **Apply**. Buy a piece once and any animal of that species on your farm can wear it. Each animal keeps its own outfit and colors. Clothes don't affect breeding or sale prices.
+
+![Clover wearing a Poppy Pin and a dyed Rose Kerchief](docs/Animal-wardrobe.png)
+
+**Breeding pairs.** You can give a trait a chance to appear when the parents have a specific combination of colors or traits. In [Butterscotch Rabbits](Creator%20Kit/Butterscotch%20Rabbits), breeding a Peach rabbit with a Cream one gives each baby a 35% chance of a Butterscotch coat.
+
+**Editing existing animals.** With the editor installed, use **Edit traits** in Animal Info to try a custom trait on an animal you already own. Review the changes before confirming. This updates the animal's breed and value. Existing offspring keep their traits.
+
+Plugin authors can [register clothes](docs/AnimalAPI.md#animal-clothing), [add breeding pairs](docs/AnimalAPI.md#breeding-pairs) and [edit an animal](docs/AnimalAPI.md#edit-an-existing-animal) from C#.
+
+### 2.4.1
 
 Fixed markings showing in portraits but missing on animals already on the farm when a pack loads. Coats and horns now follow the current pose as soon as the animal comes back on screen.
-
-You can keep using Editor 2.4.0 and your existing packs.
 
 ## What's new in 2.4.0
 
@@ -68,13 +81,14 @@ Fixed an error in 2.3.2 that could disable custom animal traits on **Wish Upon A
 2. Download [Wardrobe API on Nexus Mods](https://www.nexusmods.com/wishuponallama/mods/3?tab=files). Extract the runtime ZIP into the folder with `Wish Upon A Llama.exe`. GitHub's **Download ZIP** gives you the source code.
 3. If you're installing a pack exported by Wardrobe Editor, extract it into the same folder and restart the game. If the pack opens to a folder containing `manifest.json` or `animals.json`, put that folder inside `BepInEx/plugins/WardrobePacks`.
 
-**Making your own pack?** Extract the Wardrobe API Editor 2.4.0 ZIP into the same game folder. It requires Wardrobe API 2.4.0 or later. Players only need BepInEx, Wardrobe API and their chosen packs.
+**Making your own pack?** Extract the Wardrobe API Editor 2.5.0 ZIP into the same game folder. It requires Wardrobe API 2.5.0 or later. Players only need BepInEx, Wardrobe API and their chosen packs.
 
 | Animal pack feature | Minimum Wardrobe API version |
 | --- | --- |
 | Custom traits | 2.2.0 |
 | Multicolor coats and looping artwork | 2.3.0 |
 | Pattern replacements | 2.4.0 |
+| Animal clothing and breeding pairs | 2.5.0 |
 
 ```text
 Wish Upon A Llama/
@@ -98,8 +112,10 @@ Keep one copy of each pack, one folder below `WardrobePacks`. The runtime comes 
 
 ## GitHub examples
 
-[Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Copy either example folder from the [Creator Kit](Creator%20Kit) into `BepInEx/plugins/WardrobePacks` and restart the game.
+[Download the repository ZIP](https://github.com/hiccup444/Wish-Upon-A-Llama-Wardrobe-API/archive/refs/heads/main.zip) and extract it outside the game. Copy an example folder from the [Creator Kit](Creator%20Kit) into `BepInEx/plugins/WardrobePacks` and restart the game.
 
+- [Rabbit Tailor](Creator%20Kit/Rabbit%20Tailor) adds a free Poppy Pin and a dyeable Rose Kerchief at Taralynn's for $120.
+- [Butterscotch Rabbits](Creator%20Kit/Butterscotch%20Rabbits) adds a body color you can breed for.
 - [Horse Blaze](Creator%20Kit/Horse%20Blaze) changes the face marking on horses that already have one. Open [animals.json](Creator%20Kit/Horse%20Blaze/animals.json) in the editor to see how the poses line up with `Blaze.png`.
 - [Jackalope](Creator%20Kit/Jackalope) adds antlers that rabbits can pass on to their young.
 
@@ -379,7 +395,7 @@ Call `Wardrobe.Register(string packId, Cosmetic item, string folder, out string 
 
 ## Building Wardrobe API itself
 
-Build Wardrobe API 2.4.1 and the editor against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The source references filter methods added in 1.0.3, even though **Find trait** also supports the older filter in 1.0.2.
+Build Wardrobe API 2.5.0 and the editor against the Windows Steam version of Wish Upon A Llama **1.0.3** with BepInEx 5 installed. The source references filter methods added in 1.0.3, even though **Find trait** also supports the older filter in 1.0.2.
 
 The [build script](Source/Build.ps1) uses the 64-bit .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. It reads the game's managed assemblies and BepInEx core DLLs from your installation.
 
